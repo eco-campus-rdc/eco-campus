@@ -143,6 +143,17 @@ Message envoyé depuis Gmail et message de test EmailJS reçus dans une boîte G
 SPF pass, DMARC pass**. Outlook classe encore les premiers messages en indésirables : c'est la réputation d'un domaine
 neuf, qui s'établit avec quelques semaines d'envois et les « Pas du courrier indésirable » des destinataires.
 
+### Vérification des adresses des inscrits (vérification souple)
+
+- Inscription par e-mail et mot de passe : Firebase envoie un lien de confirmation (`src/acces/BandeauVerifMail.jsx`). L'apprenant entre
+  tout de suite ; un bandeau « Confirmez votre adresse e-mail » (boutons *J'ai confirmé* et *Renvoyer le lien*) reste à l'accueil.
+- Confirmation **exigée** pour la demande d'accès payant (le code part par e-mail) et pour la délivrance des attestations
+  (contrôle côté serveur dans `api/attestation.js`, d'après Firebase Authentication). Google et Facebook valent confirmation.
+- Administration : badge « e-mail non vérifié » ou coche verte dans Apprenants › Tous les inscrits (`users/{uid}.mailVerifie`,
+  écrit par le serveur via `/api/verifmail` à la connexion de l'apprenant).
+- Expéditeur du lien : Firebase › Authentication › Modèles. Langue française ; paramètres SMTP sur Brevo
+  (`smtp-relay.brevo.com`, port 587, clé SMTP dédiée « Firebase Auth ») pour que le lien parte de contact@ecocampus-rdc.com.
+
 ### Limites et échéances
 
 | Élément | Limite | Que faire |

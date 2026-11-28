@@ -78,6 +78,7 @@ import LOGO from"./assets/logo.png";
 import LOGO_CLAIR from"./assets/logo-clair.png";
 import LOGO_ICONE from"./assets/logo-icone.png";
 import{CONTACT_EMAIL,SITE_LABEL,surDomainePro}from"./site";
+import{useVerifMail,BandeauVerifMail,BlocVerifMail,envoyerLienVerification}from"./acces/BandeauVerifMail";
 
 // ── FIREBASE CONFIG ───────────────────────────────────────────────────────────
 const FB_CONFIG={
@@ -91,6 +92,7 @@ const FB_CONFIG={
 };
 const fbApp=initializeApp(FB_CONFIG);
 const auth=getAuth(fbApp);
+auth.languageCode="fr"; // e-mails de Firebase Authentication (confirmation d'adresse, mot de passe oublié) en français
 const db=getFirestore(fbApp);
 const storage=getStorage(fbApp);
 const ADM_EMAIL="admin@accessplus.com";
@@ -2638,7 +2640,8 @@ function Auth({onL}){
       await saveUserData(cred.user.uid,{nom:n,mail:m,createdAt:new Date().toLocaleDateString("fr-FR"),abonnement:"aucun",activationCode:null,codeValide:false,demandeDate:null,dureeId:null,dateExpiration:null,progress:{},scores:{},consentDate:new Date().toISOString(),consentVersion:PRIVACY_VERSION,...(parrain?{parrainUid:parrain}:{})});
       oublierParrain();
       sendNotifEmail({to_email:m,subject:"Bienvenue sur Éco-Campus RDC 🎉",nom:n,message:MSG_BIENVENUE});
-      sO("Compte créé !");setTimeout(()=>sw("l"),1100);
+      envoyerLienVerification(cred.user).catch(()=>{}); // vérification souple : lien de confirmation, renvoyable depuis l'accueil
+      sO("Compte créé ! Un lien de confirmation vient d'être envoyé à votre adresse e-mail.");setTimeout(()=>sw("l"),1600);
     }catch(e){if(e.code==="auth/email-already-in-use"){sExiste(m);}else sE(e.message);}
     sB(false);
   },[consent]);
@@ -2882,6 +2885,8 @@ function UA({uid,onOut}){
   // Exercice « Quel compte ? » à ouvrir directement (lien « Y aller » de la carte d'examen final)
   const[exoCpt,sExoCpt]=useState(null);
   useEffect(()=>{if(vue!=="cpt")sExoCpt(null);},[vue]);
+  // Vérification souple de l'adresse e-mail (exigée pour la demande d'accès payant et les attestations)
+  const verifMail=useVerifMail({uid,enregistre:uData?.mailVerifie,charge:!!uData});
   if(!uData||mL)return <div style={{minHeight:"100vh",background:K.bg}}><style>{mCss(K)}</style><Spin/></div>;
   // Accès complet : abonnement actif, ou essai complet en cours (date de création du compte Firebase, non modifiable)
   const abonne=uData.abonnement==="actif"&&!xp(uData.dateExpiration);
@@ -2904,7 +2909,7 @@ function UA({uid,onOut}){
   const nTotN1=MODULES_SYS1.length,nd=etatN1.elements.filter(e=>e.cle.startsWith("SY-")&&e.reussi).length,gp=Math.round(nd/nTotN1*100);
   const save=async(modId,s,t)=>{try{await saveProgress(uid,modId,{s,t,pct:Math.round(s/t*100)});}catch(e){alert("Score non enregistré (connexion ?). Repassez l'évaluation une fois en ligne.");}};
   const markDoneNoEval=async modId=>{await updateDoc(doc(db,"users",uid),{[`progress.${modId}`]:"done"});sM(null);sV("res");};
-  const W=(ch,hideNav)=><div style={{minHeight:"100vh",background:K.bg,fontFamily:"'Outfit',sans-serif"}}><style>{mCss(K)}</style>{!hideNav&&<Nav u={uData} vue={vue} sV={v=>{sV(v);sM(null);sExam(null);}} ok={abonne} essai={!abonne&&essai.enCours?essai.joursRestants:null} onSub={()=>sSub(true)} onOut={onOut} live={live.on} uid={uid}/>}<main className="mp" style={{maxWidth:1060,margin:"0 auto",padding:hideNav?"14px":undefined,paddingBottom:hideNav?20:(mob?80:20)}}>{ch}</main>{sub&&<SubM onClose={()=>sSub(false)} uid={uid} u={uData}/>}{showOnboarding&&<Onboarding u={uData} onDone={doneOnboarding} mods={aMods}/>}{!showOnboarding&&<FinEssai K={K} uid={uid} essai={essai} abonne={abonne} reussites={reussites} pret={cfgEssai.charge} onSub={()=>sSub(true)}/>}<AutoLogoutBanner warning={uaWarn} mob={mob}/></div>;
+  const W=(ch,hideNav)=><div style={{minHeight:"100vh",background:K.bg,fontFamily:"'Outfit',sans-serif"}}><style>{mCss(K)}</style>{!hideNav&&<Nav u={uData} vue={vue} sV={v=>{sV(v);sM(null);sExam(null);}} ok={abonne} essai={!abonne&&essai.enCours?essai.joursRestants:null} onSub={()=>sSub(true)} onOut={onOut} live={live.on} uid={uid}/>}<main className="mp" style={{maxWidth:1060,margin:"0 auto",padding:hideNav?"14px":undefined,paddingBottom:hideNav?20:(mob?80:20)}}>{ch}</main>{sub&&<SubM onClose={()=>sSub(false)} uid={uid} u={uData} verif={verifMail}/>}{showOnboarding&&<Onboarding u={uData} onDone={doneOnboarding} mods={aMods}/>}{!showOnboarding&&<FinEssai K={K} uid={uid} essai={essai} abonne={abonne} reussites={reussites} pret={cfgEssai.charge} onSub={()=>sSub(true)}/>}<AutoLogoutBanner warning={uaWarn} mob={mob}/></div>;
   if(quiz)return W(<QZ mod={quiz} onDone={async(s,t)=>{await save(quiz.id,s,t);sQ(null);sM(null);sV("res");}} onBack={()=>sQ(null)}/>);
   if(openQuiz)return W(<OpenQuiz mod={openQuiz} uid={uid} uNom={uData.nom} onDone={()=>{sOpenQuiz(null);sM(null);sV("res");}} onBack={()=>sOpenQuiz(null)}/>,true);
   if(exam)return W(<ExamenFinal K={K} mob={mob} db={db} uid={uid} id={exam} ancien={sc[EXAMENS[exam].cle]} onRetour={()=>sExam(null)}/>);
@@ -2913,6 +2918,7 @@ function UA({uid,onOut}){
     <SousNav groupes={GROUPES_APPRENANT} vue={vue} onGo={sV}/>
     {vue==="home"&&uData.abonnement==="demande"&&uData.activationCode&&!uData.codeValide&&<CodePret K={K} mob={mob} code={uData.activationCode} duree={DUR.find(d=>d.id===uData.dureeId)?.l} expiration={uData.dateExpiration?fD(uData.dateExpiration):null}
       onActiver={async()=>{const r=await activerCode(uid,uData.activationCode);if(r&&r.ok)window.location.reload();return r;}}/>}
+    {vue==="home"&&<BandeauVerifMail K={K} mob={mob} v={verifMail}/>}
     {vue==="home"&&<BandeauEssai K={K} mob={mob} essai={essai} abonne={abonne} reussites={reussites} onSub={()=>sSub(true)}/>}
     {vue==="home"&&estObs&&<button onClick={()=>sV("tdb")} className="bt" style={{width:"100%",display:"flex",alignItems:"center",gap:12,textAlign:"left",background:"linear-gradient(135deg,#011B33,#1E4FA3)",color:"#fff",border:"none",borderRadius:16,padding:"14px 16px",marginBottom:14,cursor:"pointer",fontFamily:"'Outfit',sans-serif"}}>
       <i className="ti ti-chart-dots" style={{fontSize:26,flexShrink:0}}/><span style={{flex:1}}><span style={{display:"block",fontWeight:800,fontSize:15}}>Tableau de bord Éco-Campus</span><span style={{display:"block",fontSize:13,opacity:.85}}>Accès en lecture seule accordé par l'administration</span></span><i className="ti ti-chevron-right" style={{fontSize:20}}/></button>}
@@ -2927,7 +2933,7 @@ function UA({uid,onOut}){
     {vue==="form"&&<MesFormations K={K} mob={mob} user={uData} mods={aMods} ok={ok} onGo={sV} onExam={sExam} onSub={()=>sSub(true)}/>}
     {vue==="mods"&&<SyscohadaN1 K={K} mob={mob} db={db} uid={uid} scores={sc} progress={pr} ok={ok} onSub={()=>sSub(true)} onGo={sV} onExo={k=>{sExoCpt(k);sV("cpt");window.scrollTo({top:0});}}
       apres={aMods.length>0&&<div style={{marginTop:18}}><ModulesCours mods={aMods} pr={pr} sc={sc} ok={ok} vids={vids} onOpen={ouvrirModule} uid={uid} onSub={()=>sSub(true)} complement/></div>}/>}
-    {vue==="res"&&<MesResultats pr={pr} sc={sc} gp={gp} nd={nd} nTot={nTotN1} ok={ok} abonne={abonne} mods={aMods} u={uData} uid={uid} onSub={()=>sSub(true)} onGo={sV}/>}
+    {vue==="res"&&<MesResultats pr={pr} sc={sc} gp={gp} nd={nd} nTot={nTotN1} ok={ok} abonne={abonne} mods={aMods} u={uData} uid={uid} onSub={()=>sSub(true)} onGo={sV} verif={verifMail}/>}
     {vue==="psycho"&&<PsychoPage uid={uid} u={uData}/>}
     {vue==="param"&&<ParametresPage role="apprenant" uid={uid} data={uData} onOut={onOut} onGo={sV}/>}
     {vue==="ef"&&<EtatsFinanciers key="ef" sansRaccourcis db={db} K={K} mob={mob} me={{uid,nom:uData.nom,mail:uData.mail,role:"apprenant"}} ok={ok} onSub={()=>sSub(true)}/>}
@@ -3684,7 +3690,8 @@ function Home({u,pr,sc,gp,nd,nTot=12,ok,mods,vids,onOpen,onSub,onVid,onPres,onSt
   </div>;
 }
 
-function SubM({onClose,uid,u}){
+function SubM({onClose,uid,u,verif}){
+  const mailOk=!verif||verif.verifie; // vérification souple : adresse confirmée avant de payer (le code d'accès part par e-mail)
   const K=useK();const cfg=usePaiement(db);const offres=offresAvecPrix(cfg);const nums=numerosRenseignes(cfg);
   // Demande en cours : écran d'attente, sauf si l'apprenant choisit de corriger sa demande (référence, offre, numéro)
   const[corrige,sCorrige]=useState(false);
@@ -3696,7 +3703,7 @@ function SubM({onClose,uid,u}){
   const off=offres.find(x=>x.id===o)||offres[1];
   const ask=async()=>{
     const ref=rRef.current?.value?.trim()||"",tel=rTel.current?.value?.trim()||"";
-    sErr("");if(!ref)return sErr("Indiquez la référence de la transaction, reçue par SMS après le paiement.");
+    sErr("");if(!mailOk)return sErr("Confirmez d'abord votre adresse e-mail.");if(!ref)return sErr("Indiquez la référence de la transaction, reçue par SMS après le paiement.");
     sBusy(true);
     try{
       await saveUserData(uid,{abonnement:"demande",demandeDate:new Date().toLocaleDateString("fr-FR"),demandeOffre:off.id,demandeRef:ref.slice(0,60),demandeTel:tel.slice(0,30)});
@@ -3742,11 +3749,13 @@ function SubM({onClose,uid,u}){
         <div style={{textAlign:"right"}}><div style={{fontWeight:900,fontSize:18,color:K.t1}}>{fUSD(x.prix)}</div>{x.badge&&<Tg c={K.em} bg={K.emBg} bd={K.emBd} ch={x.badge}/>}</div>
       </button>;})}</div>
       <div style={{...boite,background:"transparent"}}>{INCLUS.map(f=><div key={f} style={{display:"flex",gap:7,fontSize:13.5,color:K.t2,marginBottom:3}}><span style={{color:K.em}}>✓</span>{f}</div>)}</div>
+      {!mailOk?<BlocVerifMail K={K} v={verif} raison="Votre code d'accès vous sera envoyé à cette adresse après le paiement : confirmez-la avant de payer."/>:<>
       <Numeros/>
       <Inp lb="Référence de la transaction" rf={rRef} ph="Ex. : PP261022.1430.A12345" mono note="Celle du SMS de confirmation Mobile Money : ce n'est pas votre numéro de téléphone" def={corrige?u.demandeRef||"":undefined}/>
       <Inp lb="Numéro utilisé pour payer (facultatif)" rf={rTel} type="tel" ph="+243 …" def={corrige?u.demandeTel||"":undefined}/>
       {err&&<div style={{color:K.er,fontSize:13,marginBottom:10}}>{err}</div>}
       <Btn ch={busy?"Envoi…":`J'ai payé ${fUSD(off.prix)} — Envoyer ma demande`} on={ask} full dis={busy} sx={{padding:"12px",fontSize:14,minHeight:46}}/>
+      </>}
       <div style={{borderTop:`1px solid ${K.b0}`,margin:"16px 0 12px"}}/>
       <div style={{fontWeight:800,fontSize:14,color:K.t1,marginBottom:8}}>Vous avez reçu un code ?</div>
       <Inp lb="Code d'accès ou code offert" rf={rCode} ph="OF-XXXXXXXX ou EC-XXXXXXXX" mono/>
@@ -3959,7 +3968,7 @@ function ModulesCours({mods,pr,sc,ok,vids,onOpen,uid,onSub,etat,onExam,onGo,onEl
 // ── MES RÉSULTATS : progression, scores de tous les QCM, badges et attestations ──
 // QCM : modules de cours (clé = id), Code des impôts (FISC-…), Finance d'entreprise (FIN-…), SYCEBNL (SYC-…) → moyenne.
 // Exercices pratiques (« Quel compte ? » CPT-…, monographie JRN-ZAO) : suivis à part, hors moyenne (voir ef/syscohada/scores.js).
-function MesResultats({pr,sc,gp,nd,nTot=12,ok,abonne,mods,u,uid,onSub,onGo}){
+function MesResultats({pr,sc,gp,nd,nTot=12,ok,abonne,mods,u,uid,onSub,onGo,verif}){
   const K=useK();const{mob}=useW();const{tid}=useContext(Ctx);
   const isLight=['light','sepia'].includes(tid);
   const[onglet,sOnglet]=useState("cours");
@@ -4007,6 +4016,7 @@ function MesResultats({pr,sc,gp,nd,nTot=12,ok,abonne,mods,u,uid,onSub,onGo}){
         {[[`${nd}/${nTot}`,"Modules SYSCOHADA réussis",K.em],[`${qcm.length}`,"QCM passés",K.t2],[`${reussis}`,`Réussis (≥ ${SEUIL_ELEMENT} %)`,K.em],[`${qcm.length-reussis}`,"À retravailler",K.er]].map(([v,l,c])=><div key={l} style={{background:isLight?"rgba(255,255,255,.7)":K.b0,borderRadius:9,padding:"7px 12px",border:`1px solid ${K.b1}`}}><div style={{color:c,fontWeight:800,fontSize:16,lineHeight:1}}>{v}</div><div style={{color:K.t3,fontSize:11,marginTop:2}}>{l}</div></div>)}
       </div>
     </div>
+    {abonne&&verif&&!verif.verifie&&<BlocVerifMail K={K} v={verif} raison="Elle est exigée pour la délivrance des attestations."/>}
     <MesAttestations K={K} mob={mob} db={db} uid={uid} user={u} mods={mods} ok={abonne??ok} onSub={onSub} onGo={onGo}/>
     <div className="tn" style={{gap:6,margin:"18px 0 12px",paddingBottom:3}}>
       {ONGLETS.map(([k,ico,l])=>{const a=onglet===k;return <button key={k} onClick={()=>sOnglet(k)} className="bt" style={{display:"flex",alignItems:"center",gap:6,padding:"7px 12px",borderRadius:99,cursor:"pointer",whiteSpace:"nowrap",fontFamily:"'Outfit',sans-serif",fontSize:13,fontWeight:a?800:600,flexShrink:0,background:a?`linear-gradient(135deg,${K.emD},${K.em})`:K.card,color:a?"#fff":K.t2,border:a?"1px solid transparent":`1px solid ${K.b0}`}}>
@@ -4469,6 +4479,14 @@ function ServicesPage({user}){
   </div>;
 }
 
+// Badge de l'administration : adresse e-mail confirmée ou non (users/{uid}.mailVerifie, écrit par /api/verifmail).
+// Rien n'est affiché tant que l'apprenant ne s'est pas reconnecté depuis la mise en place de la vérification.
+function BadgeMail({u}){
+  const K=useK();
+  if(u.mailVerifie===true)return <i className="ti ti-rosette-discount-check" title="Adresse e-mail confirmée" aria-label="Adresse e-mail confirmée" style={{color:K.em,fontSize:14,marginLeft:5,verticalAlign:"-2px"}}/>;
+  if(u.mailVerifie===false)return <span title="L'apprenant n'a pas encore ouvert le lien de confirmation" style={{marginLeft:6,fontSize:11,fontWeight:800,color:K.wa,background:K.waBg,border:`1px solid ${K.waBd}`,borderRadius:99,padding:"1px 7px",verticalAlign:"1px"}}>e-mail non vérifié</span>;
+  return null;
+}
 function AdminThread({apprenantUid,apprenantMail,onBack}){
   const K=useK();
   const msgs=useMessages(apprenantUid);
@@ -4672,8 +4690,8 @@ function AA({onOut}){
   const Code=({u,jr})=>u.activationCode?<div style={{display:"flex",alignItems:"center",gap:6,flexWrap:"wrap"}}><span style={{fontFamily:"'JetBrains Mono',monospace",fontWeight:700,fontSize:13,color:K.em,background:K.emBg,border:`1px solid ${K.emBd}`,borderRadius:7,padding:"2px 7px"}}>{u.activationCode}</span>{u.dateExpiration&&<span style={{fontSize:12,fontWeight:700,color:jr<=7?K.er:jr<=30?K.wa:K.t3}}>{jr>0?`${jr} j restants`:"Expiré"}</span>}</div>:<span style={{color:K.t3,fontSize:13}}>—</span>;
   const Dem=({u})=>{if(u.abonnement!=="demande"||!(u.demandeOffre||u.demandeRef))return null;const o=offresA.find(x=>x.id===u.demandeOffre);
     return <div style={{display:"flex",flexWrap:"wrap",gap:"4px 10px",alignItems:"center",fontSize:12.5,color:K.t2,marginTop:3}}>{o&&<b style={{color:K.wa}}>{o.l} · {fUSD(o.prix)}</b>}{u.demandeRef&&<span>Réf. <b style={{fontFamily:"'JetBrains Mono',monospace",color:K.t1}}>{u.demandeRef}</b></span>}{refRessembleTel(u.demandeRef)&&<span style={{color:K.wa,fontWeight:700}}><i className="ti ti-alert-triangle" style={{marginRight:3}}/>numéro de téléphone, pas une référence</span>}{u.demandeTel&&<span>{u.demandeTel}</span>}</div>;};
-  function RC({u}){const ex=xp(u.dateExpiration)&&u.abonnement==="actif",st=ex?"expiré":u.abonnement,jr=jR(u.dateExpiration);return <div style={{background:K.card,border:`1px solid ${K.b0}`,boxShadow:K.sh,borderRadius:18,padding:"14px",marginBottom:10}}><div style={{display:"flex",alignItems:"center",gap:10,marginBottom:10}}><Av u={u}/><div style={{flex:1,minWidth:0}}><div style={{color:K.t1,fontWeight:800,fontSize:15}}>{u.nom}</div><div style={{color:K.t3,fontSize:12.5,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{u.mail}</div><Dem u={u}/></div><Stat st={st} u={u}/></div>{u.activationCode&&<div style={{marginBottom:8}}><Code u={u} jr={jr}/></div>}<Suivi u={u}/><div style={{display:"flex",gap:6,flexWrap:"wrap"}}><Acts u={u} st={st}/></div></div>;}
-  function RR({u}){const ex=xp(u.dateExpiration)&&u.abonnement==="actif",st=ex?"expiré":u.abonnement,jr=jR(u.dateExpiration);return <div className="ar" style={{borderBottom:`1px solid ${K.b0}`}}><div style={{display:"flex",alignItems:"center",gap:10,minWidth:0}}><Av u={u} sz={36}/><div style={{minWidth:0}}><div style={{color:K.t1,fontWeight:800,fontSize:14.5,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{u.nom}</div><div style={{color:K.t3,fontSize:12}}>Inscrit le {u.createdAt||"—"}</div><Dem u={u}/><Suivi u={u}/></div></div><div style={{color:K.t2,fontSize:13.5,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{u.mail}</div><div><Stat st={st} u={u}/></div><div><Code u={u} jr={jr}/></div><div style={{display:"flex",gap:5,justifyContent:"flex-end",flexWrap:"wrap"}}><Acts u={u} st={st}/></div></div>;}
+  function RC({u}){const ex=xp(u.dateExpiration)&&u.abonnement==="actif",st=ex?"expiré":u.abonnement,jr=jR(u.dateExpiration);return <div style={{background:K.card,border:`1px solid ${K.b0}`,boxShadow:K.sh,borderRadius:18,padding:"14px",marginBottom:10}}><div style={{display:"flex",alignItems:"center",gap:10,marginBottom:10}}><Av u={u}/><div style={{flex:1,minWidth:0}}><div style={{color:K.t1,fontWeight:800,fontSize:15}}>{u.nom}</div><div style={{color:K.t3,fontSize:12.5,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{u.mail}<BadgeMail u={u}/></div><Dem u={u}/></div><Stat st={st} u={u}/></div>{u.activationCode&&<div style={{marginBottom:8}}><Code u={u} jr={jr}/></div>}<Suivi u={u}/><div style={{display:"flex",gap:6,flexWrap:"wrap"}}><Acts u={u} st={st}/></div></div>;}
+  function RR({u}){const ex=xp(u.dateExpiration)&&u.abonnement==="actif",st=ex?"expiré":u.abonnement,jr=jR(u.dateExpiration);return <div className="ar" style={{borderBottom:`1px solid ${K.b0}`}}><div style={{display:"flex",alignItems:"center",gap:10,minWidth:0}}><Av u={u} sz={36}/><div style={{minWidth:0}}><div style={{color:K.t1,fontWeight:800,fontSize:14.5,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{u.nom}</div><div style={{color:K.t3,fontSize:12}}>Inscrit le {u.createdAt||"—"}</div><Dem u={u}/><Suivi u={u}/></div></div><div style={{color:K.t2,fontSize:13.5,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{u.mail}<BadgeMail u={u}/></div><div><Stat st={st} u={u}/></div><div><Code u={u} jr={jr}/></div><div style={{display:"flex",gap:5,justifyContent:"flex-end",flexWrap:"wrap"}}><Acts u={u} st={st}/></div></div>;}
   function Liste({list,empty}){if(list.length===0)return <div style={{background:K.card,border:`1px solid ${K.b0}`,boxShadow:K.sh,borderRadius:16,padding:"38px",textAlign:"center"}}><div style={{fontSize:26,marginBottom:7,animation:"fl 3s ease-in-out infinite"}}>👤</div><div style={{color:K.t3,fontSize:14}}>{empty}</div></div>;if(mob)return <div>{list.map(u=><RC key={u.uid} u={u}/>)}</div>;return <div style={{background:K.card,border:`1px solid ${K.b0}`,boxShadow:K.sh,borderRadius:16,overflow:"hidden"}}><div className="ah" style={{background:K.c2,borderBottom:`1px solid ${K.b0}`,color:K.t3,fontSize:12,fontWeight:800,textTransform:"uppercase",letterSpacing:".6px"}}><div>Apprenant</div><div>E-mail</div><div>Statut</div><div>Accès</div><div style={{textAlign:"right"}}>Actions</div></div>{list.map(u=><RR key={u.uid} u={u}/>)}</div>;}
   function ModEditor({mod,onSave,onCancel}){
     const isNew=!mod.id;const[qs,sQs]=useState(mod.q?JSON.parse(JSON.stringify(mod.q)):[{q:"",r:["","","",""],b:0}]);

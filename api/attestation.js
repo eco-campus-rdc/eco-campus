@@ -6,6 +6,7 @@
 //      type : "suivi" | "reussite" → { ok, attestation } ; une attestation valide existante est renvoyée telle quelle.
 const { admin, init, configure } = require("./_admin");
 const R = require("../src/attest/regles");
+const { mailVerifie, RAISON_NON_VERIFIE } = require("../src/acces/verifMail");
 
 
 // « 03/10/2026 » ou ISO → ISO (date d'inscription, début de la période de formation)
@@ -26,6 +27,10 @@ module.exports = async (req, res) => {
   let jeton;
   try { jeton = await admin.auth().verifyIdToken(String(req.headers.authorization || "").replace(/^Bearer\s+/i, "")); }
   catch { return res.status(401).json({ ok: false, raison: "Session expirée : reconnectez-vous." }); }
+
+  // Vérification souple : l'adresse e-mail doit être confirmée avant toute délivrance (lue dans Firebase Authentication)
+  try { if (!mailVerifie(await admin.auth().getUser(jeton.uid))) return res.status(403).json({ ok: false, raison: RAISON_NON_VERIFIE, mailNonVerifie: true }); }
+  catch { return res.status(500).json({ ok: false, raison: "Vérification du compte impossible, réessayez." }); }
 
   const corps = req.body || {};
   const parcours = R.PARCOURS.find(p => p.id === corps.parcours);

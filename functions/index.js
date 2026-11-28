@@ -1,5 +1,5 @@
 // ══════════════════ FONCTIONS SERVEUR D'ÉCO-CAMPUS SUR FIREBASE ══════════════════
-// Une seule fonction HTTP « api » sert les quatre routes /api/… (réécriture dans firebase.json) :
+// Une seule fonction HTTP « api » sert les routes /api/… (réécriture dans firebase.json) :
 // le code de chaque route est celui du dossier api/ (copié par preparer.js), inchangé : même signature (req, res).
 // firebase-admin utilise les identifiants par défaut du projet (api/_admin.js) : aucune clé à configurer.
 const { onRequest } = require("firebase-functions/v2/https");
@@ -9,6 +9,7 @@ const ROUTES = {
   filleuls: () => require("./api/filleuls"),
   push: () => require("./api/push"),
   tableau: () => require("./api/tableau"),
+  verifmail: () => require("./api/verifmail"),
 };
 
 exports.api = onRequest({ region: "europe-west1", memory: "256MiB", timeoutSeconds: 30, maxInstances: 5 }, async (req, res) => {
