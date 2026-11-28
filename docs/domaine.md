@@ -4,10 +4,10 @@ Objectif : Éco-Campus RDC a son propre domaine (**ecocampus-rdc.com**), est hé
 (usage commercial autorisé), et ne dépend plus des comptes personnels de Gédéon NKULI, qui reste **auteur et
 propriétaire** (voir `NOTICE.md`).
 
-Le code est prêt : rien ne bascule tant que les étapes ci-dessous ne sont pas faites. Le site Vercel reste en
-service jusqu'à la fin.
+La bascule est faite depuis le 28/11/2026 : l'application est servie sur https://ecocampus-rdc.com et l'ancienne
+adresse Vercel redirige vers elle. Les étapes ci-dessous restent comme mémoire de la procédure.
 
-## Où en est-on (26/11/2026)
+## Où en est-on (28/11/2026)
 
 | Étape | État |
 |---|---|
@@ -18,14 +18,16 @@ service jusqu'à la fin.
 | B. Applications GitHub **Claude** et **Vercel** installées sur l'organisation ; organisation rattachée à l'équipe Vercel (Team Settings › Git › Connect) et projet relié à eco-campus-rdc/eco-campus | Fait |
 | D. Compte de service `ecocampus-deploy`, secret `FIREBASE_DEPLOY_KEY`, premier déploiement | Fait : https://access-plus-consulting.web.app (site, API et 4 tâches planifiées, Node.js 22) |
 | C. Domaine **ecocampus-rdc.com** acheté chez Cloudflare (compte ecocampus.rdc@gmail.com, renouvellement automatique) | Fait |
-| E. Firebase Hosting : domaine ajouté, DNS saisis (A 199.36.158.100 et TXT, nuage gris) | En attente de détection et du certificat HTTPS |
-| F. Bascule dans le code (adresse, contact, pages légales, redirection Vercel, Android 1.1.0) | Prête, à publier quand https://ecocampus-rdc.com répond et que contact@ reçoit les e-mails |
+| E. Firebase Hosting : domaine ajouté, DNS saisis (A 199.36.158.100 et TXT, nuage gris), certificat HTTPS, domaines autorisés Firebase Auth et client OAuth | Fait |
+| F. Bascule dans le code (adresse, contact, pages légales, redirection Vercel, Android 1.1.0) | Fait (#124) ; redirection de eco-campus-rdc.vercel.app vérifiée |
+| G. Messagerie officielle **contact@ecocampus-rdc.com** (réception, envoi, mails du site) | Fait : voir « Messagerie officielle » ci-dessous |
+| Reste à faire | Android 1.1.0 au Play Store (secrets de signature à créer) ; `www.ecocampus-rdc.com` dans Firebase Hosting ; visuels et messages de partage à régénérer ; facturation à basculer sur le compte Éco-Campus ; suppression du projet Vercel après quelques semaines |
 
 ## Ce qui est déjà prêt dans le code
 
 | Élément | Fichier | État |
 |---|---|---|
-| Adresse du site et e-mail de contact, à un seul endroit | `src/site.js` (`BASCULE`) | Prêt, valeur actuelle conservée |
+| Adresse du site et e-mail de contact, à un seul endroit | `src/site.js` (`BASCULE`) | Actif : `BASCULE = true` |
 | Connexion Google/Facebook par le domaine professionnel (fiable sur iPhone) | `src/App.jsx` (`authDomain`) | S'active seule sur ecocampus-rdc.com |
 | Fonctions serveur (attestation, filleuls, push, tableau) sur Firebase | `functions/`, `api/_admin.js` | Prêt, testé hors ligne |
 | Hébergement (pages, `/api/…`, `.well-known` pour Android) | `firebase.json` | Prêt |
@@ -95,10 +97,74 @@ service jusqu'à la fin.
    Modèles EmailJS (`docs/emails/`) : recopier dans EmailJS les versions à jour (logo et bouton vers ecocampus-rdc.com).
 5. Après quelques semaines sans trafic sur Vercel : suppression du projet Vercel (votre compte personnel n'héberge plus rien).
 
+## Messagerie officielle contact@ecocampus-rdc.com (en place le 28/11/2026)
+
+Tous les e-mails d'Éco-Campus, envoyés à la main comme par le site, partent de **contact@ecocampus-rdc.com**,
+signés DKIM au nom du domaine. Aucun mot de passe ni aucune clé ne figure dans ce dépôt.
+
+```
+Réception : expéditeur → contact@ecocampus-rdc.com → Cloudflare Email Routing → ecocampus.rdc@gmail.com
+Envoi     : Gmail (ecocampus.rdc, adresse « Envoyer en tant que » contact@) → relais SMTP Brevo → destinataire
+Site      : application → EmailJS (access_plus_service, branché sur ecocampus.rdc@gmail.com) → Gmail → Brevo
+```
+
+### Les briques
+
+| Brique | Réglage | Où |
+|---|---|---|
+| Réception | Règle de routage `contact@` → `ecocampus.rdc@gmail.com` (la règle « tout le reste » est laissée par défaut) | Cloudflare › ecocampus-rdc.com › Email › Email Routing › Règles |
+| Envoi depuis Gmail | Adresse `contact@ecocampus-rdc.com`, nom « Éco-Campus RDC », **par défaut** ; « Répondre avec l'adresse à laquelle le message a été envoyé » | Gmail ecocampus.rdc › Paramètres › Comptes et importation |
+| Serveur d'envoi | `smtp-relay.brevo.com`, port 587, TLS ; identifiant SMTP et clé « Gmail contact » | Brevo › Paramètres › SMTP & API |
+| Domaine authentifié | ecocampus-rdc.com « Authentifié » ; expéditeur contact@ « Vérifié » | Brevo › Expéditeurs, domaines et IP |
+| Suivi | Suivi anonyme des ouvertures et des clics (Brevo ne permet pas de le couper en SMTP sur l'offre gratuite) | Brevo › Paramètres › E-mails transactionnels › Suivi |
+| Signature | « Éco-Campus officiel » (logo `https://ecocampus-rdc.com/logo.png`, taille moyenne), nouveaux messages et réponses | Gmail ecocampus.rdc › Paramètres › Général › Signature |
+| Mails du site | Service `access_plus_service` connecté à **ecocampus.rdc@gmail.com** (auparavant le Gmail personnel) | EmailJS › Email Services |
+| Modèles EmailJS | `template_3v1a6i6` (code d'accès) et `template_aisjy5e` (bienvenue, notifications) : From Name « Éco-Campus RDC », From Email et Reply To `contact@ecocampus-rdc.com` (« Use Default Email Address » décoché) ; contenu `{{{html}}}` produit par `src/emails.js` | EmailJS › Email Templates |
+
+### Enregistrements DNS (Cloudflare, tous en « DNS uniquement », nuage gris)
+
+| Type | Nom | Contenu | Rôle |
+|---|---|---|---|
+| MX | `@` | `route1/2/3.mx.cloudflare.net` | Réception (Email Routing) |
+| TXT | `cf2024-1._domainkey` | clé fournie par Cloudflare | DKIM du routage |
+| TXT | `@` | `v=spf1 include:_spf.mx.cloudflare.net include:_spf.google.com ~all` | SPF : **un seul** enregistrement SPF, à modifier plutôt qu'en ajouter un second |
+| TXT | `_dmarc` | `v=DMARC1; p=none; rua=mailto:contact@ecocampus-rdc.com` | DMARC (passer à `p=quarantine` quand les envois sont stables depuis quelques semaines) |
+| TXT | `@` | `brevo-code:…` | Preuve de propriété pour Brevo |
+| CNAME | `brevo1._domainkey` | `b1.ecocampus-rdc-com.dkim.brevo.com` | DKIM Brevo |
+| CNAME | `brevo2._domainkey` | `b2.ecocampus-rdc-com.dkim.brevo.com` | DKIM Brevo |
+
+Le SPF n'a pas besoin d'inclure Brevo : Brevo utilise sa propre adresse de retour, et le DMARC est validé par la
+signature DKIM alignée sur ecocampus-rdc.com.
+
+### Vérifié le 28/11/2026
+
+Message envoyé depuis Gmail et message de test EmailJS reçus dans une boîte Gmail : expéditeur
+`Éco-Campus RDC <contact@ecocampus-rdc.com>`, réponse vers contact@, **DKIM pass (d=ecocampus-rdc.com, s=brevo1),
+SPF pass, DMARC pass**. Outlook classe encore les premiers messages en indésirables : c'est la réputation d'un domaine
+neuf, qui s'établit avec quelques semaines d'envois et les « Pas du courrier indésirable » des destinataires.
+
+### Limites et échéances
+
+| Élément | Limite | Que faire |
+|---|---|---|
+| EmailJS (offre gratuite) | 200 envois par mois, compteur remis à zéro chaque mois | C'est la première limite qui sautera : passer à une offre payante ou envoyer depuis les fonctions Firebase. |
+| Brevo (offre gratuite) | 300 envois par jour | Largement suffisant aujourd'hui. |
+| Gmail | 500 envois par jour par l'API | Idem. |
+| Clé SMTP Brevo « Gmail contact » | Expire le **28/11/2027**, ou après **90 jours sans envoi** | Symptôme : Gmail signale un échec d'envoi depuis contact@. Brevo › SMTP & API › Générer une clé SMTP, puis Gmail › Comptes et importation › contact@ › modifier les informations › coller la nouvelle clé. |
+
+### En cas de panne
+
+- **Un message à contact@ revient avec « 550 Address does not exist »** : la règle de routage Cloudflare a disparu ou est désactivée.
+- **Gmail refuse d'envoyer depuis contact@** : clé SMTP Brevo expirée ou révoquée (voir ci-dessus).
+- **Les mails du site ne partent plus** : EmailJS › Email History donne l'erreur ; le plus souvent, l'autorisation Google
+  du service a été retirée (EmailJS › Email Services › access_plus_service › Disconnect, puis Connect avec
+  ecocampus.rdc@gmail.com en cochant « Envoyer des e-mails en votre nom »), ou le quota mensuel est atteint.
+- **Brevo affiche le domaine « Non authentifié »** : un enregistrement `brevo…` a été supprimé ou passé en nuage orange dans Cloudflare.
+
 ## Ce qui ne change pas
 
 - Les comptes, scores, abonnements et attestations des apprenants (même base Firebase).
-- Le service EmailJS `access_plus_service` et l'adresse d'administration `admin@accessplus.com`.
+- L'identifiant du service EmailJS `access_plus_service` (seul le compte Gmail branché dessus a changé, voir ci-dessus) et l'adresse d'administration `admin@accessplus.com`.
 - Votre qualité d'auteur : `NOTICE.md`, signature des certificats, historique GitHub.
 
 ## Automatisations (actives dès le premier déploiement Firebase)
