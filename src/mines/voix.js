@@ -1,4 +1,5 @@
 import { choisirVoix, lireReglagesVoix } from "../audio/LecteurAudio";
+import { pourLecture } from "../audio/lecture";
 
 // ══════════════════ VOIX OFF DES CARICATURES ANIMÉES ══════════════════
 // Chaque étape est lue à voix haute (synthèse vocale du navigateur, même voix et même vitesse que « Écouter les cours »).
@@ -26,16 +27,29 @@ export const EVT_AUDIO = "ec-audio"; // un seul lecteur parle à la fois (même 
 export const synthese = () => (typeof window !== "undefined" && "speechSynthesis" in window ? window.speechSynthesis : null);
 const vitesse = () => { try { return +localStorage.getItem("ec_audio_vitesse") || 1; } catch (e) { return 1; } };
 
+// Hauteur minimale de la voix off : sans voix masculine sur l'appareil, la voix « homme » est une voix féminine
+// abaissée ; trop abaissée (0,6 ou 0,45 dans « Écouter les cours »), elle devient métallique dans un dialogue animé.
+export const HAUTEUR_MIN_ANIMATION = 0.85;
+// Texte affiché → texte prononcé : mêmes règles que « Écouter les cours » (grands nombres lus d'un seul tenant,
+// « % » en « pour cent », FC en « francs congolais », sigles épelés…)
+export const texteOral = t => pourLecture(t);
+
+// Voix « homme » ou « femme » de la voix off (mêmes réglages que « Écouter les cours », voix précise effacée)
+export function modeVoix() { return lireReglagesVoix().mode; }
+export function ecrireModeVoix(mode) {
+  try { localStorage.setItem("ec_audio_voix", JSON.stringify({ ...lireReglagesVoix(), mode: mode === "femme" ? "femme" : "homme", voix: "" })); } catch (e) { /* stockage indisponible */ }
+}
+
 // Lit un texte ; fin() est appelée une seule fois (fin normale, erreur ou durée de secours dépassée).
 // Renvoie une fonction d'annulation.
 export function parler(texte, fin) {
   const s = synthese(); if (!s) { fin(); return () => {}; }
   let fait = false; const finir = () => { if (!fait) { fait = true; clearTimeout(minuteur); fin(); } };
-  const v = vitesse(), u = new SpeechSynthesisUtterance(texte), { v: voix, pitch } = choisirVoix(lireReglagesVoix());
+  const dit = texteOral(texte), v = vitesse(), u = new SpeechSynthesisUtterance(dit), { v: voix, pitch } = choisirVoix(lireReglagesVoix());
   if (voix) u.voice = voix;
-  u.lang = voix ? voix.lang : "fr-FR"; u.rate = v; u.pitch = pitch;
+  u.lang = voix ? voix.lang : "fr-FR"; u.rate = v; u.pitch = Math.max(pitch, HAUTEUR_MIN_ANIMATION);
   u.onend = finir; u.onerror = finir;
-  const minuteur = setTimeout(finir, dureeSecours(texte, v) * 1000 + 4000);
+  const minuteur = setTimeout(finir, dureeSecours(dit, v) * 1000 + 4000);
   try { s.speak(u); } catch (e) { finir(); }
   return () => { fait = true; clearTimeout(minuteur); };
 }

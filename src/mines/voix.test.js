@@ -1,4 +1,4 @@
-import { avancer, dureeSecours } from "./voix";
+import { avancer, dureeSecours, texteOral, parler, HAUTEUR_MIN_ANIMATION, ecrireModeVoix, modeVoix } from "./voix";
 
 const base = { duree: 10, bornes: [0, 3, 6], son: true };
 
@@ -28,4 +28,24 @@ test("durée de secours proportionnelle au texte et à la vitesse", () => {
   const t = "Le sous-sol congolais regorge de cuivre, de cobalt, d'or et de bien d'autres substances.";
   expect(dureeSecours(t)).toBeGreaterThan(5);
   expect(dureeSecours(t, 1.3)).toBeLessThan(dureeSecours(t));
+});
+
+test("voix off : texte réécrit pour l'oral, comme les cours audio", () => {
+  const t = texteOral("TVA à 16 % : 446 880 francs. Le net à payer est de 3 239 880 FC, émis par le DEF.");
+  expect(t).toContain("16 pour cent"); expect(t).toContain("446880"); expect(t).toContain("3239880 francs congolais");
+  expect(t).toContain("D E F"); expect(t).not.toMatch(/\d \d{3}/);
+});
+
+test("voix off : texte préparé et hauteur jamais trop abaissée", () => {
+  const dits = [];
+  global.SpeechSynthesisUtterance = function (x) { this.text = x; };
+  window.speechSynthesis = { speak: u => dits.push(u), getVoices: () => [], speaking: false, cancel() {} };
+  localStorage.setItem("ec_audio_voix", JSON.stringify({ mode: "homme", grave: "tres" }));
+  const annuler = parler("Remise de 5 % : moins 150 000 francs.", () => {});
+  expect(dits[0].text).toBe("Remise de 5 pour cent: moins 150000 francs.");
+  expect(dits[0].pitch).toBeGreaterThanOrEqual(HAUTEUR_MIN_ANIMATION);
+  annuler();
+  ecrireModeVoix("femme"); expect(modeVoix()).toBe("femme");
+  ecrireModeVoix("homme"); expect(modeVoix()).toBe("homme");
+  delete window.speechSynthesis;
 });
