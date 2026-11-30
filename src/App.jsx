@@ -1531,7 +1531,7 @@ function ParametresPage({role,uid,data,onOut,onGo}){
     <ParamCarte ico="bell" col="#C98A1B" titre="Notifications">
       <ReglagePush uid={uid} role={role}/>
       {role==="apprenant"&&<ReglageMarketing Interrupteur={Interrupteur}/>}
-      <Interrupteur on={prefs.notifEmails!==false} set={v=>majPrefs({notifEmails:v})} lib="Copie par e-mail" sous="Messages de l'équipe, corrections et réponses à vos suggestions. Les e-mails importants (code d'accès, sécurité du compte) sont toujours envoyés."/>
+      <Interrupteur on={prefs.notifEmails!==false} set={v=>majPrefs({notifEmails:v})} lib="Copie par e-mail" sous="Messages de l'équipe, corrections, réponses à vos suggestions, rappels et nouveautés. Les e-mails importants (code d'accès, sécurité du compte) sont toujours envoyés."/>
     </ParamCarte>
 
     <ParamCarte ico="info-circle" col="#4A5B78" titre="Aide et informations">
