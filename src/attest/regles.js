@@ -88,6 +88,13 @@ const IFRS = [
   ["IF7", "Immobilisations, dépréciations, provisions et avantages du personnel"], ["IF8", "Groupes, informations à fournir et révision générale"],
 ];
 const cleIfrs = id => `IF-${id}`;
+// Les documents commerciaux, du devis au reçu (aligné sur src/commerce/modules — vérifié par les tests)
+const DOC = [
+  ["DC1", "La chaîne des documents commerciaux"], ["DC2", "Avant la vente : devis, facture pro forma et bon de commande"],
+  ["DC3", "La livraison : bon de livraison, bon de réception et lettre de voiture"], ["DC4", "La facture : mentions obligatoires et calcul"],
+  ["DC5", "Après la facture : avoirs, notes de débit, règlement et relevé"], ["DC6", "Comptabiliser, classer et contrôler les documents commerciaux"],
+];
+const cleDc = id => `DC-${id}`;
 // SYSCOHADA révisé, niveau 1 : 12 modules (aligné sur src/syscohada/modules — vérifié par les tests)
 const SYS1 = [
   ["S1", "Le cadre OHADA et les principes comptables"], ["S2", "La partie double : journal, grand livre et balance"],
@@ -117,6 +124,7 @@ const EXAMENS = {
   ETHIQ: { cle: "ET-FINAL", nbQ: 30, heures: 1, vue: "ethique", progressif: true },
   MINES: { cle: "MI-FINAL", nbQ: 30, heures: 1, vue: "mines", progressif: true },
   IFRS: { cle: "IF-FINAL", nbQ: 30, heures: 1, vue: "ifrs", progressif: true },
+  COMM: { cle: "DC-FINAL", nbQ: 30, heures: 1, vue: "dcom", progressif: true },
 };
 
 const PARCOURS = [
@@ -142,6 +150,8 @@ const PARCOURS = [
     description: "Les 6 modules du Code minier congolais (propriété du sous-sol et acteurs, droits miniers et parts de l'État, exploitation artisanale et traçabilité, redevance, impôts et superprofits, communautés, environnement et droits humains, transparence et contenu local), avec caricatures animées, un simulateur de redevance et l'examen final de 30 questions, coefficient 2." },
   { id: "IFRS", titre: "Les IFRS expliquées — normes internationales, orientées banque", court: "IFRS", certificat: true,
     description: "Les 8 modules IFRS (socle et carte des 42 normes ; IFRS 9 : classement, coût amorti et TIE, pertes attendues ECL ; IFRS 15 et 16 ; IAS 12 et IAS 21 ; immobilisations, dépréciations, provisions et IAS 19 ; groupes et informations à fournir), avec simulateurs, arbres de décision, flashcards à répétition espacée et l'examen final de 30 questions, coefficient 2." },
+  { id: "COMM", titre: "Les documents commerciaux — du devis au reçu", court: "Documents commerciaux", certificat: true,
+    description: "Les 6 modules des documents commerciaux (chaîne documentaire ; devis, facture pro forma et bon de commande ; bon de livraison, réserves et bon de réception ; facture normalisée et calcul en cascade avec TVA à 16 % ; avoirs, notes de débit, règlements et relevé ; écritures SYSCOHADA, classement et rapprochement à trois voies), avec caricatures animées et cas pratiques, et l'examen final de 30 questions, coefficient 2." },
 ];
 
 // Modules de cours pris en compte : ceux publiés (on !== false), dans l'ordre du catalogue
@@ -167,6 +177,7 @@ function elementsBase(id, modules) {
   // 1 h 30 par module (leçon, caricature animée, simulateur, audio, QCM)
   // 2 h par module (leçon, simulateurs, arbres de décision, flashcards, audio, QCM)
   if (id === "IFRS") return IFRS.map(([f, t]) => ({ cle: cleIfrs(f), titre: `${f} · ${t}`, heures: 2, evalue: true }));
+  if (id === "COMM") return DOC.map(([f, t]) => ({ cle: cleDc(f), titre: `${f} · ${t}`, heures: 1.5, evalue: true }));
   if (id === "MINES") return MIN.map(([f, t]) => ({ cle: cleMin(f), titre: `${f} · ${t}`, heures: 1.5, evalue: true }));
   if (id === "ETHIQ") return ETH.map(([f, t]) => ({ cle: cleEth(f), titre: `${f} · ${t}`, heures: 1, evalue: true }));
   if (id === "EDUF") return EF.map(([f, t]) => ({ cle: cleEf(f), titre: `${f} · ${t}`, heures: 1, evalue: true }));
@@ -257,4 +268,4 @@ function numeroAttestation(alea = Math.random, annee = new Date().getFullYear())
 }
 const numeroValide = n => /^EC-\d{4}-[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{6}$/.test(String(n || ""));
 
-module.exports = { SEUIL_ELEMENT, SEUIL_MOYENNE, SIGNATAIRE, ORGANISME, FISC, FIN, SYC, BQ, cleBq, EF, cleEf, DT, cleDt, ETH, cleEth, MIN, cleMin, IFRS, cleIfrs, SYS1, cleSys1, CLE_FINAL_SYC, COEF_FINAL_SYC, COEF_FINAL, EXAMENS, cleSyc, etatSyc, etatParcours, verrouCpt, PARCOURS, elementsBase, elementsParcours, evaluer, mention, numeroAttestation, numeroValide, modulesActifs };
+module.exports = { SEUIL_ELEMENT, SEUIL_MOYENNE, SIGNATAIRE, ORGANISME, FISC, FIN, SYC, BQ, cleBq, EF, cleEf, DT, cleDt, ETH, cleEth, MIN, cleMin, IFRS, cleIfrs, DOC, cleDc, SYS1, cleSys1, CLE_FINAL_SYC, COEF_FINAL_SYC, COEF_FINAL, EXAMENS, cleSyc, etatSyc, etatParcours, verrouCpt, PARCOURS, elementsBase, elementsParcours, evaluer, mention, numeroAttestation, numeroValide, modulesActifs };

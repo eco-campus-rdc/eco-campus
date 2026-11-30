@@ -497,6 +497,38 @@ export const OBJECTIFS_MODULES = {
     "Identifier les informations sur les parties liées, les secteurs et le résultat par action.",
   ],
 
+  // ── Documents commerciaux ──
+  DC1: [
+    "Ordonner les documents d'une vente, de la demande de prix au reçu.",
+    "Identifier l'émetteur de chaque document et ce qu'il prouve.",
+    "Distinguer les documents qui se comptabilisent de ceux qui ne se comptabilisent pas.",
+  ],
+  DC2: [
+    "Rédiger ou contrôler un devis complet, avec sa durée de validité.",
+    "Expliquer à quoi sert une facture pro forma et pourquoi elle doit rester exacte.",
+    "Passer un bon de commande qui engage et suivre un acompte en 4091 ou 4191.",
+  ],
+  DC3: [
+    "Réceptionner une livraison et formuler des réserves précises sur le bon de livraison.",
+    "Distinguer le bon de livraison, le bon de réception et la lettre de voiture.",
+    "Constater à la clôture une livraison non facturée en 408 ou en 418.",
+  ],
+  DC4: [
+    "Vérifier les mentions d'une facture et reconnaître une facture normalisée.",
+    "Distinguer rabais, remise, ristourne et escompte.",
+    "Calculer en cascade le net commercial, le net financier, la TVA à 16 % et le net à payer.",
+  ],
+  DC5: [
+    "Corriger une facture par une facture d'avoir ou par une note de débit.",
+    "Choisir un mode de règlement et en conserver la preuve.",
+    "Établir et lire un relevé de compte client.",
+  ],
+  DC6: [
+    "Comptabiliser la facture, l'avoir et le règlement chez le vendeur et chez l'acheteur.",
+    "Appliquer le rapprochement à trois voies avant tout paiement.",
+    "Numéroter, classer et conserver les pièces pendant dix ans.",
+  ],
+
   // ── Droit du travail ──
   DT1: [
     "Définir le travailleur, l'employeur et le contrat de travail au sens du Code.",
