@@ -20,6 +20,7 @@ test("export Brevo : apprenants seulement, prénom, point-virgule", () => {
     { nom: "Formateur", mail: "f@ex.com", role: "formateur" },
     { nom: "Admin", mail: "admin@accessplus.com" },
     { nom: "Sans mail" },
+    { nom: "Refuse", mail: "non@ex.com", preferences: { notifEmails: false } },
   ], { maintenant: M, exclus: ["admin@accessplus.com"] });
   expect(l).toEqual([{ EMAIL: "jean@ex.com", PRENOM: "Jean-paul", NOM: "jean-paul MUKENDI", SEGMENT: "INACTIF", MODULES: 0 }]);
   const csv = S.csvBrevo(l);

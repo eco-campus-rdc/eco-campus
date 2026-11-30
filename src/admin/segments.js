@@ -26,10 +26,12 @@ const prenom = nom => {
   return p ? p.charAt(0).toUpperCase() + p.slice(1).toLowerCase() : "";
 };
 
-// Lignes de l'export : apprenants seulement (ni formateurs ni administration), données réduites au nécessaire
+// Lignes de l'export : apprenants seulement (ni formateurs ni administration), données réduites au nécessaire.
+// Les apprenants qui ont désactivé les e-mails (Paramètres › « Copie par e-mail ») sont exclus.
 function lignesBrevo(users, { maintenant = Date.now(), exclus = [] } = {}) {
   return users
     .filter(u => u.mail && u.role !== "formateur" && !exclus.includes(String(u.mail).toLowerCase()))
+    .filter(u => (u.preferences || {}).notifEmails !== false)
     .map(u => ({
       EMAIL: String(u.mail).trim().toLowerCase(),
       PRENOM: prenom(u.nom),
