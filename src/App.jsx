@@ -78,6 +78,7 @@ import LOGO from"./assets/logo.png";
 import LOGO_CLAIR from"./assets/logo-clair.png";
 import LOGO_ICONE from"./assets/logo-icone.png";
 import{CONTACT_EMAIL,SITE_LABEL,surDomainePro}from"./site";
+import{lignesBrevo,csvBrevo}from"./admin/segments";
 import{useVerifMail,BandeauVerifMail,BlocVerifMail,envoyerLienVerification}from"./acces/BandeauVerifMail";
 
 // ── FIREBASE CONFIG ───────────────────────────────────────────────────────────
@@ -420,6 +421,13 @@ const exportUsersCsv=users=>{
   a.href=url;a.download=`eco-campus-utilisateurs-${new Date().toISOString().slice(0,10)}.csv`;
   document.body.appendChild(a);a.click();document.body.removeChild(a);
   URL.revokeObjectURL(url);
+};
+// Export pour Brevo (campagnes de relance depuis contact@) : apprenants seulement, e-mail, prénom, nom, segment, modules terminés
+const exportBrevoCsv=users=>{
+  const blob=new Blob([csvBrevo(lignesBrevo(users,{exclus:[ADM_EMAIL]}))],{type:"text/csv;charset=utf-8;"});
+  const url=URL.createObjectURL(blob);const a=document.createElement("a");
+  a.href=url;a.download=`eco-campus-brevo-${new Date().toISOString().slice(0,10)}.csv`;
+  document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(url);
 };
 // Les claviers de téléphone ajoutent souvent une espace après l'adresse proposée : on la retire avant la création
 const createUserAsAdmin=async({nom,mail,password,role})=>{
@@ -5392,9 +5400,12 @@ function AA({onOut}){
         <div style={{fontFamily:"'Fraunces',serif",fontWeight:700,fontSize:21,letterSpacing:"-.3px",lineHeight:1.2,color:K.t1,display:"flex",alignItems:"center",gap:7}}>
           <i className="ti ti-shield-check" style={{fontSize:20,color:K.in_}}/>Audit & Utilisateurs
         </div>
-        <div style={{display:"flex",gap:7}}>
+        <div style={{display:"flex",gap:7,flexWrap:"wrap"}}>
           <button onClick={()=>exportUsersCsv(users)} className="bt" style={{background:K.c2,border:`1px solid ${K.b1}`,color:K.t2,borderRadius:8,padding:"6px 12px",cursor:"pointer",fontSize:13,fontWeight:700,fontFamily:"'Outfit',sans-serif",display:"flex",alignItems:"center",gap:5}}>
             <i className="ti ti-download" style={{fontSize:14}}/>Export CSV
+          </button>
+          <button onClick={()=>exportBrevoCsv(users)} title="Liste des apprenants avec leur segment de relance, à importer dans Brevo" className="bt" style={{background:K.c2,border:`1px solid ${K.b1}`,color:K.t2,borderRadius:8,padding:"6px 12px",cursor:"pointer",fontSize:13,fontWeight:700,fontFamily:"'Outfit',sans-serif",display:"flex",alignItems:"center",gap:5}}>
+            <i className="ti ti-mail-forward" style={{fontSize:14}}/>Export Brevo
           </button>
           <Btn ch="+ Nouvel utilisateur" on={()=>{sNewUser({nom:"",mail:"",password:"",role:"apprenant"});sNuErr("");}} v="i" sm/>
         </div>
