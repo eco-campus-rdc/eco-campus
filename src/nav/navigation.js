@@ -8,7 +8,7 @@ export const GROUPES_APPRENANT = [
   // Les formations certifiantes (mêmes noms courts que sur les certificats, voir src/attest/regles.js) précédées de leur
   // page d'accueil ; les outils pratiques et les supports sont dans « Ressources ».
   { k: "parcours", ico: "certificate", label: "Mes formations", court: "Formations", vues: [
-    ["form", "layout-grid", "Vue d'ensemble"], ["mods", "book-2", "SYSCOHADA · Niveau 1"], ["jrn", "notebook", "SYSCOHADA · Niveau 2"],
+    ["form", "layout-grid", "Vue d'ensemble"], ["mods", "book-2", "SYSCOHADA · Niveau 1"], ["dcom", "file-invoice", "Documents commerciaux"], ["jrn", "notebook", "SYSCOHADA · Niveau 2"],
     ["fisc", "receipt-tax", "Fiscalité RDC"], ["fin", "chart-pie", "Finance d'entreprise"], ["banq", "building-bank", "Comptabilité bancaire"],
     ["syc", "building-community", "SYCEBNL"], ["dtrav", "scale", "Droit du travail"], ["ethique", "compass", "Éthique"], ["mines", "pick", "Code minier"], ["ifrs", "world", "IFRS"], ["eduf", "pig-money", "Éducation financière"],
   ] },
@@ -39,7 +39,7 @@ export const GROUPES_ADMIN = [
     ["p", "file-text", "PDF"], ["st", "briefcase", "Stages"],
   ] },
   { k: "parc", ico: "route", label: "Parcours métier", court: "Parcours", vues: [
-    ["ef", "report-money", "États financiers"], ["fisc", "receipt-tax", "Code des impôts"], ["fin", "chart-pie", "Finance d'entreprise"],
+    ["ef", "report-money", "États financiers"], ["dcom", "file-invoice", "Documents commerciaux"], ["fisc", "receipt-tax", "Code des impôts"], ["fin", "chart-pie", "Finance d'entreprise"],
     ["syc", "building-community", "SYCEBNL"], ["banq", "building-bank", "Comptabilité bancaire"], ["dtrav", "scale", "Droit du travail"], ["ethique", "compass", "Éthique"], ["mines", "pick", "Code minier"], ["ifrs", "world", "IFRS"], ["eduf", "pig-money", "Éducation financière"],
     ["parcs", "trees", "Parcs de la RDC"],
   ] },

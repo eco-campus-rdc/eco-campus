@@ -1,6 +1,7 @@
 import React,{useEffect,useRef,useState}from"react";
 import{Perso,Bulle,PEAUX,ENCRE}from"../ethique/Caricature";
 import{avancer,parler,synthese,lireSon,ecrireSon,EVT_AUDIO}from"./voix";
+import{SCENES_COMMERCE}from"../commerce/Scenes";
 
 // ══════════════════ CARICATURES ANIMÉES (CODE MINIER) ══════════════════
 // Schéma de leçon { type: "schema", kind: "animation", scene, etapes: [{ t, texte }] } : une petite scène dessinée qui se joue
@@ -143,7 +144,7 @@ export const SCENES_ANIMEES={
 };
 
 export function CaricatureAnimee({K,col,scene,etapes=[],legende}){
-  const S=SCENES_ANIMEES[scene];
+  const S=SCENES_ANIMEES[scene]||SCENES_COMMERCE[scene]; // scènes du Code minier, puis des documents commerciaux
   const reduit=typeof window!=="undefined"&&window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const[t,sT]=useState(reduit&&S?S.duree:0),[lecture,sLecture]=useState(false),[lancee,sLancee]=useState(!!reduit);
   const[son,sSon]=useState(()=>!!synthese()&&lireSon());

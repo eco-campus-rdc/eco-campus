@@ -130,6 +130,17 @@ export const OBJECTIFS = {
       "Tester la dépréciation d'une agence, décider d'une provision et analyser le contrôle d'une filiale.",
     ],
   },
+  COMM: {
+    general: "Maîtriser les documents d'une vente, du devis au reçu, pour vendre, acheter, comptabiliser et contrôler sans erreur ni litige.",
+    competences: [
+      "Décrire la chaîne des documents commerciaux et dire qui émet chaque document et ce qu'il prouve.",
+      "Rédiger ou contrôler un devis, une facture pro forma et un bon de commande, et suivre les acomptes.",
+      "Réceptionner une livraison, formuler des réserves précises et établir le bon de réception.",
+      "Établir une facture complète et normalisée, et calculer en cascade remise, escompte, TVA à 16 % et net à payer.",
+      "Corriger une facture par un avoir ou une note de débit et prouver chaque mode de règlement.",
+      "Comptabiliser facture, avoir et règlement chez le vendeur et chez l'acheteur, et appliquer le rapprochement à trois voies.",
+    ],
+  },
   DTRAV: {
     general: "Connaître et appliquer le Code du travail congolais, à jour de la réforme de 2016, du côté du travailleur comme de l'employeur.",
     competences: [

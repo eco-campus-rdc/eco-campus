@@ -181,6 +181,11 @@ export function texteModuleIfrs(mod) {
   return segments([point(`IFRS, module ${String(mod.id).replace(/^IF/, "")}. ${mod.titre}`), ...(mod.narration || []).map(point)]);
 }
 
+// ── Module des documents commerciaux (src/commerce/modules.js) : narration écrite pour l'oral
+export function texteModuleCommerce(mod) {
+  return segments([point(`Documents commerciaux, module ${String(mod.id).replace(/^DC/, "")}. ${mod.titre}`), ...(mod.narration || []).map(point)]);
+}
+
 // ── Module du Code minier (src/mines/modules.js) : narration écrite pour l'oral
 export function texteModuleMines(mod) {
   return segments([point(`Code minier, module ${String(mod.id).replace(/^MI/, "")}. ${mod.titre}`), ...(mod.narration || []).map(point)]);
