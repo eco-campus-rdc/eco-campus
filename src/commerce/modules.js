@@ -372,7 +372,7 @@ const DC6 = {
     { type: "essentiel", texte: "Seuls la **facture**, l'**avoir**, la **note de débit** et le **règlement** se comptabilisent. Chez le **vendeur**, la vente se crédite en **701 Ventes de marchandises** pour le **net commercial** (la remise n'apparaît pas), l'escompte accordé se débite en **673**, la TVA se crédite en **4431** et le client se débite en **411**. Chez l'**acheteur**, l'achat se débite en **601** (net commercial), la TVA déductible en **4452**, l'escompte obtenu se crédite en **773** et le fournisseur en **401**. Un rabais accordé **après** la facture passe en **7019** chez le vendeur et **6019** chez l'acheteur. Les documents sont **numérotés**, **classés** et **conservés dix ans** ; avant tout paiement, on fait le **rapprochement à trois voies** : bon de commande, bon de réception, facture." },
     { type: "schema", kind: "animation", titre: "Caricature animée : de la pièce au journal", scene: "comptabiliser", etapes: [
       { t: 0, texte: "Tshala reçoit la facture de Nsimba Bureautique et la rapproche du bon de commande et du bon de réception." },
-      { t: 3.5, texte: "Tout concorde : elle passe l'écriture d'achat. 601 pour 2 850 000, 4452 pour 446 880, 773 et 401 au crédit." },
+      { t: 3.5, texte: "Tout concorde : elle passe l'écriture d'achat. Au débit, les achats pour 2 850 000 francs et la TVA récupérable pour 446 880 ; au crédit, le fournisseur et l'escompte obtenu." },
       { t: 7, texte: "Puis l'avoir et le virement : le compte fournisseur revient à zéro." },
       { t: 10.5, texte: "Enfin, elle classe les pièces dans le dossier de l'exercice : elles seront conservées dix ans." },
     ] },

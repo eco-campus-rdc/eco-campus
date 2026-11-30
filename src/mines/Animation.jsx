@@ -1,6 +1,6 @@
 import React,{useEffect,useRef,useState}from"react";
 import{Perso,Bulle,PEAUX,ENCRE}from"../ethique/Caricature";
-import{avancer,parler,synthese,lireSon,ecrireSon,EVT_AUDIO}from"./voix";
+import{avancer,parler,synthese,lireSon,ecrireSon,modeVoix,ecrireModeVoix,EVT_AUDIO}from"./voix";
 import{SCENES_COMMERCE}from"../commerce/Scenes";
 
 // ══════════════════ CARICATURES ANIMÉES (CODE MINIER) ══════════════════
@@ -148,6 +148,7 @@ export function CaricatureAnimee({K,col,scene,etapes=[],legende}){
   const reduit=typeof window!=="undefined"&&window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const[t,sT]=useState(reduit&&S?S.duree:0),[lecture,sLecture]=useState(false),[lancee,sLancee]=useState(!!reduit);
   const[son,sSon]=useState(()=>!!synthese()&&lireSon());
+  const[mode,sMode]=useState(modeVoix); // voix d'homme ou de femme (réglage partagé avec « Écouter les cours »)
   const dernier=useRef(null),tRef=useRef(t),dite=useRef(-1),parle=useRef(false),annuler=useRef(()=>{}),id=useRef(`anim-${Math.random()}`),sonRef=useRef(son);
   tRef.current=t;sonRef.current=son;
   const bornes=etapes.map(x=>x.t);
@@ -177,6 +178,7 @@ export function CaricatureAnimee({K,col,scene,etapes=[],legende}){
   const arreter=()=>{taire();sLecture(false);};
   const aller=i=>{taire();sLancee(true);sT(etapes[i].t+0.01);tRef.current=etapes[i].t+0.01;dite.current=i;sLecture(false);};
   const basculerSon=()=>{const n=!son;sSon(n);sonRef.current=n;ecrireSon(n);if(!n)taire();else if(lecture)dire(iEtape);};
+  const basculerVoix=()=>{const m=mode==="femme"?"homme":"femme";sMode(m);ecrireModeVoix(m);if(sonRef.current&&lancee)dire(iEtape);};
   const bouton={display:"inline-flex",alignItems:"center",gap:6,border:"none",borderRadius:99,padding:"7px 13px",fontWeight:800,fontSize:13,cursor:"pointer",fontFamily:"'Outfit',sans-serif"};
   return <figure style={{margin:0}}>
     <div style={{position:"relative",maxWidth:560,margin:"0 auto"}}>
@@ -190,6 +192,7 @@ export function CaricatureAnimee({K,col,scene,etapes=[],legende}){
         <button onClick={()=>lecture?arreter():jouer()} className="bt" style={{...bouton,background:col||K.em,color:"#fff"}}><i className={`ti ti-${lecture?"player-pause":fini?"rotate-clockwise":"player-play"}`}/>{lecture?"Pause":fini?"Rejouer":t>0?"Reprendre":"Lecture"}</button>
         <div style={{display:"flex",gap:5}}>{etapes.map((x,i)=><button key={i} onClick={()=>aller(i)} className="bt" aria-label={`Étape ${i+1}`} style={{width:26,height:26,borderRadius:"50%",border:`1.5px solid ${i===iEtape&&lancee?col||K.em:K.b1}`,background:i===iEtape&&lancee?col||K.em:K.card,color:i===iEtape&&lancee?"#fff":K.t2,fontWeight:800,fontSize:12,cursor:"pointer",fontFamily:"'Outfit',sans-serif"}}>{i+1}</button>)}</div>
         {synthese()&&<button onClick={basculerSon} className="bt" aria-pressed={son} aria-label={son?"Couper la voix":"Activer la voix"} title={son?"Couper la voix":"Activer la voix"} style={{...bouton,marginLeft:"auto",background:son?`${col||K.em}18`:K.c2,color:son?col||K.em:K.t3,border:`1px solid ${son?`${col||K.em}55`:K.b1}`}}><i className={`ti ti-${son?"volume":"volume-off"}`} style={{fontSize:16}}/>{son?"Voix":"Muet"}</button>}
+        {synthese()&&son&&<button onClick={basculerVoix} className="bt" aria-label={`Voix ${mode==="femme"?"de femme":"d'homme"} : changer`} title="Changer de voix" style={{...bouton,background:K.c2,color:K.t2,border:`1px solid ${K.b1}`}}><i className={`ti ti-${mode==="femme"?"woman":"man"}`} style={{fontSize:16}}/>{mode==="femme"?"Femme":"Homme"}</button>}
       </div>
       {reduit?<ol style={{fontSize:14,color:K.t1,lineHeight:1.55,margin:"8px 0 0",paddingLeft:20}}>{etapes.map((x,i)=><li key={i}>{x.texte}</li>)}</ol>
         :<div aria-live="polite" style={{minHeight:46,background:K.c2,border:`1px solid ${K.b0}`,borderRadius:10,padding:"9px 12px",marginTop:8,fontSize:14,color:K.t1,lineHeight:1.5}}>{lancee&&e?<><b style={{color:col||K.em}}>{iEtape+1}/{etapes.length}</b> · {e.texte}</>:<span style={{color:K.t3}}>Touchez « Lancer l'animation » : la scène se joue en {etapes.length} étapes{son?", commentées à voix haute":""}.</span>}</div>}
