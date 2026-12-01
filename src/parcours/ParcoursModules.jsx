@@ -6,11 +6,14 @@ import{SEUIL_ELEMENT,SEUIL_MOYENNE,COEF_FINAL,EXAMENS,etatParcours}from"../attes
 import{LIB_ACCES}from"../acces/plateforme";
 import Objectifs,{ObjectifsModule}from"./Objectifs";
 import{useLecture,dureeMinLecture,FinLecon,allerFinLecon}from"./lecture";
+import Diaporama from"./Diaporama";
 
 // ══════════════════ PAGE D'UN PARCOURS À MODULES (SYCEBNL, comptabilité bancaire…) ══════════════════
 // Chemin vertical : modules ouverts dans l'ordre (le suivant à SEUIL_ELEMENT %, acquis conservés), leçon en blocs, schémas,
 // narration audio et évaluation (séries de NB_Q), puis examen final (EXAMENS[id], coefficient 2) et certificat avec relevé.
-// cfg : { id, modules, cle(idModule), audio(mod), nom, hero: { fond, ico, kicker, titre, texte }, libre, libreTexte?, source, niveaux?, extras? }
+// cfg : { id, modules, cle(idModule), audio(mod), nom, hero: { fond, ico, kicker, titre, texte }, libre, libreTexte?, source, niveaux?, extras?, diaporama? }
+// diaporama (facultatif) : bouton « Diaporama commenté » sur chaque module (src/parcours/Diaporama.jsx) ; suivi jusqu'au bout
+// pendant au moins le temps minimal de lecture, il compte comme leçon lue.
 // extras (facultatif) : éléments du parcours hors modules, placés avant l'examen final : [{ cle, ico, titre, resume, bouton, exo }] ;
 // onExo(exo) ouvre l'exercice correspondant (ex. « Quel compte ? » du Guide des comptes).
 // niveaux (facultatif) : [{ id, label, n, col, ico, d }] ; chaque module porte alors mod.niveau et la liste est regroupée par niveau.
@@ -24,7 +27,7 @@ const Pastille=({K,pct})=>{if(pct==null)return null;const ok=pct>=SEUIL_ELEMENT;
 export default function ParcoursModules({cfg,K,mob,db,uid,scores={},progress={},ok,onSub,onGo,onExo,apres,apercu=false}){
   const MODS=cfg.modules,X=EXAMENS[cfg.id],CLE_F=X.cle;
   const niv=m=>cfg.niveaux&&m&&cfg.niveaux.find(n=>n.id===m.niveau);
-  const[open,sOpen]=useState(null),[mode,sMode]=useState("lecon"),[loc,sLoc]=useState({});
+  const[open,sOpen]=useState(null),[mode,sMode]=useState("lecon"),[loc,sLoc]=useState({}),[diapo,sDiapo]=useState(false);
   const tous=useMemo(()=>({...scores,...loc}),[scores,loc]);
   const etat=useMemo(()=>etatParcours(cfg.id,[],{scores:tous}),[tous,cfg.id]);
   const em=id=>etat.elements.find(x=>x.cle===cfg.cle(id));
@@ -62,9 +65,13 @@ export default function ParcoursModules({cfg,K,mob,db,uid,scores={},progress={},
         <div style={{display:"flex",gap:8,marginTop:12,flexWrap:"wrap"}}>
           {[["lecon","book-2","Leçon et schémas"],["qcm","checklist",`Évaluation · ${Math.min(NB_Q,mod.qcm.length)} questions`]].map(([k,ic,l])=><button key={k} onClick={()=>k==="qcm"&&!lect.lu?(mode==="lecon"?allerFinLecon():sMode("lecon")):sMode(k)} className="bt" style={{background:mode===k?"#fff":"rgba(255,255,255,.16)",color:mode===k?mod.col:"#fff",border:"1px solid rgba(255,255,255,.35)",borderRadius:99,padding:"7px 13px",fontWeight:800,fontSize:13,cursor:"pointer",fontFamily:"'Outfit',sans-serif",display:"flex",alignItems:"center",gap:5}}>
             <i className={`ti ti-${k==="qcm"&&!lect.lu?"lock":ic}`} style={{fontSize:14}}/>{l}</button>)}
+          {cfg.diaporama&&<button onClick={()=>sDiapo(true)} className="bt" style={{background:"#FBBF24",color:"#1F2937",border:"1px solid rgba(255,255,255,.35)",borderRadius:99,padding:"7px 13px",fontWeight:800,fontSize:13,cursor:"pointer",fontFamily:"'Outfit',sans-serif",display:"flex",alignItems:"center",gap:5}}>
+            <i className="ti ti-presentation" style={{fontSize:14}}/>Diaporama commenté</button>}
           {s&&<span style={{background:"rgba(255,255,255,.16)",borderRadius:99,padding:"7px 12px",fontWeight:800,fontSize:13}}>Meilleur score : {s.pct} %{reussi?" · validé":""}</span>}
         </div>
       </div>
+      {diapo&&<Diaporama K={K} mob={mob} mod={mod} parcours={cfg.hero.kicker} col={mod.col} onFermer={()=>sDiapo(false)}
+        onFin={sec=>{if(sec>=minLecture)lect.valider();}} onEval={()=>{sDiapo(false);if(lect.lu||apercu)sMode("qcm");}}/>}
       {mode==="lecon"&&<>
         <ObjectifsModule K={K} mod={mod}/>
         <div style={{marginBottom:14}}><LecteurAudio K={K} segments={segs} titre="Écouter le cours"/></div>
