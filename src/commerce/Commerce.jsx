@@ -8,7 +8,7 @@ import{cleDc}from"../attest/regles";
 // Page commune : src/parcours/ParcoursModules.jsx. Caricatures animées : src/commerce/Scenes.jsx (lecteur de src/mines/Animation.jsx).
 // Scores : users/{uid}.scores["DC-DC1"…] et ["DC-FINAL"]. DC1 en accès libre.
 export const CFG_COMMERCE = {
-  id: "COMM", modules: MODULES_COMMERCE, cle: cleDc, audio: texteModuleCommerce, nom: "Le parcours Documents commerciaux", libre: "DC1",
+  id: "COMM", modules: MODULES_COMMERCE, cle: cleDc, audio: texteModuleCommerce, nom: "Le parcours Documents commerciaux", libre: "DC1", diaporama: true,
   hero: { fond: "linear-gradient(135deg,#431407,#C2410C 55%,#FB923C)", ico: "file-invoice", kicker: "Documents commerciaux",
     titre: "Les documents commerciaux",
     texte: "6 modules pour maîtriser les documents d'une vente, du devis au reçu : facture pro forma et bon de commande, bon de livraison et réserves, facture normalisée et calcul en cascade (remise, escompte, TVA à 16 %), avoirs et règlements, écritures SYSCOHADA et contrôle avant paiement. Caricatures animées, cas pratiques, cours audio et 90 questions." },

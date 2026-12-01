@@ -23,7 +23,8 @@ export function dejaLu(progress,scores,cle){
 }
 
 // État de lecture de la leçon ouverte. libre : aperçu administrateur ou formateur, tout est ouvert.
-// Renvoie { lu, vu, reste, fin } ; fin est la référence à poser sur le bloc de fin de leçon.
+// Renvoie { lu, vu, reste, fin, valider } ; fin est la référence à poser sur le bloc de fin de leçon ;
+// valider() compte la leçon comme lue (diaporama commenté suivi jusqu'au bout).
 export function useLecture({db,uid,cle,progress,scores,minSec=40,libre=false}){
   const initial=libre||dejaLu(progress,scores,cle);
   const[lu,sLu]=useState(initial),[vu,sVu]=useState(false),[reste,sReste]=useState(minSec);
@@ -54,7 +55,8 @@ export function useLecture({db,uid,cle,progress,scores,minSec=40,libre=false}){
     ecrit.current=true;
     updateDoc(doc(db,"users",uid),{[`progress.${cleLecture(cle)}`]:"lu"}).catch(e=>console.warn("Lecture non enregistrée",e));
   },[lu,libre,db,uid,cle,progress,scores]);
-  return{lu,vu,reste,fin};
+  const valider=useCallback(()=>sLu(true),[]);
+  return{lu,vu,reste,fin,valider};
 }
 
 const fmt=s=>s>=60?`${Math.floor(s/60)} min ${String(s%60).padStart(2,"0")} s`:`${s} s`;

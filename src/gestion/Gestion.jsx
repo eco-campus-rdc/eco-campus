@@ -8,7 +8,7 @@ import{cleAe}from"../attest/regles";
 // Page commune : src/parcours/ParcoursModules.jsx. Caricatures animées : src/gestion/Scenes.jsx (lecteur de src/mines/Animation.jsx).
 // Scores : users/{uid}.scores["AE-AE1"…] et ["AE-FINAL"]. AE1 en accès libre.
 export const CFG_GESTION = {
-  id: "GEST", modules: MODULES_GESTION, cle: cleAe, audio: texteModuleGestion, nom: "Le parcours Administration des entreprises", libre: "AE1",
+  id: "GEST", modules: MODULES_GESTION, cle: cleAe, audio: texteModuleGestion, nom: "Le parcours Administration des entreprises", libre: "AE1", diaporama: true,
   hero: { fond: "linear-gradient(135deg,#083344,#0E7490 55%,#22D3EE)", ico: "building-store", kicker: "Administration des entreprises",
     titre: "Administrer une entreprise",
     texte: "7 modules pour diriger une PME avec méthode, sur le cas d'une boulangerie de Kinshasa : l'entreprise et sa forme juridique OHADA, l'organisation et les processus, le leadership et la décision, les ressources humaines, le marketing et la fidélisation, la qualité et l'amélioration continue, le budget et le tableau de bord. Caricatures animées, cas pratiques, cours audio et 105 questions." },
