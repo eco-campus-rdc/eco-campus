@@ -1,6 +1,7 @@
 import React,{useEffect,useRef,useState}from"react";
 import{Perso,Bulle,PEAUX,ENCRE}from"../ethique/Caricature";
 import{avancer,parler,synthese,lireSon,ecrireSon,modeVoix,ecrireModeVoix,EVT_AUDIO}from"./voix";
+import{useEcranAllume,useAuRetour}from"../audio/veille";
 import{SCENES_COMMERCE}from"../commerce/Scenes";
 import{SCENES_GESTION}from"../gestion/Scenes";
 import{SCENES_SYS1}from"../syscohada/Scenes";
@@ -156,6 +157,8 @@ export function CaricatureAnimee({K,col,scene,etapes=[],legende}){
   const bornes=etapes.map(x=>x.t);
   // Voix : on coupe la phrase en cours (pause, autre étape, autre lecteur, démontage)
   const taire=()=>{annuler.current();annuler.current=()=>{};parle.current=false;const s=synthese();if(s&&s.speaking)s.cancel();};
+  useEcranAllume(lecture);
+  useAuRetour(()=>{if(lecture){taire();sLecture(false);}});
   const dire=i=>{if(!sonRef.current||!etapes[i])return;taire();dite.current=i;parle.current=true;
     window.dispatchEvent(new CustomEvent(EVT_AUDIO,{detail:id.current}));
     annuler.current=parler(etapes[i].texte,()=>{parle.current=false;});};
