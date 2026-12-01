@@ -8,7 +8,7 @@ import{cleSys1}from"../attest/regles";
 // Page commune : src/parcours/ParcoursModules.jsx. Après les 12 modules, l'exercice « Quel compte ? » toutes classes
 // (élément CPT-T, dans le Guide des comptes) puis l'examen final. Scores : users/{uid}.scores["SY-S1"…], ["CPT-T"], ["SYS1-FINAL"].
 export const CFG_SYS1 = {
-  id: "SYS-N1", modules: MODULES_SYS1, cle: cleSys1, audio: texteModuleSys1, nom: "Le parcours SYSCOHADA · Niveau 1", libre: "S1",
+  id: "SYS-N1", modules: MODULES_SYS1, cle: cleSys1, audio: texteModuleSys1, nom: "Le parcours SYSCOHADA · Niveau 1", libre: "S1", diaporama: true,
   extras: [{ cle: "CPT-T", ico: "books", titre: "Exercice « Quel compte ? » : toutes les classes", resume: "Dans le Guide des comptes : pour chaque opération, choisissez les comptes à débiter et à créditer. Séries de 10 questions tirées parmi plus de 250 écritures types ; meilleure note conservée.", bouton: "Faire l'exercice", exo: 0 }],
   hero: { fond: "linear-gradient(135deg,#071B3E,#0A2A5C 55%,#1E4FA3)", ico: "book-2", kicker: "SYSCOHADA révisé · Niveau 1",
     titre: "Les fondamentaux de la comptabilité",

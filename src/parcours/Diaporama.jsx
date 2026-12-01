@@ -4,6 +4,7 @@ import{parler,synthese,lireSon,ecrireSon,modeVoix,ecrireModeVoix,dureeSecours,EV
 import{SCENES_ANIMEES}from"../mines/Animation";
 import{SCENES_COMMERCE}from"../commerce/Scenes";
 import{SCENES_GESTION}from"../gestion/Scenes";
+import{SCENES_SYS1}from"../syscohada/Scenes";
 import{OBJECTIFS_MODULES}from"./objectifsModules";
 import{SCHEMAS}from"../fiscal/CodeImpots";
 
@@ -16,7 +17,7 @@ import{SCHEMAS}from"../fiscal/CodeImpots";
 const ENCRE="#1F2937";
 const gras=t=>String(t||"").split("**").map((s,i)=>i%2?<b key={i}>{s}</b>:<React.Fragment key={i}>{s}</React.Fragment>);
 const fc=n=>String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g," ");
-const scene=s=>SCENES_ANIMEES[s]||SCENES_COMMERCE[s]||SCENES_GESTION[s];
+const scene=s=>SCENES_ANIMEES[s]||SCENES_COMMERCE[s]||SCENES_GESTION[s]||SCENES_SYS1[s];
 
 // ── Contenu d'une diapositive (k : étape en cours, les étapes précédentes restent visibles) ──
 function Contenu({K,d,k,col,mob,actions}){

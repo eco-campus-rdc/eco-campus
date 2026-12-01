@@ -8,11 +8,15 @@ import { FORMATIONS } from "../parcours/MesFormations";
 import { OBJECTIFS_MODULES } from "../parcours/objectifsModules";
 import { TAUX_PAIE, INPP } from "../fiscal/paie";
 import { CFG_SYS1 } from "./SyscohadaN1";
+import { SCENES_SYS1, SCENES_SYSCOHADA } from "./Scenes";
+import { SCENES_ANIMEES } from "../mines/Animation";
+import { SCENES_COMMERCE } from "../commerce/Scenes";
+import { SCENES_GESTION } from "../gestion/Scenes";
 const plan = new Map(require("../ef/syscohada/plan.json"));
 
 // Comptes du SYSCOHADA révisé absents du fichier plan.json de l'application (plan simplifié) mais bien prévus par le plan officiel
 const HORS_FICHIER = new Set(["7019"]); // Rabais, remises et ristournes accordés (non ventilés), symétrique du 6019
-const KINDS = ["flux", "arbre", "tableau", "cartes", "chronologie", ...Object.keys(SCHEMAS_ETHIQUE), ...Object.keys(SCHEMAS_SYS1)];
+const KINDS = ["flux", "arbre", "tableau", "cartes", "chronologie", "animation", ...Object.keys(SCHEMAS_ETHIQUE), ...Object.keys(SCHEMAS_SYS1)];
 
 test("12 modules dans l'ordre, S1 gratuit, alignés sur regles.js et la page", () => {
   expect(MODULES_SYS1.map(m => m.id)).toEqual(["S1", "S2", "S3", "S4", "S5", "S6", "S7", "S8", "S9", "S10", "S11", "S12"]);
@@ -86,4 +90,32 @@ test("parcours certifiant : 12 modules, exercice « Quel compte ? », examen fin
   const et = etatParcours("SYS-N1", [], { scores: { "SY-S1": { pct: 80 } } });
   expect(et.elements.map(e => e.ouvert).slice(0, 3)).toEqual([true, true, false]);
   expect(evaluer("SYS-N1", [], {}).heures).toBe(21);
+});
+
+test("caricatures animées : la partie double (S2) et la TVA (S6), étapes synchronisées, montants du module", () => {
+  const an = MODULES_SYS1.flatMap(m => m.blocs.filter(b => b.kind === "animation").map(b => [m.id, b]));
+  expect(an.map(([id, b]) => [id, b.scene])).toEqual([["S2", "partieDouble"], ["S6", "tva"]]);
+  expect(SCENES_SYSCOHADA.sort()).toEqual(["partieDouble", "tva"]);
+  const autres = new Set([...Object.keys(SCENES_ANIMEES), ...Object.keys(SCENES_COMMERCE), ...Object.keys(SCENES_GESTION)]);
+  SCENES_SYSCOHADA.forEach(k => expect(autres.has(k)).toBe(false));
+  for (const [id, b] of an) {
+    const sc = SCENES_SYS1[b.scene];
+    expect(b.etapes.length).toBeGreaterThanOrEqual(4);
+    b.etapes.forEach((e, i) => {
+      expect(e.texte.length).toBeGreaterThan(30);
+      expect(e.texte).not.toMatch(/\b\d{3,4}\b/); // pas de numéro de compte dans la voix off
+      expect(e.t).toBeLessThan(sc.duree);
+      if (i) expect(e.t - b.etapes[i - 1].t).toBeGreaterThanOrEqual(1);
+    });
+    for (let t = 0; t <= sc.duree; t += 0.25) expect(sc.dessin(t)).toBeTruthy();
+    // la caricature arrive juste après l'essentiel
+    expect(MODULES_SYS1.find(m => m.id === id).blocs[1]).toBe(b);
+  }
+  // montants : les mêmes que les écritures du module
+  const s2 = JSON.stringify(MODULES_SYS1.find(m => m.id === "S2").blocs.filter(b => b.kind === "journal"));
+  ["10000000", "2000000", "320000", "2320000"].forEach(k => expect(s2).toContain(k));
+  const s6 = JSON.stringify(MODULES_SYS1.find(m => m.id === "S6").blocs.filter(b => b.kind === "journal"));
+  ["2400000", "1120000", "160000", "900000", "400000", "1300000"].forEach(k => expect(s6).toContain(k));
+  expect(2400000 - (1120000 + 160000)).toBe(1120000);
+  expect(1300000 - 900000).toBe(400000);
 });

@@ -79,6 +79,13 @@ const S6 = {
   resume: "Le mécanisme de la TVA à 16 %, les comptes de TVA facturée, récupérable, due et de crédit, la liquidation du mois et son paiement le 15 du mois suivant.",
   blocs: [
     { type: "essentiel", texte: "La **TVA** est un impôt sur la consommation, **collecté par l'entreprise pour l'État**. Elle ne touche ni les charges ni les produits : elle passe par des **comptes de tiers (classe 44)**. Sur ses ventes, l'entreprise **facture** la TVA (**443**, dont **4431** sur ventes) ; sur ses achats, elle **récupère** la TVA payée (**445** : **4451** sur immobilisations, **4452** sur achats, **4454** sur services extérieurs). Chaque mois, elle **liquide** : TVA facturée − TVA récupérable. Si le solde est positif, c'est une **TVA due** (**4441**), payée au plus tard le **15 du mois suivant** ; s'il est négatif, c'est un **crédit de TVA** (**4449**), reporté sur le mois suivant. En RDC, le taux normal est de **16 %**." },
+    { type: "schema", kind: "animation", titre: "Caricature animée : la TVA, l'argent de l'État", scene: "tva", etapes: [
+      { t: 0, texte: "En mars, MBOKA SARL vend pour quinze millions hors taxe. Ses clients paient le prix TTC : la société encaisse deux millions quatre cent mille francs de TVA facturée, qui appartiennent à l'État." },
+      { t: 5, texte: "Sur ses achats et son loyer, la société a elle-même payé de la TVA : un million cent vingt mille plus cent soixante mille, soit un million deux cent quatre-vingt mille francs de TVA récupérable." },
+      { t: 9.4, texte: "Le 31 mars, Mama Ngalula fait la liquidation : TVA facturée moins TVA récupérable. Deux millions quatre cent mille moins un million deux cent quatre-vingt mille : un million cent vingt mille francs de TVA due." },
+      { t: 13, texte: "Le 15 avril, la société reverse cette TVA due à l'État par la banque. Ce n'était pas son argent : la TVA ne touche ni les charges ni les produits, elle transite par des comptes de tiers." },
+      { t: 17, texte: "En avril, la TVA récupérable, un million trois cent mille, dépasse la TVA facturée, neuf cent mille. La différence, quatre cent mille francs, est un crédit de TVA, reporté sur la liquidation de mai." },
+    ] },
     { type: "schema", kind: "tableau", titre: "Les comptes de TVA", entetes: ["Compte", "Intitulé", "Mouvement"], lignes: [
       ["4431", "TVA facturée sur ventes", "Crédité à chaque vente"],
       ["4451", "TVA récupérable sur immobilisations", "Débité à l'achat d'un équipement"],

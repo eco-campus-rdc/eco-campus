@@ -3,6 +3,7 @@ import{Perso,Bulle,PEAUX,ENCRE}from"../ethique/Caricature";
 import{avancer,parler,synthese,lireSon,ecrireSon,modeVoix,ecrireModeVoix,EVT_AUDIO}from"./voix";
 import{SCENES_COMMERCE}from"../commerce/Scenes";
 import{SCENES_GESTION}from"../gestion/Scenes";
+import{SCENES_SYS1}from"../syscohada/Scenes";
 
 // ══════════════════ CARICATURES ANIMÉES (CODE MINIER) ══════════════════
 // Schéma de leçon { type: "schema", kind: "animation", scene, etapes: [{ t, texte }] } : une petite scène dessinée qui se joue
@@ -145,7 +146,7 @@ export const SCENES_ANIMEES={
 };
 
 export function CaricatureAnimee({K,col,scene,etapes=[],legende}){
-  const S=SCENES_ANIMEES[scene]||SCENES_COMMERCE[scene]||SCENES_GESTION[scene]; // Code minier, documents commerciaux, administration des entreprises
+  const S=SCENES_ANIMEES[scene]||SCENES_COMMERCE[scene]||SCENES_GESTION[scene]||SCENES_SYS1[scene]; // Code minier, documents commerciaux, administration des entreprises, SYSCOHADA N1
   const reduit=typeof window!=="undefined"&&window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const[t,sT]=useState(reduit&&S?S.duree:0),[lecture,sLecture]=useState(false),[lancee,sLancee]=useState(!!reduit);
   const[son,sSon]=useState(()=>!!synthese()&&lireSon());
