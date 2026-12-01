@@ -7,6 +7,7 @@ import{LIB_ACCES}from"../acces/plateforme";
 import Objectifs,{ObjectifsModule}from"./Objectifs";
 import{useLecture,dureeMinLecture,FinLecon,allerFinLecon}from"./lecture";
 import Diaporama from"./Diaporama";
+import{essaisDe,resumeEssais}from"./essais";
 
 // ══════════════════ PAGE D'UN PARCOURS À MODULES (SYCEBNL, comptabilité bancaire…) ══════════════════
 // Chemin vertical : modules ouverts dans l'ordre (le suivant à SEUIL_ELEMENT %, acquis conservés), leçon en blocs, schémas,
@@ -23,11 +24,29 @@ const NB_Q=10;
 const Pastille=({K,pct})=>{if(pct==null)return null;const ok=pct>=SEUIL_ELEMENT;
   return <span style={{fontSize:12,fontWeight:800,borderRadius:99,padding:"3px 9px",background:ok?K.emBg:K.erBg,color:ok?K.em:K.er,border:`1px solid ${ok?K.emBd:K.erBd}`,whiteSpace:"nowrap"}}>{pct} %</span>;};
 
+// Historique des tentatives d'un module (src/parcours/essais.js) : le meilleur score compte, les autres servent au suivi
+const fmtJour=d=>{try{return new Date(d).toLocaleDateString("fr-FR",{day:"2-digit",month:"2-digit"});}catch(e){return"";}};
+function HistoriqueEssais({K,essais,col}){
+  const r=resumeEssais(essais);if(!r)return null;
+  return <div style={{background:K.card,border:`1px solid ${K.b0}`,boxShadow:K.sh,borderRadius:16,padding:"13px 15px",marginBottom:14}}>
+    <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:8,flexWrap:"wrap",marginBottom:9}}>
+      <div style={{fontWeight:800,fontSize:14.5,color:K.t1}}><i className="ti ti-history" style={{color:col,marginRight:6}}/>Mes tentatives ({r.n})</div>
+      <div style={{fontSize:12.5,color:K.t3}}>Meilleur score : <b style={{color:r.meilleur>=SEUIL_ELEMENT?K.em:K.er}}>{r.meilleur} %</b>{r.n>1&&r.gain>0?<> · <span style={{color:K.em,fontWeight:700}}>+{r.gain} points</span> depuis la 1re</>:null}</div>
+    </div>
+    <div style={{display:"flex",gap:6,flexWrap:"wrap"}}>
+      {r.n>r.recents.length&&<span style={{fontSize:12,color:K.t3,alignSelf:"center"}}>…</span>}
+      {r.recents.map((e,i)=>{const ok=e.pct>=SEUIL_ELEMENT;return <span key={i} title={new Date(e.date).toLocaleString("fr-FR")} style={{display:"inline-flex",flexDirection:"column",alignItems:"center",minWidth:54,padding:"5px 8px",borderRadius:10,background:ok?K.emBg:K.erBg,border:`1px solid ${ok?K.emBd:K.erBd}`}}>
+        <b style={{fontSize:14,color:ok?K.em:K.er}}>{e.pct} %</b><span style={{fontSize:11,color:K.t3}}>{fmtJour(e.date)}</span></span>;})}
+    </div>
+    <div style={{fontSize:12,color:K.t3,marginTop:8,lineHeight:1.5}}>Seul le meilleur score compte pour valider le module et pour le certificat.</div>
+  </div>;
+}
+
 // apres (facultatif) : contenu affiché sous le parcours, sur la page d'accueil du parcours seulement.
 export default function ParcoursModules({cfg,K,mob,db,uid,scores={},progress={},ok,onSub,onGo,onExo,apres,apercu=false}){
   const MODS=cfg.modules,X=EXAMENS[cfg.id],CLE_F=X.cle;
   const niv=m=>cfg.niveaux&&m&&cfg.niveaux.find(n=>n.id===m.niveau);
-  const[open,sOpen]=useState(null),[mode,sMode]=useState("lecon"),[loc,sLoc]=useState({}),[diapo,sDiapo]=useState(false);
+  const[open,sOpen]=useState(null),[mode,sMode]=useState("lecon"),[loc,sLoc]=useState({}),[diapo,sDiapo]=useState(false),[essLoc,sEssLoc]=useState({});
   const tous=useMemo(()=>({...scores,...loc}),[scores,loc]);
   const etat=useMemo(()=>etatParcours(cfg.id,[],{scores:tous}),[tous,cfg.id]);
   const em=id=>etat.elements.find(x=>x.cle===cfg.cle(id));
@@ -42,6 +61,8 @@ export default function ParcoursModules({cfg,K,mob,db,uid,scores={},progress={},
   const nbReussis=etat.nReussis;
   const notesFaites=etat.elements.filter(x=>x.pct!=null).map(x=>x.pct);
   const moyFaites=notesFaites.length?Math.round(notesFaites.reduce((a,b)=>a+b,0)/notesFaites.length):null;
+  // Tentatives : depuis Firestore (progress, mis à jour en direct) ; en aperçu, celles de la visite
+  const essais=cle=>apercu?(essLoc[cle]||[]):essaisDe(progress,cle);
   const enregistrer=(cle,r)=>{if(r)sLoc(l=>({...l,[cle]:{...r,date:new Date().toISOString()}}));};
   // Aperçu (administrateur, formateur) : rien n'est écrit dans Firestore ; le meilleur score de la visite est gardé en mémoire
   // pour afficher la pastille, « Meilleur score » et le bouton « Module suivant » comme chez l'apprenant.
@@ -71,6 +92,7 @@ export default function ParcoursModules({cfg,K,mob,db,uid,scores={},progress={},
           {cfg.diaporama&&<button onClick={()=>sDiapo(true)} className="bt" style={{background:"#FBBF24",color:"#1F2937",border:"1px solid rgba(255,255,255,.35)",borderRadius:99,padding:"7px 13px",fontWeight:800,fontSize:13,cursor:"pointer",fontFamily:"'Outfit',sans-serif",display:"flex",alignItems:"center",gap:5}}>
             <i className="ti ti-presentation" style={{fontSize:14}}/>Diaporama commenté</button>}
           {s&&<span style={{background:"rgba(255,255,255,.16)",borderRadius:99,padding:"7px 12px",fontWeight:800,fontSize:13}}>Meilleur score : {s.pct} %{reussi?" · validé":""}</span>}
+          {essais(cfg.cle(mod.id)).length>0&&<span style={{background:"rgba(255,255,255,.16)",borderRadius:99,padding:"7px 12px",fontWeight:800,fontSize:13,display:"flex",alignItems:"center",gap:5}}><i className="ti ti-history" style={{fontSize:14}}/>{essais(cfg.cle(mod.id)).length} tentative{essais(cfg.cle(mod.id)).length>1?"s":""}</span>}
         </div>
       </div>
       {diapo&&<Diaporama K={K} mob={mob} mod={mod} parcours={cfg.hero.kicker} col={mod.col} onFermer={()=>sDiapo(false)}
@@ -83,12 +105,13 @@ export default function ParcoursModules({cfg,K,mob,db,uid,scores={},progress={},
       </>}
       {mode==="qcm"&&lect.lu&&apercu&&<div style={{fontSize:12.5,color:K.t3,marginBottom:10}}><i className="ti ti-eye" style={{marginRight:4}}/>Aperçu : votre score n'est pas enregistré dans un compte apprenant ; il reste affiché (meilleur score, module suivant) pendant cette visite.</div>}
       {mode==="qcm"&&lect.lu&&<Qcm key={mod.id} K={K} mod={mod} db={db} uid={uid} ancien={s} cle={cfg.cle(mod.id)} nbQ={NB_Q} seuil={SEUIL_ELEMENT}
-        onResultat={r=>{if(apercu)garderMeilleur(cfg.cle(mod.id),r);}}
+        onResultat={r=>{if(apercu){garderMeilleur(cfg.cle(mod.id),r);const c=cfg.cle(mod.id);sEssLoc(l=>({...l,[c]:[...(l[c]||[]),{pct:r.pct,date:new Date().toISOString()}]}));}}}
         onFin={(r,ret)=>{enregistrer(cfg.cle(mod.id),r);if(ret)sMode("lecon");}}/>}
       {mode==="qcm"&&(reussi||(apercu&&s))&&next&&<div style={{display:"flex",justifyContent:"center",margin:"0 0 14px"}}><Bouton K={K} ico="lock-open" ch={`Module suivant : ${next.id} · ${next.court}`} on={()=>ouvrir(next)}/></div>}
       {mode==="qcm"&&s&&!reussi&&!apercu&&next&&<div role="status" style={{display:"flex",gap:10,alignItems:"center",background:K.waBg,border:`1px solid ${K.waBd}`,borderRadius:14,padding:"11px 14px",margin:"0 0 14px",fontSize:13.5,color:K.t1,lineHeight:1.5}}>
         <i className="ti ti-lock" style={{fontSize:18,color:K.wa}}/><div>Le module suivant, <b>{next.id} · {next.court}</b>, s'ouvre quand ce module atteint <b>{SEUIL_ELEMENT} %</b>. Votre meilleur score : <b>{s.pct} %</b>. Relisez la leçon puis lancez une nouvelle série.</div></div>}
       {mode==="qcm"&&reussi&&!next&&<div style={{display:"flex",justifyContent:"center",margin:"0 0 14px"}}><Bouton K={K} ico="certificate" ch="Voir l'accès à l'examen final" on={()=>{sOpen(null);sMode("lecon");}}/></div>}
+      <HistoriqueEssais K={K} essais={essais(cfg.cle(mod.id))} col={mod.col}/>
       <div style={{display:"flex",justifyContent:"space-between",gap:8,marginBottom:20}}>
         {prev?<Bouton K={K} v="g" ico="arrow-left" ch={mob?prev.id:`${prev.id} · ${prev.court}`} on={()=>ouvrir(prev)}/>:<span/>}
         {next&&<Bouton K={K} v="g" dis={!abonne(next)?false:!ouvertParcours(next)} ch={<>{mob?next.id:`${next.id} · ${next.court}`}<i className={`ti ti-${ouvertParcours(next)?"arrow-right":"lock"}`} style={{fontSize:16}}/></>} on={()=>ouvrir(next)}/>}
@@ -147,6 +170,7 @@ export default function ParcoursModules({cfg,K,mob,db,uid,scores={},progress={},
               <span><i className="ti ti-clock" style={{marginRight:3}}/>{m.duree}</span>
               <span><i className="ti ti-schema" style={{marginRight:3}}/>{m.blocs.filter(b=>b.type==="schema").length} schémas</span>
               <span><i className="ti ti-headphones" style={{marginRight:3}}/>Audio</span>
+              {essais(cfg.cle(m.id)).length>0&&<span><i className="ti ti-history" style={{marginRight:3}}/>{essais(cfg.cle(m.id)).length} tentative{essais(cfg.cle(m.id)).length>1?"s":""}</span>}
               {lkParc&&!lkAbo&&<span style={{color:K.wa,fontWeight:700}}><i className="ti ti-lock" style={{marginRight:3}}/>Réussir {MODS[i-1].id} à {SEUIL_ELEMENT} %</span>}
               {lkAbo&&<span style={{color:K.wa,fontWeight:700}}><i className="ti ti-lock" style={{marginRight:3}}/>Accès abonné</span>}
             </div>

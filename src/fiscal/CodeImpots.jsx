@@ -1,7 +1,8 @@
 import React,{useState,useEffect,useMemo}from"react";
 import LecteurAudio from"../audio/LecteurAudio";
 import{texteModuleFiscal}from"../audio/lecture";
-import{doc,updateDoc}from"firebase/firestore";
+import{doc,updateDoc,arrayUnion}from"firebase/firestore";
+import{cleEssais,nouvelEssai}from"../parcours/essais";
 import{MODULES_FISC}from"./modules";
 import{tirerSerie,lireSerie,ecrireSerie}from"./tirage";
 import{calculPaie,INPP}from"./paie";
@@ -279,8 +280,10 @@ export function Qcm({K,mod,db,uid,ancien,onFin,onResultat,tempsEcoule=false,cle=
     sBonnes(nb);sFini(true);
     const pct=Math.round(nb/n*100);
     onResultat&&onResultat({s:nb,t:n,pct,motif});
-    if(uid&&db&&(!ancien||pct>=(ancien.pct||0))){
-      try{await updateDoc(doc(db,"users",uid),{[`scores.${cle}`]:{s:nb,t:n,pct,date:new Date().toISOString()}});onFin&&onFin({s:nb,t:n,pct});}
+    // Chaque tentative est ajoutée à l'historique (src/parcours/essais.js) ; le score n'est remplacé que s'il progresse
+    if(uid&&db){const mieux=!ancien||pct>=(ancien.pct||0),maj={[`progress.${cleEssais(cle)}`]:arrayUnion(nouvelEssai(pct))};
+      if(mieux)maj[`scores.${cle}`]={s:nb,t:n,pct,date:new Date().toISOString()};
+      try{await updateDoc(doc(db,"users",uid),maj);if(mieux)onFin&&onFin({s:nb,t:n,pct});}
       catch(e){sSaveErr("Score non enregistré (connexion ?). Réessayez plus tard.");}
     }
   };
