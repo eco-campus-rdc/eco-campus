@@ -6,6 +6,7 @@ import{SCENES_COMMERCE}from"../commerce/Scenes";
 import{SCENES_GESTION}from"../gestion/Scenes";
 import{SCENES_SYS1}from"../syscohada/Scenes";
 import{OBJECTIFS_MODULES}from"./objectifsModules";
+import{useEcranAllume,useAuRetour}from"../audio/veille";
 import{SCHEMAS}from"../fiscal/CodeImpots";
 
 // ══════════════════ DIAPORAMA COMMENTÉ D'UN MODULE ══════════════════
@@ -132,6 +133,9 @@ export default function Diaporama({K,mob,mod,parcours,col,onFermer,onFin,onEval}
   const d=diapos[i],e=d.etapes[k],derniere=i===diapos.length-1;
 
   const taire=useCallback(()=>{annuler.current();annuler.current=()=>{};clearTimeout(attente.current);const s=synthese();if(s&&s.speaking)s.cancel();},[]);
+  // Écran allumé pendant le diaporama ; pause propre si le téléphone se met quand même en veille (src/audio/veille.js)
+  useEcranAllume(joue);
+  useAuRetour(()=>{if(joue){taire();jeton.current++;sJoue(false);}});
   useEffect(()=>{const autre=ev=>{if(ev.detail!==idAudio.current){taire();sJoue(false);}};
     window.addEventListener(EVT_AUDIO,autre);return()=>{window.removeEventListener(EVT_AUDIO,autre);taire();};},[taire]);
   // Fin du module atteinte

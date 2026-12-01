@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useEcranAllume, useAuRetour } from "./veille";
 import { dureeMinutes } from "./lecture";
 
 // ══════════════ LECTEUR AUDIO (synthèse vocale du navigateur) ══════════════
@@ -72,6 +73,9 @@ export default function LecteurAudio({ K, segments, titre = "Écouter", sx, comp
   };
   demarrerRef.current = demarrer;
   const pause = () => { arreterVoix(); sEtat("pause"); };
+  // Écran allumé pendant la lecture ; pause propre si le téléphone se met quand même en veille (src/audio/veille.js)
+  useEcranAllume(etat === "lecture");
+  useAuRetour(() => { if (etat === "lecture") pause(); });
   const stop = () => { arreterVoix(); sEtat("arret"); sI(0); iRef.current = 0; };
 
   useEffect(() => {
