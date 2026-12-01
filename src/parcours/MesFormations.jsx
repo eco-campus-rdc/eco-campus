@@ -32,6 +32,8 @@ export const FORMATIONS = [
     resume: "Quatre niveaux, de la vie quotidienne au bien commun : méthode, grandes théories, corruption et conflits d'intérêts, éthique du comptable, lancement d'alerte, redevabilité, numérique et environnement, avec caricatures et cas pratiques." },
   { id: "MINES", ico: "pick", col: "#92400E", niveau: "Tous publics", libre: "MI1",
     resume: "Le Code minier révisé en 2018 : propriété du sous-sol, permis et parts de l'État, artisanal et traçabilité, redevance et superprofits, communautés, environnement et transparence, avec caricatures animées." },
+  { id: "GEST", ico: "building-store", col: "#0E7490", niveau: "Tous publics", libre: "AE1",
+    resume: "Administrer une PME avec méthode : forme juridique OHADA, organisation et processus, leadership, ressources humaines, marketing et fidélisation, qualité, budget et tableau de bord, sur le cas d'une boulangerie de Kinshasa, avec caricatures animées." },
   { id: "EDUF", ico: "pig-money", col: "#15803D", niveau: "Tous publics", libre: "EF1", nLibres: 3,
     resume: "Pour tous : budget, épargne, Mobile Money, crédit, dollar et inflation, assurances, arnaques et projets d'avenir, avec simulateurs." },
 ];
