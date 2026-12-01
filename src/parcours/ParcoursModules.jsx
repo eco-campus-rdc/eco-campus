@@ -43,6 +43,9 @@ export default function ParcoursModules({cfg,K,mob,db,uid,scores={},progress={},
   const notesFaites=etat.elements.filter(x=>x.pct!=null).map(x=>x.pct);
   const moyFaites=notesFaites.length?Math.round(notesFaites.reduce((a,b)=>a+b,0)/notesFaites.length):null;
   const enregistrer=(cle,r)=>{if(r)sLoc(l=>({...l,[cle]:{...r,date:new Date().toISOString()}}));};
+  // Aperçu (administrateur, formateur) : rien n'est écrit dans Firestore ; le meilleur score de la visite est gardé en mémoire
+  // pour afficher la pastille, « Meilleur score » et le bouton « Module suivant » comme chez l'apprenant.
+  const garderMeilleur=(cle,r)=>{if(r)sLoc(l=>{const a=l[cle]||scores[cle];return a&&a.pct>r.pct?l:{...l,[cle]:{...r,date:new Date().toISOString()}};});};
   const ouvrir=m=>{if(!abonne(m)){onSub&&onSub();return;}if(!ouvertParcours(m))return;sOpen(m.id);sMode("lecon");};
   const retour=<button onClick={()=>{sOpen(null);sMode("lecon");}} className="bt" style={{background:"none",border:"none",color:K.t2,fontSize:14,fontWeight:700,cursor:"pointer",display:"flex",alignItems:"center",gap:5,marginBottom:10,fontFamily:"'Outfit',sans-serif",padding:0}}>
     <i className="ti ti-arrow-left" style={{fontSize:16}}/>{cfg.nom}</button>;
@@ -78,9 +81,13 @@ export default function ParcoursModules({cfg,K,mob,db,uid,scores={},progress={},
         {mod.blocs.map((b,i)=><Bloc key={i} K={K} b={b} col={mod.col}/>)}
         <FinLecon K={K} lecture={lect} col={mod.col} libelle={`Passer l'évaluation (${SEUIL_ELEMENT} % pour avancer)`} onEval={()=>sMode("qcm")}/>
       </>}
+      {mode==="qcm"&&lect.lu&&apercu&&<div style={{fontSize:12.5,color:K.t3,marginBottom:10}}><i className="ti ti-eye" style={{marginRight:4}}/>Aperçu : votre score n'est pas enregistré dans un compte apprenant ; il reste affiché (meilleur score, module suivant) pendant cette visite.</div>}
       {mode==="qcm"&&lect.lu&&<Qcm key={mod.id} K={K} mod={mod} db={db} uid={uid} ancien={s} cle={cfg.cle(mod.id)} nbQ={NB_Q} seuil={SEUIL_ELEMENT}
+        onResultat={r=>{if(apercu)garderMeilleur(cfg.cle(mod.id),r);}}
         onFin={(r,ret)=>{enregistrer(cfg.cle(mod.id),r);if(ret)sMode("lecon");}}/>}
-      {mode==="qcm"&&reussi&&next&&<div style={{display:"flex",justifyContent:"center",margin:"0 0 14px"}}><Bouton K={K} ico="lock-open" ch={`Module suivant : ${next.id} · ${next.court}`} on={()=>ouvrir(next)}/></div>}
+      {mode==="qcm"&&(reussi||(apercu&&s))&&next&&<div style={{display:"flex",justifyContent:"center",margin:"0 0 14px"}}><Bouton K={K} ico="lock-open" ch={`Module suivant : ${next.id} · ${next.court}`} on={()=>ouvrir(next)}/></div>}
+      {mode==="qcm"&&s&&!reussi&&!apercu&&next&&<div role="status" style={{display:"flex",gap:10,alignItems:"center",background:K.waBg,border:`1px solid ${K.waBd}`,borderRadius:14,padding:"11px 14px",margin:"0 0 14px",fontSize:13.5,color:K.t1,lineHeight:1.5}}>
+        <i className="ti ti-lock" style={{fontSize:18,color:K.wa}}/><div>Le module suivant, <b>{next.id} · {next.court}</b>, s'ouvre quand ce module atteint <b>{SEUIL_ELEMENT} %</b>. Votre meilleur score : <b>{s.pct} %</b>. Relisez la leçon puis lancez une nouvelle série.</div></div>}
       {mode==="qcm"&&reussi&&!next&&<div style={{display:"flex",justifyContent:"center",margin:"0 0 14px"}}><Bouton K={K} ico="certificate" ch="Voir l'accès à l'examen final" on={()=>{sOpen(null);sMode("lecon");}}/></div>}
       <div style={{display:"flex",justifyContent:"space-between",gap:8,marginBottom:20}}>
         {prev?<Bouton K={K} v="g" ico="arrow-left" ch={mob?prev.id:`${prev.id} · ${prev.court}`} on={()=>ouvrir(prev)}/>:<span/>}
