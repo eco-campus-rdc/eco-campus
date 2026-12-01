@@ -78,6 +78,13 @@ const S2 = {
   resume: "Débit et crédit, emplois et ressources, les quatre familles de comptes, passer une écriture au journal, la reporter au grand livre et contrôler la balance.",
   blocs: [
     { type: "essentiel", texte: "Toute opération touche **au moins deux comptes** : un compte est **débité**, un autre est **crédité**, pour le **même montant**. C'est la **partie double** : le total des débits est toujours égal au total des crédits. Pour savoir de quel côté passer, une règle simple : **l'emploi va au débit, la ressource au crédit**. Un actif qui augmente, une charge : **débit**. Un passif qui augmente, un produit : **crédit**. On enregistre d'abord au **journal** (ordre chronologique), on reporte au **grand livre** (un compte par page), puis la **balance** vérifie que tout est équilibré." },
+    { type: "schema", kind: "animation", titre: "Caricature animée : la balance de MBOKA SARL", scene: "partieDouble", etapes: [
+      { t: 0, texte: "Papa Mboka crée MBOKA SARL. Il apporte dix millions de francs congolais de capital, versés sur le compte bancaire de la société." },
+      { t: 4, texte: "Toute opération a deux faces. L'argent arrive en banque : c'est un emploi, on débite le compte Banques. Il vient d'un apport du gérant : c'est une ressource, on crédite le Capital social. La balance est d'aplomb." },
+      { t: 8.6, texte: "Le 5 janvier, achat de marchandises : deux millions hors taxe, plus trois cent vingt mille francs de TVA récupérable. On débite les Achats et la TVA ; on crédite la Banque du total, deux millions trois cent vingt mille." },
+      { t: 12, texte: "Junior, le stagiaire, n'a crédité la banque que de deux millions : il a oublié la TVA. La balance penche, avec un écart de trois cent vingt mille francs. L'écart désigne l'erreur." },
+      { t: 15, texte: "Mama Ngalula corrige l'écriture : la balance revient d'aplomb. Règle d'or : l'emploi au débit, la ressource au crédit, et le total des débits toujours égal au total des crédits." },
+    ] },
     { type: "schema", kind: "tableau", titre: "De quel côté passer ?", entetes: ["Famille de comptes", "Augmente au", "Diminue au", "Exemples"], lignes: [
       ["Actif (ce que l'entreprise possède)", "Débit", "Crédit", "521 Banque, 571 Caisse, 411 Clients, 2451 Véhicules"],
       ["Passif (ce qu'elle doit, ses ressources)", "Crédit", "Débit", "101 Capital, 162 Emprunts, 401 Fournisseurs"],
