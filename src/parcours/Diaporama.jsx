@@ -5,6 +5,7 @@ import{SCENES_ANIMEES}from"../mines/Animation";
 import{SCENES_COMMERCE}from"../commerce/Scenes";
 import{SCENES_GESTION}from"../gestion/Scenes";
 import{OBJECTIFS_MODULES}from"./objectifsModules";
+import{SCHEMAS}from"../fiscal/CodeImpots";
 
 // ══════════════════ DIAPORAMA COMMENTÉ D'UN MODULE ══════════════════
 // Plein écran : les diapositives défilent seules, commentées à voix haute (même voix que les caricatures animées),
@@ -18,7 +19,7 @@ const fc=n=>String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g," ");
 const scene=s=>SCENES_ANIMEES[s]||SCENES_COMMERCE[s]||SCENES_GESTION[s];
 
 // ── Contenu d'une diapositive (k : étape en cours, les étapes précédentes restent visibles) ──
-function Contenu({d,k,col,mob,actions}){
+function Contenu({K,d,k,col,mob,actions}){
   const fs=mob?15:18;
   const actif=j=>j===k,vu=j=>j<=k;
   const apparition={animation:"fadeIn .45s ease"};
@@ -68,6 +69,27 @@ function Contenu({d,k,col,mob,actions}){
         <td style={{padding:mob?"4px 8px":"5px 12px",textAlign:"right",color:ENCRE,whiteSpace:"nowrap"}}>{l.cr?fc(l.cr):""}</td></tr>)}</tbody></table>
     </div>)}
   </div>;
+  if(d.type==="exemple")return <div style={{display:"flex",flexDirection:"column",gap:mob?9:12}}>
+    {d.enonce&&<div style={{background:k===0?`${col}12`:"#F8FAFC",border:`1.5px solid ${k===0?`${col}66`:"#E2E8F0"}`,borderRadius:14,padding:mob?"10px 12px":"13px 16px",fontSize:mob?14:17,color:ENCRE,lineHeight:1.55}}>{gras(d.enonce)}</div>}
+    <div style={{borderRadius:12,overflow:"hidden",border:"1.5px solid #E2E8F0"}}>{d.lignes.map(([l,v,st],j)=>{const e=d.etapes[k]||{};if(!(e.ligne>=j))return null;const r=st==="resultat",cur=e.partie==="ligne"&&e.ligne===j;
+      return <div key={j} style={{...{animation:"fadeIn .45s ease"},display:"flex",justifyContent:"space-between",gap:10,padding:mob?"8px 10px":"10px 14px",fontSize:mob?13.5:16,background:r?col:cur?`${col}14`:st==="total"?"#F1F5F9":"#fff",color:r?"#fff":ENCRE,fontWeight:st||cur?800:500,borderTop:j?"1px solid #E2E8F0":"none"}}>
+        <span>{gras(l)}</span><span style={{whiteSpace:"nowrap",fontVariantNumeric:"tabular-nums",color:r?"#fff":v<0?"#B91C1C":ENCRE}}>{v<0?"− ":""}{fc(Math.abs(v))} FC</span></div>;})}</div>
+    {(d.etapes[k]||{}).partie==="conclusion"&&<div style={{animation:"fadeIn .45s ease",background:"#ECFDF5",border:"1.5px solid #6EE7B7",borderRadius:14,padding:mob?"10px 12px":"13px 16px",fontSize:mob?14:17,color:ENCRE,lineHeight:1.55}}>{gras(d.conclusion)}</div>}
+  </div>;
+  if(d.type==="arbre")return <div style={{display:"flex",flexDirection:"column",gap:mob?8:11}}>
+    <div style={{alignSelf:"center",background:col,color:"#fff",borderRadius:99,padding:mob?"8px 16px":"10px 22px",fontWeight:800,fontSize:mob?15:19}}>{d.question}</div>
+    {d.branches.map((x,j)=>j<k&&<div key={j} style={{animation:"fadeIn .45s ease",display:"grid",gridTemplateColumns:mob?"1fr":"1.2fr auto 1fr",gap:mob?4:12,alignItems:"center",background:j===k-1?`${col}12`:"#F8FAFC",border:`1.5px solid ${j===k-1?`${col}66`:"#E2E8F0"}`,borderRadius:14,padding:mob?"9px 11px":"12px 16px"}}>
+      <div style={{fontSize:mob?13.5:16,color:ENCRE}}><b>Si</b> {gras(x.si)}</div>
+      <i className="ti ti-arrow-right" style={{color:col,fontSize:20,display:mob?"none":"block"}}/>
+      <div><div style={{fontWeight:800,fontSize:mob?14.5:17,color:col}}>{x.alors}</div><div style={{fontSize:mob?13:15,color:"#475569",lineHeight:1.45}}>{gras(x.d)}</div></div>
+    </div>)}
+  </div>;
+  if(d.type==="schema"){const S=SCHEMAS[d.bloc.kind];if(!S)return null;
+    return <div style={{maxWidth:820,margin:"0 auto"}}>
+      {d.interactif&&<div style={{display:"inline-flex",alignItems:"center",gap:6,fontSize:12.5,fontWeight:800,color:col,background:`${col}14`,borderRadius:99,padding:"4px 11px",marginBottom:10}}><i className="ti ti-hand-finger"/>Interactif : essayez, puis appuyez sur Suivant</div>}
+      <S K={K} col={col} {...d.bloc}/>
+      {d.bloc.note&&<div style={{fontSize:13,color:"#64748B",marginTop:10,lineHeight:1.5}}>{gras(d.bloc.note)}</div>}
+    </div>;}
   if(d.type==="dilemme"){const et=d.etapes[k]||{},nOpt=d.etapes.slice(0,k+1).filter(e=>e.partie==="option").length;
     return <div style={{display:"flex",flexDirection:"column",gap:mob?9:12}}>
       <div style={{background:et.partie==="situation"?`${col}12`:"#F8FAFC",border:`1.5px solid ${et.partie==="situation"?col:"#E2E8F0"}`,borderRadius:14,padding:mob?"10px 12px":"13px 16px",fontSize:fs,color:ENCRE,lineHeight:1.55}}><b>Situation. </b>{d.situation}</div>
@@ -120,7 +142,7 @@ export default function Diaporama({K,mob,mod,parcours,col,onFermer,onFin,onEval}
 
   // Lecture automatique : on dit l'étape, puis on passe à la suivante (voix finie ET animation arrivée)
   const avancerSiPret=useRef(()=>{});
-  avancerSiPret.current=()=>{if(joue&&voixFinie.current&&animFinie.current){const j=jeton.current;attente.current=setTimeout(()=>{if(j===jeton.current)suivant();},k+1<d.etapes.length?450:900);}};
+  avancerSiPret.current=()=>{if(joue&&voixFinie.current&&animFinie.current){if(d.interactif){sJoue(false);return;}const j=jeton.current;attente.current=setTimeout(()=>{if(j===jeton.current)suivant();},k+1<d.etapes.length?450:900);}};
   useEffect(()=>{
     if(!joue||!e)return;
     const j=++jeton.current;voixFinie.current=false;animFinie.current=d.type!=="animation";
@@ -178,9 +200,9 @@ export default function Diaporama({K,mob,mod,parcours,col,onFermer,onFin,onEval}
           <div style={{flex:1,fontFamily:"'Fraunces',serif",fontWeight:800,fontSize:mob?17:23,color:ENCRE,lineHeight:1.2}}>{d.titre}</div>
           {nEt>1&&<span style={{fontSize:12.5,fontWeight:800,color:c,background:`${c}14`,borderRadius:99,padding:"4px 10px",whiteSpace:"nowrap"}}>{k+1} : {nEt}</span>}
         </div>}
-        <div style={{flex:1,minHeight:0,overflowY:"auto",padding:d.type==="animation"?(mob?"4px 8px 8px":"4px 24px 14px"):mob?"6px 12px 14px":"8px 24px 20px"}}>
+        <div data-type={d.type} style={{flex:1,minHeight:0,overflowY:"auto",padding:d.type==="animation"?(mob?"4px 8px 8px":"4px 24px 14px"):mob?"6px 12px 14px":"8px 24px 20px"}}>
           {d.type==="animation"?<div style={{height:"100%",minHeight:mob?180:0,display:"flex",alignItems:"center",justifyContent:"center"}}><div style={{width:"100%",maxWidth:760,aspectRatio:"16 / 10",maxHeight:"100%",border:`2px solid ${ENCRE}`,borderRadius:14,overflow:"hidden"}}><Scene d={d} k={k} joue={joue} onArrivee={arriveeAnim}/></div></div>
-            :<Contenu d={d} k={k} col={c} mob={mob} actions={actions}/>}
+            :<Contenu K={K} d={d} k={k} col={c} mob={mob} actions={actions}/>}
         </div>
         {/* Flèches d'étape à l'intérieur de la diapositive */}
         {nEt>1&&<div style={{position:"absolute",right:mob?8:14,bottom:mob?8:12,display:"flex",gap:6}}>

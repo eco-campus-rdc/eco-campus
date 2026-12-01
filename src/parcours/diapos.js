@@ -6,11 +6,19 @@
 
 const net = t => String(t == null ? "" : t).replace(/\*\*/g, "").replace(/\s+/g, " ").trim();
 const point = t => { const s = net(t); return s && !/[.!?:;…]$/.test(s) ? `${s}.` : s; };
+const maj = t => t.charAt(0).toUpperCase() + t.slice(1);
 const fc = n => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
 
 // Découpe un texte en groupes de phrases (au plus « max » caractères par groupe)
 export function decouper(texte, max = 260) {
-  const phrases = (String(texte || "").replace(/\s+/g, " ").trim().match(/[^.!?]+(?:[.!?]+|$)(?=\s|$)/g) || []).map(s => s.trim()).filter(Boolean);
+  const brutes = (String(texte || "").replace(/\s+/g, " ").trim().match(/[^.!?]+(?:[.!?]+|$)(?=\s|$)/g) || []).map(s => s.trim()).filter(Boolean);
+  // pas de coupure après une abréviation (« art. 1er », « al. 2 », « n° », « etc. ») ni de fragment trop court
+  const phrases = [];
+  for (const p of brutes) {
+    const prec = phrases[phrases.length - 1];
+    if (prec && (/\b(art|arts|al|cf|ex|etc|p|M|Mme|Dr|vol|chap|n°)\.$/i.test(prec) || p.length < 20)) phrases[phrases.length - 1] = `${prec} ${p}`;
+    else phrases.push(p);
+  }
   const out = [];
   let cur = "";
   for (const p of phrases) {
@@ -33,7 +41,11 @@ function diaposDuBloc(b, i) {
     const parts = decouper(b.texte);
     return [{ id, type: "essentiel", titre: "L'essentiel", ico: "bulb", etapes: parts.map(p => ({ dit: net(p), texte: p })) }];
   }
-  if (b.type === "texte") return [{ id, type: "liste", titre: b.titre || "À retenir", ico: "list-check", etapes: (b.puces || []).map(p => ({ dit: point(p), texte: p })) }];
+  if (b.type === "texte") return [{ id, type: "liste", titre: b.titre || "À retenir", ico: "list-check", etapes: [...(b.p || []), ...(b.puces || [])].map(p => ({ dit: point(p), texte: p })) }];
+  if (b.type === "exemple") return [{ id, type: "exemple", titre: b.titre || "Exemple chiffré", ico: "calculator", enonce: b.enonce, lignes: b.lignes || [], conclusion: b.conclusion,
+    etapes: [...(b.enonce ? [{ dit: net(b.enonce), partie: "enonce", ligne: -1 }] : []),
+      ...(b.lignes || []).map(([l, v], j) => ({ dit: `${net(l).replace(/^[−=+-]\s*/, "")} : ${fc(Math.abs(v))} FC.`, partie: "ligne", ligne: j })),
+      ...(b.conclusion ? [{ dit: net(b.conclusion), partie: "conclusion", ligne: (b.lignes || []).length }] : [])] }];
   if (b.type === "pieges") return [{ id, type: "liste", titre: "Les pièges à éviter", ico: "alert-triangle", ton: "alerte", etapes: (b.puces || []).map(p => ({ dit: point(p), texte: p })) }];
   if (b.type !== "schema") return [];
   const titre = b.titre || "";
@@ -45,11 +57,19 @@ function diaposDuBloc(b, i) {
       dit: [l[0], ...l.slice(1).map((c, k) => (c && b.entetes[k + 1] ? `${net(b.entetes[k + 1]).replace(/\s*\?$/, "")} : ${c}` : c))].filter(Boolean).map(net).join(" ; ") + "." }))] }];
   if (b.kind === "journal") return [{ id, type: "journal", titre, ico: "notebook", ecritures: b.ecritures,
     etapes: b.ecritures.map((e, j) => ({ dit: ecritureDite(e), ecriture: j })) }];
+  if (b.kind === "arbre") return [{ id, type: "arbre", titre, ico: "git-branch", question: b.question, branches: b.branches,
+    etapes: [{ dit: `${point(titre)} ${point(b.question)}`, branche: -1 },
+      ...b.branches.map((x, j) => ({ dit: `Si : ${point(x.si)} Alors : ${point(x.alors)} ${point(x.d)}`, branche: j }))] }];
+  if (b.kind === "caricature") return [{ id, type: "schema", titre, ico: "mood-smile", bloc: b,
+    etapes: [{ dit: `${maj(point(titre.replace(/^Caricature\s*:\s*/, "")))} ${point(b.legende)}` }] }];
   if (b.kind === "dilemme") return [{ id, type: "dilemme", titre, ico: "scale", situation: b.situation, options: b.options, question: b.question, piste: b.piste,
     etapes: [{ dit: net(b.situation), partie: "situation" },
       ...b.options.map((o, j) => ({ dit: `Option ${j + 1} : ${point(o.l)} Pour : ${point(o.pour)} Contre : ${point(o.contre)}`, partie: "option", option: j })),
       { dit: `${point(b.question)} ${point(b.piste)}`, partie: "piste" }] }];
-  return [];
+  // Simulateurs et schémas interactifs (préavis, budget, crédit, normes IFRS…) : affichés tels quels ; le diaporama
+  // se met en pause pour laisser l'apprenant les manipuler.
+  return [{ id, type: "schema", interactif: true, titre, ico: "adjustments", bloc: b,
+    etapes: [{ dit: `${point(titre)} ${b.note ? point(b.note) : ""} Ce schéma est interactif : essayez-le, puis appuyez sur Suivant pour continuer.`.replace(/\s+/g, " ") }] }];
 }
 
 // Diapositives d'un module : couverture, objectifs, contenu de la leçon, puis fin
