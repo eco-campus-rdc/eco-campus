@@ -30,6 +30,7 @@ import OuParcs from"./parcs/OuParcs";
 import{NIVEAUX_PARCS}from"./parcs/sites";
 import TableauLecture from"./admin/TableauLecture";
 import Observateurs,{useObservateurs}from"./admin/Observateurs";
+import Difficultes from"./admin/Difficultes";
 import AdminEssai,{useConfigEssai}from"./essai/AdminEssai";
 import{BandeauEssai,FinEssai,CarteParrainage}from"./essai/BandeauEssai";
 import MesFilleuls from"./essai/MesFilleuls";
@@ -5428,6 +5429,7 @@ function AA({onOut}){
           <Btn ch="+ Nouvel utilisateur" on={()=>{sNewUser({nom:"",mail:"",password:"",role:"apprenant"});sNuErr("");}} v="i" sm/>
         </div>
       </div>
+      <Difficultes K={K} mob={mob} users={users} exclure={[ADM_EMAIL]}/>
       {(()=>{
         const now=Date.now(),J=86400000,debutJour=new Date().setHours(0,0,0,0);
         const enLigne=activite.filter(a=>a.enLigne!==false&&now-tsMs(a.lastSeen)<ENLIGNE_MS).sort((a,b)=>tsMs(b.lastSeen)-tsMs(a.lastSeen));
