@@ -141,6 +141,17 @@ export const OBJECTIFS = {
       "Comptabiliser facture, avoir et règlement chez le vendeur et chez l'acheteur, et appliquer le rapprochement à trois voies.",
     ],
   },
+  GEST: {
+    general: "Administrer une petite ou moyenne entreprise avec méthode : l'organiser, diriger ses équipes, satisfaire ses clients et la piloter par les chiffres.",
+    competences: [
+      "Analyser l'environnement et les parties prenantes d'une entreprise et choisir une forme juridique OHADA adaptée.",
+      "Concevoir un organigramme, des fiches de poste et la cartographie des processus, et déléguer avec contrôle.",
+      "Adapter son style de leadership, prendre des décisions avec méthode et animer des réunions utiles.",
+      "Recruter, intégrer, évaluer avec des objectifs SMART et former les collaborateurs.",
+      "Construire un marketing mix, fixer un prix au-dessus du coût de revient et fidéliser la clientèle.",
+      "Améliorer la qualité avec le PDCA, les 5S, Ishikawa et Pareto, puis piloter avec un budget et un tableau de bord.",
+    ],
+  },
   DTRAV: {
     general: "Connaître et appliquer le Code du travail congolais, à jour de la réforme de 2016, du côté du travailleur comme de l'employeur.",
     competences: [

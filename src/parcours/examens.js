@@ -9,7 +9,8 @@
 // - ETHIQ : banque formée des QCM des 8 modules d'éthique (tous les niveaux) ;
 // - MINES : banque formée des QCM des 6 modules du Code minier ;
 // - IFRS : banque formée des QCM des 8 modules IFRS ;
-// - COMM : banque formée des QCM des 6 modules des documents commerciaux.
+// - COMM : banque formée des QCM des 6 modules des documents commerciaux ;
+// - GEST : banque formée des QCM des 7 modules d'administration des entreprises.
 import { MODULES_FISC } from "../fiscal/modules";
 import { MODULES_FIN } from "../finance/modules";
 import { EXAMEN_SYC } from "../sycebnl/examen";
@@ -20,6 +21,7 @@ import { MODULES_ETH } from "../ethique/modules";
 import { MODULES_MINES } from "../mines/modules";
 import { MODULES_IFRS } from "../ifrs/modules";
 import { MODULES_COMMERCE } from "../commerce/modules";
+import { MODULES_GESTION } from "../gestion/modules";
 import { MODULES_SYS1 } from "../syscohada/modules";
 import { enonce } from "../ef/syscohada/exercice";
 
@@ -122,4 +124,5 @@ export const EXAMENS_FINAUX = {
   MINES: { titre: "Examen final — Le Code minier expliqué", col: "#92400E", charger: () => avecModule(MODULES_MINES) },
   IFRS: { titre: "Examen final — Les IFRS expliquées", col: "#0F766E", charger: () => avecModule(MODULES_IFRS) },
   COMM: { titre: "Examen final — Les documents commerciaux", col: "#C2410C", charger: () => avecModule(MODULES_COMMERCE) },
+  GEST: { titre: "Examen final — Administration des entreprises", col: "#0E7490", charger: () => avecModule(MODULES_GESTION) },
 };

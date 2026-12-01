@@ -529,6 +529,43 @@ export const OBJECTIFS_MODULES = {
     "Numéroter, classer et conserver les pièces pendant dix ans.",
   ],
 
+  // ── Administration des entreprises ──
+  AE1: [
+    "Identifier les parties prenantes d'une entreprise et leurs attentes.",
+    "Analyser l'environnement avec la méthode PESTEL.",
+    "Comparer les formes juridiques OHADA et les organes de gouvernance.",
+  ],
+  AE2: [
+    "Dessiner un organigramme et choisir une structure adaptée.",
+    "Rédiger une fiche de poste et déléguer avec contrôle.",
+    "Cartographier les processus de pilotage, de réalisation et de support.",
+  ],
+  AE3: [
+    "Adapter son style de leadership à la compétence et à la motivation de chacun.",
+    "Prendre une décision avec méthode et en assurer le suivi.",
+    "Motiver une équipe et animer une réunion qui débouche sur des décisions.",
+  ],
+  AE4: [
+    "Conduire un recrutement, de la fiche de poste à l'intégration.",
+    "Fixer des objectifs SMART lors de l'entretien annuel.",
+    "Construire un plan de formation et préserver le climat social.",
+  ],
+  AE5: [
+    "Segmenter un marché et définir un positionnement.",
+    "Construire un marketing mix et fixer un prix au-dessus du coût de revient.",
+    "Traiter une réclamation et fidéliser la clientèle.",
+  ],
+  AE6: [
+    "Appliquer la roue de Deming (PDCA) à un problème de qualité.",
+    "Analyser les causes avec Ishikawa et les priorités avec Pareto.",
+    "Mettre en place et faire durer les 5S.",
+  ],
+  AE7: [
+    "Traduire des objectifs en budget mensuel.",
+    "Calculer et analyser les écarts entre le budget et le réalisé.",
+    "Construire un tableau de bord de cinq à sept indicateurs avec cibles et voyants.",
+  ],
+
   // ── Droit du travail ──
   DT1: [
     "Définir le travailleur, l'employeur et le contrat de travail au sens du Code.",

@@ -17,6 +17,8 @@ import{MODULES_MINES}from"./mines/modules";
 import Mines from"./mines/Mines";
 import{MODULES_COMMERCE}from"./commerce/modules";
 import Commerce from"./commerce/Commerce";
+import{MODULES_GESTION}from"./gestion/modules";
+import Gestion from"./gestion/Gestion";
 import{MODULES_IFRS}from"./ifrs/modules";
 import Ifrs from"./ifrs/Ifrs";
 import RepondreApprenant from"./acces/RepondreApprenant";
@@ -297,7 +299,7 @@ function useUsers(){
 // activite/{uid} : dernière activité de chaque compte (signal toutes les 90 s quand l'onglet est visible)
 // connexions/{id} : une ligne par ouverture de session (une fois par onglet)
 const ENLIGNE_MS=4*60*1000;
-const VUE_LBL={home:"Accueil",form:"Mes formations",msg:"Messages",pres:"Présentations",jrn:"Monographie ZAO",cpt:"Guide des comptes",audio:"Écouter les cours",fisc:"Code des impôts",fin:"Finance d'entreprise",syc:"SYCEBNL",banq:"Comptabilité bancaire",eduf:"Éducation financière",dtrav:"Droit du travail",ethique:"Éthique",mines:"Code minier",dcom:"Documents commerciaux",ifrs:"IFRS",sysn1:"SYSCOHADA N1",filleuls:"Mes filleuls",tdb:"Tableau de bord",parcs:"Parcs et sites de la RDC",sugg:"Suggestions",apropos:"À propos",stages:"Stages",videos:"Vidéos",ef:"États financiers",psycho:"Tests psychotechniques",services:"Services",prog:"Progrès",res:"Résultats",mods:"Mes modules",vids:"Mes vidéos",docs:"Documents",corr:"Corrections",fmsg:"Messages",stats:"Statistiques",admin:"Administration",param:"Paramètres"};
+const VUE_LBL={home:"Accueil",form:"Mes formations",msg:"Messages",pres:"Présentations",jrn:"Monographie ZAO",cpt:"Guide des comptes",audio:"Écouter les cours",fisc:"Code des impôts",fin:"Finance d'entreprise",syc:"SYCEBNL",banq:"Comptabilité bancaire",eduf:"Éducation financière",dtrav:"Droit du travail",ethique:"Éthique",mines:"Code minier",dcom:"Documents commerciaux",gest:"Administration des entreprises",ifrs:"IFRS",sysn1:"SYSCOHADA N1",filleuls:"Mes filleuls",tdb:"Tableau de bord",parcs:"Parcs et sites de la RDC",sugg:"Suggestions",apropos:"À propos",stages:"Stages",videos:"Vidéos",ef:"États financiers",psycho:"Tests psychotechniques",services:"Services",prog:"Progrès",res:"Résultats",mods:"Mes modules",vids:"Mes vidéos",docs:"Documents",corr:"Corrections",fmsg:"Messages",stats:"Statistiques",admin:"Administration",param:"Paramètres"};
 const appareil=()=>{const ua=navigator.userAgent||"";const os=/Android/i.test(ua)?"Android":/iPhone|iPad|iPod/i.test(ua)?"iOS":/Windows/i.test(ua)?"Windows":/Mac OS/i.test(ua)?"Mac":/Linux/i.test(ua)?"Linux":"Autre";
   const nav=/Edg\//.test(ua)?"Edge":/OPR\//.test(ua)?"Opera":/SamsungBrowser/.test(ua)?"Samsung":/Chrome\//.test(ua)?"Chrome":/Firefox\//.test(ua)?"Firefox":/Safari\//.test(ua)?"Safari":"Navigateur";
   const app=(window.matchMedia&&window.matchMedia("(display-mode: standalone)").matches)||String(document.referrer).startsWith("android-app://")?"Application":"Site web";
@@ -1659,6 +1661,7 @@ function FA({uid,onOut}){
     {k:"ethique",ico:"compass",label:"Éthique"},
     {k:"mines",ico:"pick",label:"Code minier"},
     {k:"dcom",ico:"file-invoice",label:"Documents commerciaux"},
+    {k:"gest",ico:"building-store",label:"Administration des entreprises"},
     {k:"ifrs",ico:"world",label:"IFRS"},
     {k:"sysn1",ico:"book-2",label:"SYSCOHADA N1"},
     {k:"parcs",ico:"trees",label:"Parcs de la RDC"},
@@ -1701,6 +1704,7 @@ function FA({uid,onOut}){
         {ico:"compass",col:"#B91C1C",label:"Éthique",desc:"8 modules en 4 niveaux, caricatures, examen final",on:()=>sV("ethique")},
         {ico:"pick",col:"#92400E",label:"Code minier",desc:"6 modules, caricatures animées, examen final",on:()=>sV("mines")},
         {ico:"file-invoice",col:"#C2410C",label:"Documents commerciaux",desc:"6 modules, caricatures animées, examen final",on:()=>sV("dcom")},
+        {ico:"building-store",col:"#0E7490",label:"Administration des entreprises",desc:"7 modules, caricatures animées, examen final",on:()=>sV("gest")},
         {ico:"world",col:"#0F766E",label:"IFRS",desc:"8 modules, simulateurs, arbres de décision, flashcards",on:()=>sV("ifrs")},
       ].map((t,i)=><ActionTile key={t.label} {...t} i={i}/>)}
     </div>
@@ -1761,6 +1765,7 @@ function FA({uid,onOut}){
   if(vue==="ethique")return W(<Ethique K={K} mob={mob} apercu/>);
   if(vue==="mines")return W(<Mines K={K} mob={mob} apercu/>);
   if(vue==="dcom")return W(<Commerce K={K} mob={mob} apercu/>);
+  if(vue==="gest")return W(<Gestion K={K} mob={mob} apercu/>);
   if(vue==="ifrs")return W(<Ifrs K={K} mob={mob} apercu/>);
   if(vue==="sysn1")return W(<SyscohadaN1 K={K} mob={mob} apercu/>);
   if(vue==="parcs")return W(<ParcsRdc K={K} mob={mob} apercu/>);
@@ -2963,6 +2968,7 @@ function UA({uid,onOut}){
     {vue==="ethique"&&<Ethique K={K} mob={mob} db={db} uid={uid} scores={uData.scores||{}} progress={uData.progress||{}} ok={ok} onSub={()=>sSub(true)} onGo={sV}/>}
     {vue==="mines"&&<Mines K={K} mob={mob} db={db} uid={uid} scores={uData.scores||{}} progress={uData.progress||{}} ok={ok} onSub={()=>sSub(true)} onGo={sV}/>}
     {vue==="dcom"&&<Commerce K={K} mob={mob} db={db} uid={uid} scores={uData.scores||{}} progress={uData.progress||{}} ok={ok} onSub={()=>sSub(true)} onGo={sV}/>}
+    {vue==="gest"&&<Gestion K={K} mob={mob} db={db} uid={uid} scores={uData.scores||{}} progress={uData.progress||{}} ok={ok} onSub={()=>sSub(true)} onGo={sV}/>}
     {vue==="ifrs"&&<Ifrs K={K} mob={mob} db={db} uid={uid} scores={uData.scores||{}} progress={uData.progress||{}} ok={ok} onSub={()=>sSub(true)} onGo={sV}/>}
     {vue==="parcs"&&<ParcsRdc K={K} mob={mob} db={db} uid={uid} scores={uData.scores||{}} onGo={sV}/>}
     {vue==="sugg"&&<Suggestions K={K} mob={mob} db={db} me={{uid,nom:uData.nom,mail:uData.mail,role:"apprenant"}}/>}
@@ -3615,7 +3621,7 @@ function Home({u,pr,sc,gp,nd,nTot=12,ok,mods,vids,onOpen,onSub,onVid,onPres,onSt
   // Raccourcis : le menu donne accès à tout le reste (src/nav/navigation.js)
   const aller=v=>onGo&&onGo(v);
   const features=[
-    {key:"parcours",ico:"certificate",label:"Mes formations",desc:"12 parcours certifiants : SYSCOHADA N1 et N2, Documents commerciaux, Fiscalité, Finance, Banque, SYCEBNL, IFRS, Droit du travail, Éthique, Code minier, Éducation financière",action:()=>aller("form")},
+    {key:"parcours",ico:"certificate",label:"Mes formations",desc:"13 parcours certifiants : SYSCOHADA N1 et N2, Documents commerciaux, Fiscalité, Finance, Banque, SYCEBNL, IFRS, Administration des entreprises, Droit du travail, Éthique, Code minier, Éducation financière",action:()=>aller("form")},
     {key:"modules",ico:"tools",label:"Outils pratiques",desc:"Atelier États financiers et Guide des comptes SYSCOHADA",action:()=>aller("ef")},
     {key:"audio",ico:"headphones",label:"Écouter les cours",desc:"Leçons en audio, à écouter partout",action:()=>aller("audio")},
     {key:"res",ico:"trophy",label:"Mes résultats",desc:"Scores de tous vos QCM, badges et attestations",action:()=>aller("res")},
@@ -4009,16 +4015,18 @@ function MesResultats({pr,sc,gp,nd,nTot=12,ok,abonne,mods,u,uid,onSub,onGo,verif
       {cle:"MI-FINAL",titre:"Examen final Code minier (30 questions, coefficient 2)",sous:"Code minier · certificat",s:sc["MI-FINAL"],go:"mines"}],
     dcom:[...MODULES_COMMERCE.map(m=>({cle:`DC-${m.id}`,titre:`${m.id} · ${m.titre}`,sous:"Documents commerciaux",s:sc[`DC-${m.id}`],col:m.col,go:"dcom"})),
       {cle:"DC-FINAL",titre:"Examen final Documents commerciaux (30 questions, coefficient 2)",sous:"Documents commerciaux · certificat",s:sc["DC-FINAL"],go:"dcom"}],
+    gest:[...MODULES_GESTION.map(m=>({cle:`AE-${m.id}`,titre:`${m.id} · ${m.titre}`,sous:"Administration des entreprises",s:sc[`AE-${m.id}`],col:m.col,go:"gest"})),
+      {cle:"AE-FINAL",titre:"Examen final Administration des entreprises (30 questions, coefficient 2)",sous:"Administration des entreprises · certificat",s:sc["AE-FINAL"],go:"gest"}],
     ifrs:[...MODULES_IFRS.map(m=>({cle:`IF-${m.id}`,titre:`${m.id} · ${m.titre}`,sous:"IFRS",s:sc[`IF-${m.id}`],col:m.col,go:"ifrs"})),
       {cle:"IF-FINAL",titre:"Examen final IFRS (30 questions, coefficient 2)",sous:"IFRS · certificat",s:sc["IF-FINAL"],go:"ifrs"}],
     exo:[{cle:"JRN-ZAO",titre:"Monographie ZAO IMMO : du journal aux états financiers",sous:"États financiers",s:sc["JRN-ZAO"],go:"jrn"},
       ...CLES_CPT.map(c=>({cle:c,titre:c==="CPT-T"?"« Quel compte ? » : toutes les classes":`« Quel compte ? » : classe ${c.slice(4)}`,sous:"Guide des comptes",s:sc[c],go:"cpt"})),
       {cle:"SYS2-FINAL",titre:"Examen final SYSCOHADA Niveau 2 : passer les écritures (30 questions)",sous:"SYSCOHADA · certificat",s:sc["SYS2-FINAL"],go:"jrn"}],
   };
-  const qcm=[...L.cours,...L.fisc,...L.fin,...L.syc,...L.banq,...L.eduf,...L.dtrav,...L.ethique,...L.mines,...L.dcom,...L.ifrs].filter(x=>x.s&&x.s.pct!=null);
+  const qcm=[...L.cours,...L.fisc,...L.fin,...L.syc,...L.banq,...L.eduf,...L.dtrav,...L.ethique,...L.mines,...L.dcom,...L.gest,...L.ifrs].filter(x=>x.s&&x.s.pct!=null);
   const moy=moyenne(qcm.map(x=>x.s.pct)),best=qcm.length?Math.max(...qcm.map(x=>x.s.pct)):null;
   const reussis=qcm.filter(x=>x.s.pct>=SEUIL_ELEMENT).length;
-  const ONGLETS=[["cours","book-2","SYSCOHADA N1"],["exo","notebook","SYSCOHADA N2 et exercices"],["fisc","receipt-tax","Fiscalité RDC"],["fin","chart-pie","Finance d'entreprise"],["banq","building-bank","Banque"],["syc","building-community","SYCEBNL"],["dtrav","scale","Droit du travail"],["ethique","compass","Éthique"],["mines","pick","Code minier"],["dcom","file-invoice","Documents commerciaux"],["ifrs","world","IFRS"],["eduf","pig-money","Éducation financière"]];
+  const ONGLETS=[["cours","book-2","SYSCOHADA N1"],["exo","notebook","SYSCOHADA N2 et exercices"],["fisc","receipt-tax","Fiscalité RDC"],["fin","chart-pie","Finance d'entreprise"],["banq","building-bank","Banque"],["syc","building-community","SYCEBNL"],["dtrav","scale","Droit du travail"],["ethique","compass","Éthique"],["mines","pick","Code minier"],["dcom","file-invoice","Documents commerciaux"],["gest","building-store","Administration"],["ifrs","world","IFRS"],["eduf","pig-money","Éducation financière"]];
   const nFaits=k=>L[k].filter(x=>(x.s&&x.s.pct!=null)||x.fait).length;
   const liste=L[onglet];
   return <div style={{maxWidth:760,margin:"0 auto",animation:"fadeIn .3s ease"}}>
@@ -4904,6 +4912,7 @@ function AA({onOut}){
           {k:"ethique",ico:"compass",   label:"Éthique",col:"#B91C1C"},
           {k:"mines",ico:"pick",        label:"Code minier",col:"#92400E"},
           {k:"dcom",ico:"file-invoice", label:"Documents commerciaux",col:"#C2410C"},
+          {k:"gest",ico:"building-store",label:"Administration des entreprises",col:"#0E7490"},
           {k:"ifrs",ico:"world",        label:"IFRS",col:"#0F766E"},
           {k:"sysn1",ico:"book-2",      label:"SYSCOHADA N1",col:"#0A2A5C"},
           {k:"parcs",ico:"trees",       label:"Parcs de la RDC",col:"#15803D"},
@@ -5592,6 +5601,7 @@ function AA({onOut}){
     {tab==="ethique"&&<Ethique K={K} mob={mob} apercu/>}
     {tab==="mines"&&<Mines K={K} mob={mob} apercu/>}
     {tab==="dcom"&&<Commerce K={K} mob={mob} apercu/>}
+    {tab==="gest"&&<Gestion K={K} mob={mob} apercu/>}
     {tab==="ifrs"&&<Ifrs K={K} mob={mob} apercu/>}
     {tab==="sysn1"&&<SyscohadaN1 K={K} mob={mob} apercu/>}
     {tab==="parcs"&&<ParcsRdc K={K} mob={mob} apercu/>}
