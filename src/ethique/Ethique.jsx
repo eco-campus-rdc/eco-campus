@@ -8,7 +8,7 @@ import{cleEth}from"../attest/regles";
 // Page commune : src/parcours/ParcoursModules.jsx (modules regroupés par niveau grâce à cfg.niveaux).
 // Scores : users/{uid}.scores["ET-ET1"…] et ["ET-FINAL"]. ET1 en accès libre.
 export const CFG_ETH = {
-  id: "ETHIQ", modules: MODULES_ETH, cle: cleEth, audio: texteModuleEthique, nom: "Le parcours Éthique", libre: "ET1", niveaux: NIVEAUX_ETHIQUE,
+  id: "ETHIQ", modules: MODULES_ETH, cle: cleEth, audio: texteModuleEthique, nom: "Le parcours Éthique", libre: "ET1", diaporama: true, niveaux: NIVEAUX_ETHIQUE,
   hero: { fond: "linear-gradient(135deg,#1F2937,#7F1D1D 55%,#D97706)", ico: "compass", kicker: "Éthique",
     titre: "Questions et dilemmes éthiques",
     texte: "8 modules en 4 niveaux, du plus simple au plus exigeant : les bases, la méthode, les grandes théories, l'argent et les conflits d'intérêts, l'éthique du comptable, le lancement d'alerte, l'éthique publique et les dilemmes du numérique, de la santé et de l'environnement. Caricatures, cas pratiques et cours audio." },

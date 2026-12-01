@@ -8,7 +8,7 @@ import{cleMin}from"../attest/regles";
 // Page commune : src/parcours/ParcoursModules.jsx. Caricatures animées : src/mines/Animation.jsx.
 // Scores : users/{uid}.scores["MI-MI1"…] et ["MI-FINAL"]. MI1 en accès libre.
 export const CFG_MINES = {
-  id: "MINES", modules: MODULES_MINES, cle: cleMin, audio: texteModuleMines, nom: "Le parcours Code minier", libre: "MI1",
+  id: "MINES", modules: MODULES_MINES, cle: cleMin, audio: texteModuleMines, nom: "Le parcours Code minier", libre: "MI1", diaporama: true,
   hero: { fond: "linear-gradient(135deg,#1C1917,#78350F 55%,#D97706)", ico: "pick", kicker: "Code minier",
     titre: "Le Code minier expliqué",
     texte: "6 modules pour comprendre la loi minière congolaise révisée en 2018 : à qui appartient le sous-sol, comment s'obtiennent les permis, l'exploitation artisanale, la redevance et son partage, les droits des communautés et la transparence. Caricatures animées, simulateur de redevance, cas pratiques et cours audio." },

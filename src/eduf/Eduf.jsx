@@ -8,7 +8,7 @@ import{cleEf}from"../attest/regles";
 // Page commune : src/parcours/ParcoursModules.jsx. Scores : users/{uid}.scores["EF-EF1"…] et ["EF-FINAL"].
 // EF1 à EF3 sont en accès libre (champ libre des modules) ; simulateurs de budget, de crédit et d'épargne dans les leçons.
 export const CFG_EF = {
-  id: "EDUF", modules: MODULES_EDUF, cle: cleEf, audio: texteModuleEduf, nom: "Le parcours Éducation financière", libre: "EF1",
+  id: "EDUF", modules: MODULES_EDUF, cle: cleEf, audio: texteModuleEduf, nom: "Le parcours Éducation financière", libre: "EF1", diaporama: true,
   libreTexte: <>Les modules <b>EF1</b>, <b>EF2</b> et <b>EF3</b> sont en accès libre.</>,
   hero: { fond: "linear-gradient(135deg,#052E16,#15803D 55%,#B7791F)", ico: "pig-money", kicker: "Éducation financière",
     titre: "Bien gérer son argent en RDC",
