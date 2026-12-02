@@ -10,7 +10,8 @@
 // - MINES : banque formée des QCM des 6 modules du Code minier ;
 // - IFRS : banque formée des QCM des 8 modules IFRS ;
 // - COMM : banque formée des QCM des 6 modules des documents commerciaux ;
-// - GEST : banque formée des QCM des 7 modules d'administration des entreprises.
+// - GEST : banque formée des QCM des 7 modules d'administration des entreprises ;
+// - ANG : banque formée des 90 QCM produits à partir des fiches des 6 modules d'anglais (src/anglais/modules.js).
 import { MODULES_FISC } from "../fiscal/modules";
 import { MODULES_FIN } from "../finance/modules";
 import { EXAMEN_SYC } from "../sycebnl/examen";
@@ -22,6 +23,7 @@ import { MODULES_MINES } from "../mines/modules";
 import { MODULES_IFRS } from "../ifrs/modules";
 import { MODULES_COMMERCE } from "../commerce/modules";
 import { MODULES_GESTION } from "../gestion/modules";
+import { MODULES_ANGLAIS } from "../anglais/modules";
 import { MODULES_SYS1 } from "../syscohada/modules";
 import { enonce } from "../ef/syscohada/exercice";
 
@@ -125,4 +127,5 @@ export const EXAMENS_FINAUX = {
   IFRS: { titre: "Examen final — Les IFRS expliquées", col: "#0F766E", charger: () => avecModule(MODULES_IFRS) },
   COMM: { titre: "Examen final — Les documents commerciaux", col: "#C2410C", charger: () => avecModule(MODULES_COMMERCE) },
   GEST: { titre: "Examen final — Administration des entreprises", col: "#0E7490", charger: () => avecModule(MODULES_GESTION) },
+  ANG: { titre: "Examen final — Anglais : les phrasal verbs", col: "#EA580C", charger: () => avecModule(MODULES_ANGLAIS) },
 };

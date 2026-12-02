@@ -181,6 +181,12 @@ export function texteModuleIfrs(mod) {
   return segments([point(`IFRS, module ${String(mod.id).replace(/^IF/, "")}. ${mod.titre}`), ...(mod.narration || []).map(point)]);
 }
 
+// ── Module d'anglais (src/anglais) : narration en français, puis chaque phrasal verb, son sens et sa traduction
+export function texteModuleAnglais(mod) {
+  return segments([point(`Anglais, module ${String(mod.id).replace(/^PV/, "")}. ${mod.court}`), ...(mod.narration || []).map(point),
+    ...(mod.fiches || []).map(f => point(`${f.v} : ${f.sens} Par exemple : ${f.fr}`))]);
+}
+
 // ── Module d'administration des entreprises (src/gestion/modules.js) : narration écrite pour l'oral
 export function texteModuleGestion(mod) {
   return segments([point(`Administration des entreprises, module ${String(mod.id).replace(/^AE/, "")}. ${mod.titre}`), ...(mod.narration || []).map(point)]);

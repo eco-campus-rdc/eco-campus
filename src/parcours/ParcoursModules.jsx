@@ -7,12 +7,14 @@ import{LIB_ACCES}from"../acces/plateforme";
 import Objectifs,{ObjectifsModule}from"./Objectifs";
 import{useLecture,dureeMinLecture,FinLecon,allerFinLecon}from"./lecture";
 import Diaporama from"./Diaporama";
+import Jeux from"../anglais/Jeux";
 import{essaisDe,resumeEssais}from"./essais";
 
 // ══════════════════ PAGE D'UN PARCOURS À MODULES (SYCEBNL, comptabilité bancaire…) ══════════════════
 // Chemin vertical : modules ouverts dans l'ordre (le suivant à SEUIL_ELEMENT %, acquis conservés), leçon en blocs, schémas,
 // narration audio et évaluation (séries de NB_Q), puis examen final (EXAMENS[id], coefficient 2) et certificat avec relevé.
 // cfg : { id, modules, cle(idModule), audio(mod), nom, hero: { fond, ico, kicker, titre, texte }, libre, libreTexte?, source, niveaux?, extras?, diaporama? }
+// jeux (facultatif) : l'évaluation d'un module se fait en jeux (src/anglais/Jeux.jsx) au lieu du QCM.
 // diaporama (facultatif) : bouton « Diaporama commenté » sur chaque module (src/parcours/Diaporama.jsx) ; suivi jusqu'au bout
 // pendant au moins le temps minimal de lecture, il compte comme leçon lue.
 // extras (facultatif) : éléments du parcours hors modules, placés avant l'examen final : [{ cle, ico, titre, resume, bouton, exo }] ;
@@ -87,7 +89,7 @@ export default function ParcoursModules({cfg,K,mob,db,uid,scores={},progress={},
         <div style={{fontFamily:"'Fraunces',serif",fontWeight:800,fontSize:mob?22:27,lineHeight:1.2,margin:"4px 0 6px"}}>{mod.titre}</div>
         <div style={{fontSize:14,opacity:.9,lineHeight:1.5}}>{mod.resume}</div>
         <div style={{display:"flex",gap:8,marginTop:12,flexWrap:"wrap"}}>
-          {[["lecon","book-2","Leçon et schémas"],["qcm","checklist",`Évaluation · ${Math.min(NB_Q,mod.qcm.length)} questions`]].map(([k,ic,l])=><button key={k} onClick={()=>k==="qcm"&&!lect.lu?(mode==="lecon"?allerFinLecon():sMode("lecon")):sMode(k)} className="bt" style={{background:mode===k?"#fff":"rgba(255,255,255,.16)",color:mode===k?mod.col:"#fff",border:"1px solid rgba(255,255,255,.35)",borderRadius:99,padding:"7px 13px",fontWeight:800,fontSize:13,cursor:"pointer",fontFamily:"'Outfit',sans-serif",display:"flex",alignItems:"center",gap:5}}>
+          {[["lecon","book-2",cfg.jeux?"Fiches et entraînement":"Leçon et schémas"],["qcm",cfg.jeux?"device-gamepad-2":"checklist",cfg.jeux?"Évaluation en jeux":`Évaluation · ${Math.min(NB_Q,mod.qcm.length)} questions`]].map(([k,ic,l])=><button key={k} onClick={()=>k==="qcm"&&!lect.lu?(mode==="lecon"?allerFinLecon():sMode("lecon")):sMode(k)} className="bt" style={{background:mode===k?"#fff":"rgba(255,255,255,.16)",color:mode===k?mod.col:"#fff",border:"1px solid rgba(255,255,255,.35)",borderRadius:99,padding:"7px 13px",fontWeight:800,fontSize:13,cursor:"pointer",fontFamily:"'Outfit',sans-serif",display:"flex",alignItems:"center",gap:5}}>
             <i className={`ti ti-${k==="qcm"&&!lect.lu?"lock":ic}`} style={{fontSize:14}}/>{l}</button>)}
           {cfg.diaporama&&<button onClick={()=>sDiapo(true)} className="bt" style={{background:"#FBBF24",color:"#1F2937",border:"1px solid rgba(255,255,255,.35)",borderRadius:99,padding:"7px 13px",fontWeight:800,fontSize:13,cursor:"pointer",fontFamily:"'Outfit',sans-serif",display:"flex",alignItems:"center",gap:5}}>
             <i className="ti ti-presentation" style={{fontSize:14}}/>Diaporama commenté</button>}
@@ -104,7 +106,10 @@ export default function ParcoursModules({cfg,K,mob,db,uid,scores={},progress={},
         <FinLecon K={K} lecture={lect} col={mod.col} libelle={`Passer l'évaluation (${SEUIL_ELEMENT} % pour avancer)`} onEval={()=>sMode("qcm")}/>
       </>}
       {mode==="qcm"&&lect.lu&&apercu&&<div style={{fontSize:12.5,color:K.t3,marginBottom:10}}><i className="ti ti-eye" style={{marginRight:4}}/>Aperçu : votre score n'est pas enregistré dans un compte apprenant ; il reste affiché (meilleur score, module suivant) pendant cette visite.</div>}
-      {mode==="qcm"&&lect.lu&&<Qcm key={mod.id} K={K} mod={mod} db={db} uid={uid} ancien={s} cle={cfg.cle(mod.id)} nbQ={NB_Q} seuil={SEUIL_ELEMENT}
+      {mode==="qcm"&&lect.lu&&cfg.jeux&&<Jeux key={mod.id} K={K} mod={mod} db={db} uid={uid} ancien={s} cle={cfg.cle(mod.id)} seuil={SEUIL_ELEMENT}
+        onResultat={r=>{if(apercu){garderMeilleur(cfg.cle(mod.id),r);const c=cfg.cle(mod.id);sEssLoc(l=>({...l,[c]:[...(l[c]||[]),{pct:r.pct,date:new Date().toISOString()}]}));}}}
+        onFin={(r,ret)=>{enregistrer(cfg.cle(mod.id),r);if(ret)sMode("lecon");}}/>}
+      {mode==="qcm"&&lect.lu&&!cfg.jeux&&<Qcm key={mod.id} K={K} mod={mod} db={db} uid={uid} ancien={s} cle={cfg.cle(mod.id)} nbQ={NB_Q} seuil={SEUIL_ELEMENT}
         onResultat={r=>{if(apercu){garderMeilleur(cfg.cle(mod.id),r);const c=cfg.cle(mod.id);sEssLoc(l=>({...l,[c]:[...(l[c]||[]),{pct:r.pct,date:new Date().toISOString()}]}));}}}
         onFin={(r,ret)=>{enregistrer(cfg.cle(mod.id),r);if(ret)sMode("lecon");}}/>}
       {mode==="qcm"&&(reussi||(apercu&&s))&&next&&<div style={{display:"flex",justifyContent:"center",margin:"0 0 14px"}}><Bouton K={K} ico="lock-open" ch={`Module suivant : ${next.id} · ${next.court}`} on={()=>ouvrir(next)}/></div>}

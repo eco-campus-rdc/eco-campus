@@ -55,3 +55,21 @@ export function parler(texte, fin) {
 }
 export function lireSon() { try { return localStorage.getItem("ec_anim_son") !== "0"; } catch (e) { return true; } }
 export function ecrireSon(on) { try { localStorage.setItem("ec_anim_son", on ? "1" : "0"); } catch (e) { /* stockage indisponible */ } }
+
+// ── Voix anglaise (exemples des phrasal verbs, src/anglais) : voix « en-GB » ou « en-US » de l'appareil, un peu plus lente ──
+export function voixAnglaise() {
+  const s = synthese(); if (!s) return null;
+  const v = s.getVoices ? s.getVoices() : [];
+  return v.find(x => /^en[-_]GB/i.test(x.lang)) || v.find(x => /^en[-_]US/i.test(x.lang)) || v.find(x => /^en/i.test(x.lang)) || null;
+}
+export function parlerAnglais(texte, fin = () => {}) {
+  const s = synthese(); if (!s) { fin(); return () => {}; }
+  let fait = false; const finir = () => { if (!fait) { fait = true; clearTimeout(minuteur); fin(); } };
+  const u = new SpeechSynthesisUtterance(String(texte)), v = voixAnglaise();
+  if (v) u.voice = v;
+  u.lang = v ? v.lang : "en-GB"; u.rate = Math.min(1, vitesse()) * 0.9; u.pitch = 1;
+  u.onend = finir; u.onerror = finir;
+  const minuteur = setTimeout(finir, dureeSecours(texte, 0.9) * 1000 + 4000);
+  try { s.speak(u); } catch (e) { finir(); }
+  return () => { fait = true; clearTimeout(minuteur); };
+}

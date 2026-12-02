@@ -57,6 +57,9 @@ function diaposDuBloc(b, i) {
       dit: [l[0], ...l.slice(1).map((c, k) => (c && b.entetes[k + 1] ? `${net(b.entetes[k + 1]).replace(/\s*\?$/, "")} : ${c}` : c))].filter(Boolean).map(net).join(" ; ") + "." }))] }];
   if (b.kind === "journal") return [{ id, type: "journal", titre, ico: "notebook", ecritures: b.ecritures,
     etapes: b.ecritures.map((e, j) => ({ dit: ecritureDite(e), ecriture: j })) }];
+  // Fiches d'anglais : le sens est dit en français, puis l'exemple avec la voix anglaise (champ « en »)
+  if (b.kind === "fiches") return [{ id, type: "fiches", titre, ico: "cards", fiches: b.fiches,
+    etapes: b.fiches.map(f => ({ dit: `${point(f.v)} ${point(f.sens)} ${point(f.fr)}`, en: f.ex.replace(/[[\]]/g, ""), fiche: f })) }];
   if (b.kind === "arbre") return [{ id, type: "arbre", titre, ico: "git-branch", question: b.question, branches: b.branches,
     etapes: [{ dit: `${point(titre)} ${point(b.question)}`, branche: -1 },
       ...b.branches.map((x, j) => ({ dit: `Si : ${point(x.si)} Alors : ${point(x.alors)} ${point(x.d)}`, branche: j }))] }];

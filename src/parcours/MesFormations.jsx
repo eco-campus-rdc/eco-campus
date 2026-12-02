@@ -37,6 +37,8 @@ export const FORMATIONS = [
     resume: "Administrer une PME avec méthode : forme juridique OHADA, organisation et processus, leadership, ressources humaines, marketing et fidélisation, qualité, budget et tableau de bord, sur le cas d'une boulangerie de Kinshasa, avec caricatures animées." },
   { id: "EDUF", ico: "pig-money", col: "#15803D", niveau: "Tous publics", libre: "EF1", nLibres: 3,
     resume: "Pour tous : budget, épargne, Mobile Money, crédit, dollar et inflation, assurances, arnaques et projets d'avenir, avec simulateurs." },
+  { id: "ANG", ico: "language", col: "#EA580C", niveau: "Tous publics", libre: "PV1",
+    resume: "30 phrasal verbs du quotidien et du bureau (transports, vêtements, regarder et chercher, e-mails, téléphone, argent), chacun illustré, traduit et prononcé en anglais, avec le jeu des paires et des évaluations en jeux." },
 ];
 export const OUTILS = [
   { vue: "ef", ico: "report-money", titre: "Atelier États financiers", d: "Bilan, compte de résultat, TFT et notes annexes à partir d'une balance." },

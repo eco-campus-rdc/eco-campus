@@ -17,7 +17,7 @@ export const INCLUS = [
   "Tous les modules SYSCOHADA, QCM et exercices corrigés",
   "Le Code des impôts, la TVA, la paie, la facture normalisée, l'IRPP et l'IS : 15 modules avec QCM",
   "L'atelier États financiers et ses cas pratiques",
-  "Les parcours certifiants : documents commerciaux, administration des entreprises, finance d'entreprise, comptabilité bancaire, SYCEBNL, droit du travail, éthique, Code minier, IFRS et éducation financière",
+  "Les parcours certifiants : documents commerciaux, administration des entreprises, finance d'entreprise, comptabilité bancaire, SYCEBNL, droit du travail, éthique, Code minier, IFRS, éducation financière et anglais (phrasal verbs)",
   "Vidéos, cours en direct, présentations et PDF",
   "Les nouveaux contenus, ajoutés régulièrement",
 ];

@@ -8,6 +8,8 @@ import{SCENES_SYS1}from"../syscohada/Scenes";
 import{OBJECTIFS_MODULES}from"./objectifsModules";
 import{useEcranAllume,useAuRetour}from"../audio/veille";
 import{SCHEMAS}from"../fiscal/CodeImpots";
+import{Fiche}from"../anglais/Lecon";
+import{parlerAnglais}from"../mines/voix";
 
 // ══════════════════ DIAPORAMA COMMENTÉ D'UN MODULE ══════════════════
 // Plein écran : les diapositives défilent seules, commentées à voix haute (même voix que les caricatures animées),
@@ -71,6 +73,7 @@ function Contenu({K,d,k,col,mob,actions}){
         <td style={{padding:mob?"4px 8px":"5px 12px",textAlign:"right",color:ENCRE,whiteSpace:"nowrap"}}>{l.cr?fc(l.cr):""}</td></tr>)}</tbody></table>
     </div>)}
   </div>;
+  if(d.type==="fiches"){const f=(d.etapes[k]||d.etapes[0]).fiche;return <div key={f.v} style={{animation:"fadeIn .45s ease",maxWidth:820,margin:"0 auto"}}><Fiche K={K} f={f} col={col} grand={!mob}/></div>;}
   if(d.type==="exemple")return <div style={{display:"flex",flexDirection:"column",gap:mob?9:12}}>
     {d.enonce&&<div style={{background:k===0?`${col}12`:"#F8FAFC",border:`1.5px solid ${k===0?`${col}66`:"#E2E8F0"}`,borderRadius:14,padding:mob?"10px 12px":"13px 16px",fontSize:mob?14:17,color:ENCRE,lineHeight:1.55}}>{gras(d.enonce)}</div>}
     <div style={{borderRadius:12,overflow:"hidden",border:"1.5px solid #E2E8F0"}}>{d.lignes.map(([l,v,st],j)=>{const e=d.etapes[k]||{};if(!(e.ligne>=j))return null;const r=st==="resultat",cur=e.partie==="ligne"&&e.ligne===j;
@@ -152,12 +155,12 @@ export default function Diaporama({K,mob,mod,parcours,col,onFermer,onFin,onEval}
     if(!joue||!e)return;
     const j=++jeton.current;voixFinie.current=false;animFinie.current=d.type!=="animation";
     // temps d'affichage minimal : si la voix se termine anormalement vite (appareil sans voix française), le texte reste lisible
-    const t0=Date.now(),min=dureeSecours(e.dit)*500;
+    const t0=Date.now(),min=dureeSecours(e.dit+(e.en?` ${e.en}`:""))*500;
     const fini=()=>{if(j!==jeton.current)return;const r=min-(Date.now()-t0);
       if(r>0){attente.current=setTimeout(()=>{if(j===jeton.current){voixFinie.current=true;avancerSiPret.current();}},r);return;}
       voixFinie.current=true;avancerSiPret.current();};
-    if(son){window.dispatchEvent(new CustomEvent(EVT_AUDIO,{detail:idAudio.current}));annuler.current=parler(e.dit,fini);}
-    else{attente.current=setTimeout(()=>{if(j===jeton.current){voixFinie.current=true;avancerSiPret.current();}},dureeSecours(e.dit)*1000);}
+    if(son){window.dispatchEvent(new CustomEvent(EVT_AUDIO,{detail:idAudio.current}));annuler.current=parler(e.dit,e.en?()=>{if(j!==jeton.current)return;annuler.current=parlerAnglais(e.en,fini);}:fini);}
+    else{attente.current=setTimeout(()=>{if(j===jeton.current){voixFinie.current=true;avancerSiPret.current();}},dureeSecours(e.dit+(e.en?` ${e.en}`:""))*1000);}
     return()=>{annuler.current();clearTimeout(attente.current);};
   },[joue,i,k,son]);
   const arriveeAnim=useCallback(()=>{animFinie.current=true;avancerSiPret.current();},[]);
@@ -220,7 +223,7 @@ export default function Diaporama({K,mob,mod,parcours,col,onFermer,onFin,onEval}
     </div>
 
     {/* Sous-titres */}
-    {cc&&lance&&e&&<div aria-live="polite" style={{margin:mob?"0 8px 6px":"0 auto 8px",maxWidth:980,width:mob?"auto":"calc(100% - 36px)",background:"rgba(0,0,0,.72)",color:"#fff",borderRadius:10,padding:mob?"7px 10px":"9px 16px",fontSize:mob?13.5:16,lineHeight:1.45,textAlign:"center",maxHeight:mob?88:96,overflowY:"auto"}}>{e.dit}</div>}
+    {cc&&lance&&e&&<div aria-live="polite" style={{margin:mob?"0 8px 6px":"0 auto 8px",maxWidth:980,width:mob?"auto":"calc(100% - 36px)",background:"rgba(0,0,0,.72)",color:"#fff",borderRadius:10,padding:mob?"7px 10px":"9px 16px",fontSize:mob?13.5:16,lineHeight:1.45,textAlign:"center",maxHeight:mob?88:96,overflowY:"auto"}}>{e.dit}{e.en&&<><br/><i style={{color:"#FDBA74"}}>{e.en}</i></>}</div>}
 
     {/* Barre de commandes */}
     <div style={{display:"flex",alignItems:"center",justifyContent:"center",gap:mob?6:10,padding:mob?"6px 8px 10px":"8px 18px 14px",flexWrap:"wrap"}}>
