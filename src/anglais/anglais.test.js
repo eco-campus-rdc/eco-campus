@@ -126,3 +126,29 @@ test("lecture bilingue : chaque passage est lu dans l'ordre avec sa voix, l'annu
   stop(); attente();
   expect(lus2).toEqual(["On dit "]);
 });
+
+import { ANGLAIS, TEXTES_EN, moduleEnAnglais } from "./english";
+
+test("diaporama tout en anglais : chaque module a sa version anglaise, sans traduction lue", () => {
+  MODULES_ANGLAIS.forEach(m => {
+    const a = ANGLAIS[m.id];
+    expect(a).toBeTruthy();
+    expect(a.objectifs).toHaveLength(3);
+    expect(Object.keys(a.defs).sort()).toEqual(m.fiches.map(f => f.v).sort());
+    Object.values(a.defs).forEach(d => expect(d).toMatch(/^[A-Z].*\.$/));
+    // pas de français dans les textes anglais (lettres accentuées), hors mots cités entre guillemets et « pagne »
+    const anglais = [a.titre, a.resume, a.essentiel, ...a.objectifs, ...Object.values(a.defs), a.tableau.titre, ...a.tableau.entetes, ...a.tableau.lignes.flat(), ...a.pieges].join(" ");
+    expect(anglais.replace(/«[^»]*»/g, "")).not.toMatch(/[àâçéèêëîïôûùü]/i);
+    const me = moduleEnAnglais(m);
+    expect(me.fiches.map(f => f.ex)).toEqual(m.fiches.map(f => f.ex));
+    const d = construireDiapos(me, { parcours: "English · phrasal verbs", objectifs: a.objectifs, textes: TEXTES_EN });
+    expect(d.map(x => x.titre)).toEqual(expect.arrayContaining(["Key points", "Common mistakes", "By the end of this module, you will be able to", "Well done!"]));
+    const fiche = d.find(x => x.type === "fiches").etapes[0];
+    expect(fiche.dit).toBe(`${m.fiches[0].v}. ${a.defs[m.fiches[0].v]}`);
+    expect(d[0].etapes[0].dit).toMatch(/^English · phrasal verbs\. Module \d: /);
+  });
+  // le français reste la langue par défaut
+  const fr = construireDiapos(MODULES_ANGLAIS[0]);
+  expect(fr.find(x => x.type === "fiches").etapes[0].dit).toMatch(/Elle est montée dans le taxi/);
+  expect(fr[fr.length - 1].titre).toBe("Félicitations !");
+});

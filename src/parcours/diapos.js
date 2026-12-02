@@ -35,18 +35,23 @@ const ecritureDite = e => {
   return `${point(e.libelle)} Au débit : ${liste(d)}. Au crédit : ${liste(c)}.`;
 };
 
-function diaposDuBloc(b, i) {
+// Libellés des diapositives (français par défaut ; anglais : src/anglais/english.js, TEXTES_EN)
+export const TEXTES_FR = { module: "Module", essentiel: "L'essentiel", retenir: "À retenir", pieges: "Les pièges à éviter", objectifs: "À la fin de ce module, vous saurez",
+  finTitre: "Félicitations !", finTexte: "Vous avez terminé ce module en diaporama. Validez maintenant vos acquis avec l'évaluation.",
+  finDit: "Félicitations ! Vous avez terminé ce module en diaporama. Passez maintenant à l'évaluation pour valider vos acquis.", traduction: true, deuxPoints: " : " };
+
+function diaposDuBloc(b, i, T = TEXTES_FR) {
   const id = `b${i}`;
   if (b.type === "essentiel") {
     const parts = decouper(b.texte);
-    return [{ id, type: "essentiel", titre: "L'essentiel", ico: "bulb", etapes: parts.map(p => ({ dit: net(p), texte: p })) }];
+    return [{ id, type: "essentiel", titre: T.essentiel, ico: "bulb", etapes: parts.map(p => ({ dit: net(p), texte: p })) }];
   }
-  if (b.type === "texte") return [{ id, type: "liste", titre: b.titre || "À retenir", ico: "list-check", etapes: [...(b.p || []), ...(b.puces || [])].map(p => ({ dit: point(p), texte: p })) }];
+  if (b.type === "texte") return [{ id, type: "liste", titre: b.titre || T.retenir, ico: "list-check", etapes: [...(b.p || []), ...(b.puces || [])].map(p => ({ dit: point(p), texte: p })) }];
   if (b.type === "exemple") return [{ id, type: "exemple", titre: b.titre || "Exemple chiffré", ico: "calculator", enonce: b.enonce, lignes: b.lignes || [], conclusion: b.conclusion,
     etapes: [...(b.enonce ? [{ dit: net(b.enonce), partie: "enonce", ligne: -1 }] : []),
       ...(b.lignes || []).map(([l, v], j) => ({ dit: `${net(l).replace(/^[−=+-]\s*/, "")} : ${fc(Math.abs(v))} FC.`, partie: "ligne", ligne: j })),
       ...(b.conclusion ? [{ dit: net(b.conclusion), partie: "conclusion", ligne: (b.lignes || []).length }] : [])] }];
-  if (b.type === "pieges") return [{ id, type: "liste", titre: "Les pièges à éviter", ico: "alert-triangle", ton: "alerte", etapes: (b.puces || []).map(p => ({ dit: point(p), texte: p })) }];
+  if (b.type === "pieges") return [{ id, type: "liste", titre: T.pieges, ico: "alert-triangle", ton: "alerte", etapes: (b.puces || []).map(p => ({ dit: point(p), texte: p })) }];
   if (b.type !== "schema") return [];
   const titre = b.titre || "";
   if (b.kind === "animation") return [{ id, type: "animation", titre, ico: "movie", scene: b.scene, etapes: b.etapes.map(e => ({ dit: net(e.texte), t: e.t })) }];
@@ -59,7 +64,7 @@ function diaposDuBloc(b, i) {
     etapes: b.ecritures.map((e, j) => ({ dit: ecritureDite(e), ecriture: j })) }];
   // Fiches d'anglais : le sens est dit en français, puis l'exemple avec la voix anglaise (champ « en »)
   if (b.kind === "fiches") return [{ id, type: "fiches", titre, ico: "cards", fiches: b.fiches,
-    etapes: b.fiches.map(f => ({ dit: `${point(f.v)} ${point(f.sens)} ${point(f.fr)}`, en: f.ex.replace(/[[\]]/g, ""), fiche: f })) }];
+    etapes: b.fiches.map(f => ({ dit: `${point(f.v)} ${point(f.sens)}${T.traduction ? ` ${point(f.fr)}` : ""}`, en: f.ex.replace(/[[\]]/g, ""), fiche: f })) }];
   if (b.kind === "arbre") return [{ id, type: "arbre", titre, ico: "git-branch", question: b.question, branches: b.branches,
     etapes: [{ dit: `${point(titre)} ${point(b.question)}`, branche: -1 },
       ...b.branches.map((x, j) => ({ dit: `Si : ${point(x.si)} Alors : ${point(x.alors)} ${point(x.d)}`, branche: j }))] }];
@@ -76,14 +81,14 @@ function diaposDuBloc(b, i) {
 }
 
 // Diapositives d'un module : couverture, objectifs, contenu de la leçon, puis fin
-export function construireDiapos(mod, { parcours = "", objectifs = [] } = {}) {
+export function construireDiapos(mod, { parcours = "", objectifs = [], textes = TEXTES_FR } = {}) {
+  const T = { ...TEXTES_FR, ...textes };
   const diapos = [{ id: "couverture", type: "couverture", titre: mod.titre, ico: mod.ico,
-    etapes: [{ dit: `${parcours ? `${parcours}. ` : ""}Module ${String(mod.id).replace(/^[A-Z]+/, "")} : ${point(mod.titre)} ${point(mod.resume)}` }] }];
-  if (objectifs.length) diapos.push({ id: "objectifs", type: "liste", titre: "À la fin de ce module, vous saurez", ico: "target",
+    etapes: [{ dit: `${parcours ? `${parcours}. ` : ""}${T.module} ${String(mod.id).replace(/^[A-Z]+/, "")}${T.deuxPoints}${point(mod.titre)} ${point(mod.resume)}` }] }];
+  if (objectifs.length) diapos.push({ id: "objectifs", type: "liste", titre: T.objectifs, ico: "target",
     etapes: objectifs.map(o => ({ dit: point(o), texte: o })) });
-  (mod.blocs || []).forEach((b, i) => diapos.push(...diaposDuBloc(b, i)));
-  diapos.push({ id: "fin", type: "fin", titre: "Félicitations !", ico: "confetti",
-    etapes: [{ dit: "Félicitations ! Vous avez terminé ce module en diaporama. Passez maintenant à l'évaluation pour valider vos acquis." }] });
+  (mod.blocs || []).forEach((b, i) => diapos.push(...diaposDuBloc(b, i, T)));
+  diapos.push({ id: "fin", type: "fin", titre: T.finTitre, texte: T.finTexte, ico: "confetti", etapes: [{ dit: T.finDit }] });
   return diapos.filter(d => d.etapes.length);
 }
 
