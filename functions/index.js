@@ -10,9 +10,10 @@ const ROUTES = {
   push: () => require("./api/push"),
   tableau: () => require("./api/tableau"),
   verifmail: () => require("./api/verifmail"),
+  voix: () => require("./api/voix"),
 };
 
-exports.api = onRequest({ region: "europe-west1", memory: "256MiB", timeoutSeconds: 30, maxInstances: 5 }, async (req, res) => {
+exports.api = onRequest({ region: "europe-west1", memory: "256MiB", timeoutSeconds: 60, maxInstances: 10 }, async (req, res) => {
   const nom = String(req.path || "").replace(/^\/+/, "").replace(/^api\//, "").split("/")[0];
   const route = ROUTES[nom];
   if (!route) return res.status(404).json({ ok: false, raison: "Route inconnue." });

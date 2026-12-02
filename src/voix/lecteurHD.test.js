@@ -1,0 +1,62 @@
+import { jouerHD, urlVoix, voixHDEnCours, ecrireVoixHD } from "./lecteurHD";
+import { cleVoix } from "./cle";
+
+// Faux élément <audio> : play() réussit ou échoue, ended / error déclenchés à la main
+let joue = [], reussite = true;
+function FauxAudio() { this.paused = true; this.ended = false; this.readyState = 0; this.playbackRate = 1; }
+FauxAudio.prototype.play = function () { joue.push(this.src); if (!reussite) return Promise.reject(new Error("bloqué")); this.paused = false; this.readyState = 4; return Promise.resolve(); };
+FauxAudio.prototype.pause = function () { this.paused = true; };
+FauxAudio.prototype.load = function () {};
+FauxAudio.prototype.removeAttribute = function (n) { if (n === "src") this.src = ""; };
+let audio = null;
+window.Audio = function FauxConstructeur() { audio = new FauxAudio(); return audio; };
+const attendre = () => new Promise(r => setTimeout(r, 0));
+beforeEach(() => { joue = []; reussite = true; ecrireVoixHD(true); });
+
+test("joue le MP3 HD du texte, puis appelle fin une seule fois", async () => {
+  const fin = jest.fn(), secours = jest.fn();
+  jouerHD("Bonjour à tous.", "fr", fin, { vitesse: 1.15, secours });
+  await attendre();
+  expect(joue[0]).toBe(urlVoix("fr", "Bonjour à tous."));
+  expect(joue[0]).toBe(`/api/voix?k=${cleVoix("fr", "Bonjour à tous.")}`);
+  expect(audio.playbackRate).toBe(1.15);
+  expect(voixHDEnCours()).toBe(true);
+  audio.onended(); audio.onended && audio.onended();
+  expect(fin).toHaveBeenCalledTimes(1);
+  expect(secours).not.toHaveBeenCalled();
+});
+
+test("fichier indisponible : la voix du téléphone prend le relais, et ce texte n'est plus redemandé", async () => {
+  const fin = jest.fn(), secours = jest.fn(f => { f(); return () => {}; });
+  jouerHD("Texte hors liste.", "fr", fin, { secours });
+  await attendre();
+  audio.onerror();
+  expect(secours).toHaveBeenCalledTimes(1);
+  expect(fin).toHaveBeenCalledTimes(1);
+  joue = [];
+  jouerHD("Texte hors liste.", "fr", () => {}, { secours });
+  expect(joue).toHaveLength(0);
+  expect(secours).toHaveBeenCalledTimes(2);
+});
+
+test("lecture refusée par le navigateur : secours ; voix HD désactivée : secours directement", async () => {
+  reussite = false;
+  const secours = jest.fn(() => () => {});
+  jouerHD("Autre texte.", "en", () => {}, { secours });
+  await attendre();
+  expect(secours).toHaveBeenCalledTimes(1);
+  reussite = true; ecrireVoixHD(false); joue = [];
+  jouerHD("Encore un texte.", "fr", () => {}, { secours });
+  expect(joue).toHaveLength(0);
+  expect(secours).toHaveBeenCalledTimes(2);
+});
+
+test("annuler arrête le son sans appeler fin", async () => {
+  const fin = jest.fn();
+  const annuler = jouerHD("Un texte à arrêter.", "fr", fin, { secours: () => () => {} });
+  await attendre();
+  annuler();
+  expect(audio.paused).toBe(true);
+  expect(audio.onended).toBe(null);
+  expect(fin).not.toHaveBeenCalled();
+});

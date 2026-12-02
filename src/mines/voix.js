@@ -1,6 +1,7 @@
 import { choisirVoix, lireReglagesVoix } from "../audio/LecteurAudio";
 import { pourLecture } from "../audio/lecture";
 import { lireBilingue, voixAnglaise as voixEn } from "../anglais/langues";
+import { jouerHD } from "../voix/lecteurHD";
 
 // ══════════════════ VOIX OFF DES CARICATURES ANIMÉES ══════════════════
 // Chaque étape est lue à voix haute (synthèse vocale du navigateur, même voix et même vitesse que « Écouter les cours »).
@@ -41,9 +42,12 @@ export function ecrireModeVoix(mode) {
   try { localStorage.setItem("ec_audio_voix", JSON.stringify({ ...lireReglagesVoix(), mode: mode === "femme" ? "femme" : "homme", voix: "" })); } catch (e) { /* stockage indisponible */ }
 }
 
-// Lit un texte ; fin() est appelée une seule fois (fin normale, erreur ou durée de secours dépassée).
-// Renvoie une fonction d'annulation.
+// Lit un texte avec la voix HD (src/voix/lecteurHD.js), sinon avec la voix du téléphone.
+// fin() est appelée une seule fois (fin normale, erreur ou durée de secours dépassée). Renvoie une fonction d'annulation.
 export function parler(texte, fin) {
+  return jouerHD(texte, "fr", fin, { vitesse: vitesse(), secours: f => parlerNavigateur(texte, f) });
+}
+export function parlerNavigateur(texte, fin) {
   const s = synthese(); if (!s) { fin(); return () => {}; }
   let fait = false; const finir = () => { if (!fait) { fait = true; clearTimeout(minuteur); fin(); } };
   const dit = texteOral(texte), v = vitesse(), u = new SpeechSynthesisUtterance(dit), { v: voix, pitch } = choisirVoix(lireReglagesVoix());
@@ -60,6 +64,9 @@ export function ecrireSon(on) { try { localStorage.setItem("ec_anim_son", on ? "
 // ── Voix anglaise (exemples des phrasal verbs, src/anglais) : voix « en-GB » ou « en-US » de l'appareil, un peu plus lente ──
 export const voixAnglaise = voixEn;
 export function parlerAnglais(texte, fin = () => {}) {
+  return jouerHD(texte, "en", fin, { vitesse: Math.min(1, vitesse()), secours: f => parlerAnglaisNavigateur(texte, f) });
+}
+export function parlerAnglaisNavigateur(texte, fin = () => {}) {
   const s = synthese(); if (!s) { fin(); return () => {}; }
   let fait = false; const finir = () => { if (!fait) { fait = true; clearTimeout(minuteur); fin(); } };
   const u = new SpeechSynthesisUtterance(String(texte)), v = voixAnglaise();
@@ -73,5 +80,5 @@ export function parlerAnglais(texte, fin = () => {}) {
 
 // Texte mêlant français et anglais (parcours d'anglais) : passages français avec la voix off, passages anglais avec la voix anglaise
 export function parlerBilingue(texte, fin) {
-  return lireBilingue(texte, (t, en, f) => (en ? parlerAnglais(t, f) : parler(t, f)), fin);
+  return jouerHD(texte, "bi", fin, { vitesse: vitesse(), secours: f => lireBilingue(texte, (t, en, g) => (en ? parlerAnglaisNavigateur(t, g) : parlerNavigateur(t, g)), f) });
 }

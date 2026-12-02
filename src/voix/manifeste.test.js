@@ -1,0 +1,38 @@
+import fs from "fs";
+import path from "path";
+import { construireManifeste, passages, caracteres } from "./manifeste";
+import { cleVoix, empreinte, VOIX_HD } from "./cle";
+
+// La liste blanche des textes des cours (api/_voix-manifeste.json) doit suivre le contenu :
+// MAJ_VOIX=1 CI=true npx react-scripts test --watchAll=false src/voix   (régénère le fichier)
+const FICHIER = path.join(__dirname, "..", "..", "api", "_voix-manifeste.json");
+const man = construireManifeste();
+
+test("liste blanche des voix HD à jour (sinon : MAJ_VOIX=1 … test src/voix)", () => {
+  const json = JSON.stringify(man);
+  if (process.env.MAJ_VOIX === "1") fs.writeFileSync(FICHIER, json);
+  expect(fs.readFileSync(FICHIER, "utf8")).toBe(json);
+});
+
+test("clés stables, distinctes selon le mode et la version des voix", () => {
+  expect(empreinte("get in")).toBe(empreinte("get in"));
+  expect(empreinte("get in")).not.toBe(empreinte("get on"));
+  expect(cleVoix("fr", "Bonjour")).toBe(`${VOIX_HD.version}-fr-${empreinte("Bonjour")}-7`);
+  expect(cleVoix("fr", "Bonjour")).not.toBe(cleVoix("en", "Bonjour"));
+  expect(cleVoix("fr", "x")).toMatch(/^[a-z0-9-]+$/);
+});
+
+test("passages par langue : français préparé pour l'oral, anglais intact, textes bilingues découpés", () => {
+  expect(passages("fr", "Montant : 3 239 880 FC.")[0][1]).not.toMatch(/3 239/);
+  expect(passages("en", " She got in the taxi. ")).toEqual([["en", "She got in the taxi."]]);
+  expect(passages("bi0", "On dit get in pour monter.")).toEqual([["fr", "On dit"], ["en", "get in"], ["fr", "pour monter."]]);
+});
+
+test("contenu : tous les parcours, sous le quota gratuit mensuel de Google (1 million de caractères)", () => {
+  const n = Object.keys(man.e).length, c = caracteres(man);
+  expect(n).toBeGreaterThan(2500);
+  expect(c).toBeLessThan(1000000);
+  Object.values(man.e).forEach(p => p.forEach(([l, t]) => { expect(["fr", "en"]).toContain(l); expect(t.length).toBeGreaterThan(0); expect(Buffer.byteLength(t)).toBeLessThan(4500); }));
+  // les clés du parcours d'anglais en mode bilingue contiennent bien de l'anglais
+  expect(Object.values(man.e).some(p => p.some(([l, t]) => l === "en" && /get in/.test(t)))).toBe(true);
+});
