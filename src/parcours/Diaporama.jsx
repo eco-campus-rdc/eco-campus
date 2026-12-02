@@ -9,6 +9,7 @@ import{OBJECTIFS_MODULES}from"./objectifsModules";
 import{useEcranAllume,useAuRetour}from"../audio/veille";
 import{SCHEMAS}from"../fiscal/CodeImpots";
 import{Fiche}from"../anglais/Lecon";
+import{moduleEnAnglais,ANGLAIS,TEXTES_EN}from"../anglais/english";
 import{parlerAnglais,parlerBilingue}from"../mines/voix";
 
 // ══════════════════ DIAPORAMA COMMENTÉ D'UN MODULE ══════════════════
@@ -34,8 +35,8 @@ function Contenu({K,d,k,col,mob,actions}){
   </div>;
   if(d.type==="fin")return <div style={{display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",textAlign:"center",height:"100%",gap:12}}>
     <i className="ti ti-confetti" style={{fontSize:mob?60:84,color:col}}/>
-    <div style={{fontFamily:"'Fraunces',serif",fontWeight:800,fontSize:mob?28:40,color:ENCRE}}>Félicitations !</div>
-    <div style={{fontSize:mob?15:18,color:"#475569",maxWidth:560,lineHeight:1.55}}>Vous avez terminé ce module en diaporama. Validez maintenant vos acquis avec l'évaluation.</div>
+    <div style={{fontFamily:"'Fraunces',serif",fontWeight:800,fontSize:mob?28:40,color:ENCRE}}>{d.titre}</div>
+    <div style={{fontSize:mob?15:18,color:"#475569",maxWidth:560,lineHeight:1.55}}>{d.texte}</div>
     {actions}
   </div>;
   if(d.type==="essentiel"||d.type==="liste")return <div style={{display:"flex",flexDirection:"column",gap:mob?9:12}}>
@@ -129,7 +130,12 @@ function Scene({d,k,joue,onArrivee}){
 // bilingue : textes mêlant français et anglais (parcours d'anglais), chaque passage est lu avec sa voix
 export default function Diaporama({K,mob,mod,parcours,col,onFermer,onFin,onEval,bilingue}){
   const c=col||mod.col||K.em;
-  const diapos=useMemo(()=>construireDiapos(mod,{parcours,objectifs:OBJECTIFS_MODULES[mod.id]||[]}).map(d=>d.type==="couverture"?{...d,resume:mod.resume}:d),[mod,parcours]);
+  // Parcours d'anglais : explications en français ou tout en anglais (immersion), choix mémorisé sur l'appareil
+  const[langue,sLangue]=useState(()=>{if(!bilingue)return"fr";try{return localStorage.getItem("ec_diapo_langue")==="en"?"en":"fr";}catch(e){return"fr";}});
+  const en=bilingue&&langue==="en";
+  const modAff=useMemo(()=>en?moduleEnAnglais(mod):mod,[mod,en]);
+  const diapos=useMemo(()=>construireDiapos(modAff,en?{parcours:"English · phrasal verbs",objectifs:(ANGLAIS[mod.id]||{}).objectifs||[],textes:TEXTES_EN}
+    :{parcours,objectifs:OBJECTIFS_MODULES[mod.id]||[]}).map(d=>d.type==="couverture"?{...d,resume:modAff.resume}:d),[modAff,mod.id,parcours,en]);
   const[i,sI]=useState(0),[k,sK]=useState(0),[joue,sJoue]=useState(false),[lance,sLance]=useState(false);
   const[son,sSon]=useState(()=>!!synthese()&&lireSon()),[cc,sCc]=useState(true),[mode,sMode]=useState(modeVoix);
   const jeton=useRef(0),annuler=useRef(()=>{}),attente=useRef(null),debut=useRef(Date.now());
@@ -160,7 +166,7 @@ export default function Diaporama({K,mob,mod,parcours,col,onFermer,onFin,onEval,
     const fini=()=>{if(j!==jeton.current)return;const r=min-(Date.now()-t0);
       if(r>0){attente.current=setTimeout(()=>{if(j===jeton.current){voixFinie.current=true;avancerSiPret.current();}},r);return;}
       voixFinie.current=true;avancerSiPret.current();};
-    if(son){window.dispatchEvent(new CustomEvent(EVT_AUDIO,{detail:idAudio.current}));annuler.current=(bilingue?parlerBilingue:parler)(e.dit,e.en?()=>{if(j!==jeton.current)return;annuler.current=parlerAnglais(e.en,fini);}:fini);}
+    if(son){window.dispatchEvent(new CustomEvent(EVT_AUDIO,{detail:idAudio.current}));annuler.current=(en?parlerAnglais:bilingue?parlerBilingue:parler)(e.dit,e.en?()=>{if(j!==jeton.current)return;annuler.current=parlerAnglais(e.en,fini);}:fini);}
     else{attente.current=setTimeout(()=>{if(j===jeton.current){voixFinie.current=true;avancerSiPret.current();}},dureeSecours(e.dit+(e.en?` ${e.en}`:""))*1000);}
     return()=>{annuler.current();clearTimeout(attente.current);};
   },[joue,i,k,son]);
@@ -169,6 +175,8 @@ export default function Diaporama({K,mob,mod,parcours,col,onFermer,onFin,onEval,
   const lancer=()=>{sLance(true);if(derniere){aller(0);}sJoue(true);};
   const basculer=()=>{if(joue){taire();jeton.current++;sJoue(false);}else lancer();};
   const basculerSon=()=>{const n=!son;sSon(n);ecrireSon(n);if(!n)taire();};
+  const basculerLangue=()=>{const l=en?"fr":"en";taire();jeton.current++;sLangue(l);try{localStorage.setItem("ec_diapo_langue",l);}catch(e){/* stockage indisponible */}
+    if(joue){sJoue(false);setTimeout(()=>sJoue(true),30);}};
   const basculerVoix=()=>{const m=mode==="femme"?"homme":"femme";sMode(m);ecrireModeVoix(m);if(joue&&son){taire();jeton.current++;sJoue(false);setTimeout(()=>sJoue(true),30);}};
   const fermer=()=>{taire();onFermer&&onFermer();};
 
@@ -193,8 +201,8 @@ export default function Diaporama({K,mob,mod,parcours,col,onFermer,onFin,onEval,
     <div style={{display:"flex",alignItems:"center",gap:10,padding:mob?"8px 10px":"10px 18px",background:c,color:"#fff"}}>
       <i className="ti ti-presentation" style={{fontSize:20}}/>
       <div style={{flex:1,minWidth:0}}>
-        <div style={{fontSize:mob?11:12,fontWeight:800,letterSpacing:.8,textTransform:"uppercase",opacity:.85,whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>{parcours} | Module {mod.id}</div>
-        <div style={{fontWeight:800,fontSize:mob?14:16,whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>{mod.titre}</div>
+        <div style={{fontSize:mob?11:12,fontWeight:800,letterSpacing:.8,textTransform:"uppercase",opacity:.85,whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>{en?"English · phrasal verbs":parcours} | Module {mod.id}</div>
+        <div style={{fontWeight:800,fontSize:mob?14:16,whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>{modAff.titre}</div>
       </div>
       <span style={{fontWeight:800,fontSize:13,background:"rgba(255,255,255,.18)",borderRadius:99,padding:"5px 11px",whiteSpace:"nowrap"}}>{i+1} / {diapos.length}</span>
       <button onClick={fermer} className="bt" aria-label="Quitter le diaporama" title="Quitter (Échap)" style={{...rond,background:"rgba(255,255,255,.18)"}}><i className="ti ti-x" style={{fontSize:20}}/></button>
@@ -233,6 +241,8 @@ export default function Diaporama({K,mob,mod,parcours,col,onFermer,onFin,onEval,
       <button onClick={()=>{sJoue(false);sLance(true);aller(i+1);}} disabled={derniere} className="bt" aria-label="Diapositive suivante" title="Diapositive suivante" style={{...rond,opacity:derniere?.4:1}}><i className="ti ti-player-skip-forward" style={{fontSize:19}}/></button>
       <span style={{width:1,height:26,background:"rgba(255,255,255,.2)",margin:"0 2px"}}/>
       <button onClick={()=>sCc(!cc)} className="bt" aria-pressed={cc} aria-label={cc?"Masquer les sous-titres":"Afficher les sous-titres"} title="Sous-titres" style={{...rond,background:cc?"#fff":"rgba(255,255,255,.12)",color:cc?ENCRE:"#fff",fontSize:13,fontWeight:900}}>CC</button>
+      {bilingue&&<button onClick={basculerLangue} className="bt" aria-label={en?"Explications en anglais : passer en français":"Explications en français : passer en anglais"} title={en?"Explanations in English":"Explications en français"}
+        style={{...btn,background:"rgba(255,255,255,.12)",color:"#fff",gap:4,padding:"8px 12px"}}><span style={{opacity:en?.55:1,fontWeight:en?600:900}}>FR</span><span style={{opacity:.5}}>|</span><span style={{opacity:en?1:.55,fontWeight:en?900:600}}>EN</span></button>}
       {synthese()&&<button onClick={basculerSon} className="bt" aria-pressed={son} aria-label={son?"Couper la voix":"Activer la voix"} title={son?"Couper la voix":"Activer la voix"} style={rond}><i className={`ti ti-${son?"volume":"volume-off"}`} style={{fontSize:19}}/></button>}
       {synthese()&&son&&<button onClick={basculerVoix} className="bt" aria-label={`Voix ${mode==="femme"?"de femme":"d'homme"} : changer`} title="Changer de voix" style={{...btn,background:"rgba(255,255,255,.12)",color:"#fff"}}><i className={`ti ti-${mode==="femme"?"woman":"man"}`} style={{fontSize:17}}/>{mob?"":mode==="femme"?"Femme":"Homme"}</button>}
     </div>
