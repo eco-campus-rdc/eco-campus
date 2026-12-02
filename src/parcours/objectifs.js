@@ -152,6 +152,17 @@ export const OBJECTIFS = {
       "Améliorer la qualité avec le PDCA, les 5S, Ishikawa et Pareto, puis piloter avec un budget et un tableau de bord.",
     ],
   },
+  ANG: {
+    general: "Comprendre et employer sans hésiter les phrasal verbs les plus courants de la vie quotidienne et du travail.",
+    competences: [
+      "Choisir la bonne particule pour monter, descendre et arriver (get in, on, off, out of, to).",
+      "Parler des vêtements en distinguant put on, take off, try on et wear.",
+      "Employer les cinq sens de look : at, for, after, up et forward to.",
+      "Écrire des e-mails professionnels avec fill in, hand in, set up, carry out et back up.",
+      "Mener un appel et une réunion avec call back, hang up, hold on, point out et go over.",
+      "Parler d'argent et d'affaires avec pay back, run out of, cut down on, take over et turn down.",
+    ],
+  },
   DTRAV: {
     general: "Connaître et appliquer le Code du travail congolais, à jour de la réforme de 2016, du côté du travailleur comme de l'employeur.",
     competences: [

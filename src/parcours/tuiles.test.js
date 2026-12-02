@@ -11,9 +11,10 @@ import { CFG_EF } from "../eduf/Eduf";
 import { CFG_SYS1 } from "../syscohada/SyscohadaN1";
 import { CFG_BQ } from "../banque/Banque";
 import { CFG_SYC } from "../sycebnl/Sycebnl";
+import { CFG_ANGLAIS } from "../anglais/Anglais";
 
 test("la mention « Diaporama » des tuiles suit la configuration des parcours", () => {
-  const cfgs = [CFG_COMMERCE, CFG_GESTION, CFG_MINES, CFG_ETH, CFG_DT, CFG_IFRS, CFG_EF, CFG_SYS1, CFG_BQ, CFG_SYC];
+  const cfgs = [CFG_COMMERCE, CFG_GESTION, CFG_MINES, CFG_ETH, CFG_DT, CFG_IFRS, CFG_EF, CFG_SYS1, CFG_BQ, CFG_SYC, CFG_ANGLAIS];
   expect(cfgs.filter(c => c.diaporama).map(c => c.id).sort()).toEqual([...AVEC_DIAPORAMA].sort());
 });
 

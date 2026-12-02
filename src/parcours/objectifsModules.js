@@ -597,6 +597,37 @@ export const OBJECTIFS_MODULES = {
     "Respecter les délais de prescription.",
     "Expliquer le rôle des syndicats, de la délégation syndicale et les sanctions du Code.",
   ],
+  // Anglais : les phrasal verbs (src/anglais)
+  PV1: [
+    "Choisir entre get in et get on selon le véhicule (taxi ou bus).",
+    "Dire descendre d'un taxi ou d'un bus avec get out of et get off.",
+    "Employer get to pour dire où et quand on arrive.",
+  ],
+  PV2: [
+    "Distinguer put on (l'action de mettre) et wear (l'état de porter).",
+    "Employer take off, try on et pick out dans une boutique ou au marché.",
+    "Utiliser dress up pour une cérémonie, au bon temps du passé.",
+  ],
+  PV3: [
+    "Choisir la bonne particule après look : at, for, after ou up.",
+    "Construire look forward to avec un nom ou un verbe en -ing.",
+    "Comprendre ces verbes dans une conversation et un e-mail.",
+  ],
+  PV4: [
+    "Rédiger une demande avec fill in, hand in et set up.",
+    "Annoncer une mission avec carry out et rappeler de faire un back up.",
+    "Comprendre les phrasal verbs courants des e-mails professionnels.",
+  ],
+  PV5: [
+    "Mener un appel avec hold on, call back et hang up.",
+    "Signaler un problème en réunion avec point out.",
+    "Placer correctement le pronom dans un phrasal verb séparable.",
+  ],
+  PV6: [
+    "Parler d'un prêt avec pay back et refuser une offre avec turn down.",
+    "Décrire un manque avec run out of et une économie avec cut down on.",
+    "Comprendre take over dans une actualité économique.",
+  ],
 };
 
 // Objectifs d'un module : son champ propre (tableau, ou texte d'une ligne par objectif), sinon la table ci-dessus

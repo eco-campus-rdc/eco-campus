@@ -1,4 +1,5 @@
 import React,{useState,useEffect,useMemo}from"react";
+import{SCHEMAS_ANGLAIS}from"../anglais/Lecon";
 import LecteurAudio from"../audio/LecteurAudio";
 import{texteModuleFiscal}from"../audio/lecture";
 import{doc,updateDoc,arrayUnion}from"firebase/firestore";
@@ -216,7 +217,7 @@ function Tva({K,col,defaut={}}){
     </div>
   </div>;
 }
-export const SCHEMAS={flux:Flux,chronologie:Chronologie,arbre:Arbre,tableau:Tableau,bareme:Bareme,chaine:Chaine,cartes:Cartes,paie:Paie,tva:Tva,...SIMULATEURS_EDUF,...SCHEMAS_PARCS,...SCHEMAS_TRAVAIL,...SCHEMAS_ETHIQUE,...SCHEMAS_MINES,...SCHEMAS_SYS1,...SCHEMAS_IFRS};
+export const SCHEMAS={flux:Flux,chronologie:Chronologie,arbre:Arbre,tableau:Tableau,bareme:Bareme,chaine:Chaine,cartes:Cartes,paie:Paie,tva:Tva,...SIMULATEURS_EDUF,...SCHEMAS_PARCS,...SCHEMAS_TRAVAIL,...SCHEMAS_ETHIQUE,...SCHEMAS_MINES,...SCHEMAS_SYS1,...SCHEMAS_IFRS,...SCHEMAS_ANGLAIS};
 
 // ── Blocs de leçon ──────────────────────────────────────────────────────────────
 export function Bloc({K,b,col}){
