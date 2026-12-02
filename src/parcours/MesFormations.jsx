@@ -1,4 +1,5 @@
-import React,{useMemo}from"react";
+import React,{useMemo,useState}from"react";
+import{GrilleTuiles,AVEC_DIAPORAMA}from"./Tuiles";
 import{PARCOURS,EXAMENS,SEUIL_ELEMENT,SEUIL_MOYENNE,etatParcours,evaluer}from"../attest/regles";
 import{LIB_ACCES}from"../acces/plateforme";
 import Objectifs from"./Objectifs";
@@ -69,6 +70,20 @@ export default function MesFormations({ K, mob, user, mods, ok, onGo, onExam, on
     onGo(s.go);
   };
   const carte = { background: K.card, border: `1px solid ${K.b0}`, boxShadow: K.sh, borderRadius: 16 };
+  // Affichage : tuiles (par défaut sur téléphone) ou cartes détaillées ; choix mémorisé sur l'appareil
+  const [enTuiles, sEnTuiles] = useState(() => { try { const v = localStorage.getItem("ec_formations_vue"); return v ? v === "tuiles" : !!mob; } catch (e) { return !!mob; } });
+  const choisir = t => { sEnTuiles(t); try { localStorage.setItem("ec_formations_vue", t ? "tuiles" : "details"); } catch (e) { /* stockage indisponible */ } };
+  const tuiles = lignes.map(({ f, p, et, ev }) => {
+    const n = et.elements.length, fait = et.nReussis + (et.final != null && et.final >= SEUIL_ELEMENT ? 1 : 0);
+    return { k: f.id, ico: f.ico, col: f.col, titre: p.court, sous: `${n} ${f.id === "SYS-N2" ? "exercices" : "modules"} · ${ev.heures} h`, pct: Math.round(fait / (n + 1) * 100),
+      etat: ev.reussite ? "reussi" : !ok && !f.libre ? "verrou" : !ok && f.libre ? "libre" : null, libre: f.nLibres > 1 ? `${f.nLibres} modules gratuits` : "1er module gratuit", diaporama: AVEC_DIAPORAMA.includes(f.id) };
+  });
+  const ouvrirTuile = t => { if (t.etat === "verrou") { onSub && onSub(); return; } onGo(EXAMENS[t.k].vue); };
+  const bascule = <div role="group" aria-label="Affichage des formations" style={{ display: "flex", justifyContent: "flex-end", gap: 6, marginBottom: 10 }}>
+    {[[true, "layout-grid", "Tuiles"], [false, "list-details", "Détails"]].map(([v, ic, l]) => <button key={l} onClick={() => choisir(v)} aria-pressed={enTuiles === v} className="bt"
+      style={{ display: "inline-flex", alignItems: "center", gap: 5, borderRadius: 99, padding: "6px 12px", fontSize: 12.5, fontWeight: 800, cursor: "pointer", fontFamily: "'Outfit',sans-serif",
+        background: enTuiles === v ? K.t1 : K.card, color: enTuiles === v ? K.card : K.t2, border: `1px solid ${enTuiles === v ? K.t1 : K.b1}` }}><i className={`ti ti-${ic}`} style={{ fontSize: 15 }} />{l}</button>)}
+  </div>;
   return <div style={{ maxWidth: 900, margin: "0 auto", animation: "fadeIn .3s ease" }}>
     <div style={{ background: `linear-gradient(135deg,#001433,#0A2A5C 55%,#B7791F)`, borderRadius: 20, padding: mob ? "20px 18px" : "26px 28px", color: "#fff", marginBottom: 16, position: "relative", overflow: "hidden" }}>
       <i className="ti ti-certificate" style={{ position: "absolute", right: -10, bottom: -22, fontSize: 150, opacity: .1 }} />
@@ -87,7 +102,9 @@ export default function MesFormations({ K, mob, user, mods, ok, onGo, onExam, on
       {onSub && <button onClick={onSub} className="bt" style={{ background: `linear-gradient(135deg,${K.emD},${K.em})`, color: "#fff", border: "none", borderRadius: 11, padding: "9px 14px", fontWeight: 800, fontSize: 13, cursor: "pointer", fontFamily: "'Outfit',sans-serif" }}>{LIB_ACCES}</button>}
     </div>}
 
-    <div style={{ display: "grid", gridTemplateColumns: mob ? "1fr" : "repeat(2,minmax(0,1fr))", gap: 12 }}>
+    {bascule}
+    {enTuiles && <GrilleTuiles K={K} mob={mob} tuiles={tuiles} onClic={ouvrirTuile} />}
+    {!enTuiles && <div style={{ display: "grid", gridTemplateColumns: mob ? "1fr" : "repeat(2,minmax(0,1fr))", gap: 12 }}>
       {lignes.map(({ f, p, et, ev, etape }, i) => {
         const n = et.elements.length, fait = et.nReussis + (et.final != null && et.final >= SEUIL_ELEMENT ? 1 : 0), pct = Math.round(fait / (n + 1) * 100);
         const verrou = !ok && !f.libre;
@@ -115,7 +132,7 @@ export default function MesFormations({ K, mob, user, mods, ok, onGo, onExam, on
             <i className={`ti ti-${verrou ? "lock" : etape.ico}`} style={{ fontSize: 16, flexShrink: 0 }} /><span>{verrou ? LIB_ACCES : etape.lib}</span></button>
         </div>;
       })}
-    </div>
+    </div>}
 
     <div style={{ display: "flex", alignItems: "center", gap: 8, margin: "22px 0 10px" }}><i className="ti ti-tools" style={{ fontSize: 19, color: K.t2 }} /><span style={{ fontWeight: 800, fontSize: 16, color: K.t1 }}>Outils pratiques</span><span style={{ fontSize: 12.5, color: K.t3 }}>sans certificat</span></div>
     <div style={{ display: "grid", gridTemplateColumns: mob ? "1fr" : "repeat(3,minmax(0,1fr))", gap: 10 }}>
