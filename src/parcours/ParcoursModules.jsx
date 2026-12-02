@@ -14,6 +14,7 @@ import{essaisDe,resumeEssais}from"./essais";
 // Chemin vertical : modules ouverts dans l'ordre (le suivant à SEUIL_ELEMENT %, acquis conservés), leçon en blocs, schémas,
 // narration audio et évaluation (séries de NB_Q), puis examen final (EXAMENS[id], coefficient 2) et certificat avec relevé.
 // cfg : { id, modules, cle(idModule), audio(mod), nom, hero: { fond, ico, kicker, titre, texte }, libre, libreTexte?, source, niveaux?, extras?, diaporama? }
+// bilingue (facultatif) : la voix lit les passages anglais avec une voix anglaise (src/anglais/langues.js).
 // jeux (facultatif) : l'évaluation d'un module se fait en jeux (src/anglais/Jeux.jsx) au lieu du QCM.
 // diaporama (facultatif) : bouton « Diaporama commenté » sur chaque module (src/parcours/Diaporama.jsx) ; suivi jusqu'au bout
 // pendant au moins le temps minimal de lecture, il compte comme leçon lue.
@@ -97,11 +98,11 @@ export default function ParcoursModules({cfg,K,mob,db,uid,scores={},progress={},
           {essais(cfg.cle(mod.id)).length>0&&<span style={{background:"rgba(255,255,255,.16)",borderRadius:99,padding:"7px 12px",fontWeight:800,fontSize:13,display:"flex",alignItems:"center",gap:5}}><i className="ti ti-history" style={{fontSize:14}}/>{essais(cfg.cle(mod.id)).length} tentative{essais(cfg.cle(mod.id)).length>1?"s":""}</span>}
         </div>
       </div>
-      {diapo&&<Diaporama K={K} mob={mob} mod={mod} parcours={cfg.hero.kicker} col={mod.col} onFermer={()=>sDiapo(false)}
+      {diapo&&<Diaporama K={K} mob={mob} mod={mod} parcours={cfg.hero.kicker} col={mod.col} bilingue={!!cfg.bilingue} onFermer={()=>sDiapo(false)}
         onFin={sec=>{if(sec>=minLecture)lect.valider();}} onEval={()=>{sDiapo(false);if(lect.lu||apercu)sMode("qcm");}}/>}
       {mode==="lecon"&&<>
         <ObjectifsModule K={K} mod={mod}/>
-        <div style={{marginBottom:14}}><LecteurAudio K={K} segments={segs} titre="Écouter le cours"/></div>
+        <div style={{marginBottom:14}}><LecteurAudio K={K} segments={segs} titre="Écouter le cours" bilingue={!!cfg.bilingue}/></div>
         {mod.blocs.map((b,i)=><Bloc key={i} K={K} b={b} col={mod.col}/>)}
         <FinLecon K={K} lecture={lect} col={mod.col} libelle={`Passer l'évaluation (${SEUIL_ELEMENT} % pour avancer)`} onEval={()=>sMode("qcm")}/>
       </>}

@@ -9,7 +9,7 @@ import{OBJECTIFS_MODULES}from"./objectifsModules";
 import{useEcranAllume,useAuRetour}from"../audio/veille";
 import{SCHEMAS}from"../fiscal/CodeImpots";
 import{Fiche}from"../anglais/Lecon";
-import{parlerAnglais}from"../mines/voix";
+import{parlerAnglais,parlerBilingue}from"../mines/voix";
 
 // ══════════════════ DIAPORAMA COMMENTÉ D'UN MODULE ══════════════════
 // Plein écran : les diapositives défilent seules, commentées à voix haute (même voix que les caricatures animées),
@@ -126,7 +126,8 @@ function Scene({d,k,joue,onArrivee}){
   return <svg viewBox="0 0 320 200" role="img" aria-label={d.titre} style={{display:"block",width:"100%",height:"100%",maxHeight:"100%",fontFamily:"'Outfit',sans-serif"}}>{S.dessin(t)}</svg>;
 }
 
-export default function Diaporama({K,mob,mod,parcours,col,onFermer,onFin,onEval}){
+// bilingue : textes mêlant français et anglais (parcours d'anglais), chaque passage est lu avec sa voix
+export default function Diaporama({K,mob,mod,parcours,col,onFermer,onFin,onEval,bilingue}){
   const c=col||mod.col||K.em;
   const diapos=useMemo(()=>construireDiapos(mod,{parcours,objectifs:OBJECTIFS_MODULES[mod.id]||[]}).map(d=>d.type==="couverture"?{...d,resume:mod.resume}:d),[mod,parcours]);
   const[i,sI]=useState(0),[k,sK]=useState(0),[joue,sJoue]=useState(false),[lance,sLance]=useState(false);
@@ -159,7 +160,7 @@ export default function Diaporama({K,mob,mod,parcours,col,onFermer,onFin,onEval}
     const fini=()=>{if(j!==jeton.current)return;const r=min-(Date.now()-t0);
       if(r>0){attente.current=setTimeout(()=>{if(j===jeton.current){voixFinie.current=true;avancerSiPret.current();}},r);return;}
       voixFinie.current=true;avancerSiPret.current();};
-    if(son){window.dispatchEvent(new CustomEvent(EVT_AUDIO,{detail:idAudio.current}));annuler.current=parler(e.dit,e.en?()=>{if(j!==jeton.current)return;annuler.current=parlerAnglais(e.en,fini);}:fini);}
+    if(son){window.dispatchEvent(new CustomEvent(EVT_AUDIO,{detail:idAudio.current}));annuler.current=(bilingue?parlerBilingue:parler)(e.dit,e.en?()=>{if(j!==jeton.current)return;annuler.current=parlerAnglais(e.en,fini);}:fini);}
     else{attente.current=setTimeout(()=>{if(j===jeton.current){voixFinie.current=true;avancerSiPret.current();}},dureeSecours(e.dit+(e.en?` ${e.en}`:""))*1000);}
     return()=>{annuler.current();clearTimeout(attente.current);};
   },[joue,i,k,son]);

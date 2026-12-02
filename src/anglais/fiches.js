@@ -64,7 +64,7 @@ export const CONTENU = [
       "Oublier **at** : on dit **look at the screen**."],
     narration: ["Ce module présente cinq sens du verbe look.", "Look at, c'est regarder ; look for, c'est chercher.",
       "Look after, c'est s'occuper de quelqu'un, par exemple d'un petit frère.", "Look up, c'est chercher une information dans un dictionnaire ou sur internet.",
-      "Look forward to, c'est attendre avec impatience ; après to, le verbe prend la forme en i n g."] },
+      "Look forward to, c'est attendre avec impatience ; après to, le verbe prend la forme en -ing : looking forward to meeting you."] },
 
   { id: "PV4", titre: "Au bureau : fill in, hand in, set up, carry out, back up", court: "Au bureau", ico: "briefcase", col: "#4F46E5", duree: "30 min",
     resume: "Les phrasal verbs des e-mails et des réunions : remplir, remettre, organiser, réaliser une mission, sauvegarder.",
