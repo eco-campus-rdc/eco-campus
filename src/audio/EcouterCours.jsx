@@ -85,7 +85,7 @@ export default function EcouterCours({ K, mob, mods = [], pres = [], ok, onSub }
           <div style={{ fontWeight: 800, fontSize: 14, color: K.t1, lineHeight: 1.3, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{sel.titre}</div></div>
         <button onClick={() => sSel(null)} aria-label="Fermer" className="bt" style={{ background: "none", border: "none", color: K.t3, cursor: "pointer", padding: 4 }}><i className="ti ti-x" style={{ fontSize: 18 }} /></button>
       </div>
-      <LecteurAudio key={sel.cle} K={K} segments={sel.segs} titre="Écouter" autoStart onFin={suivant} />
+      <LecteurAudio key={sel.cle} K={K} segments={sel.segs} titre="Écouter" autoStart onFin={suivant} bilingue={String(sel.cle).startsWith("PV-")} />
       <label style={{ display: "flex", alignItems: "center", gap: 7, fontSize: 12, color: K.t2, marginTop: 8, cursor: "pointer" }}>
         <input type="checkbox" checked={enchainer} onChange={e => sEnchainer(e.target.checked)} />Enchaîner automatiquement sur le contenu suivant
       </label>

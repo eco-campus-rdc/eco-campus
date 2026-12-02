@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useEcranAllume, useAuRetour } from "./veille";
 import { dureeMinutes } from "./lecture";
+import { lireBilingue, voixAnglaise } from "../anglais/langues";
 
 // ══════════════ LECTEUR AUDIO (synthèse vocale du navigateur) ══════════════
 // Lit une liste de segments (voir lecture.js) phrase par phrase, avec pause / reprise, retour, avance et vitesse.
@@ -38,7 +39,8 @@ function choisirVoix(R) {
   return { v: qualite(pool.filter(v => !estMasculine(v))) || qualite(pool), pitch: 1 };
 }
 
-export default function LecteurAudio({ K, segments, titre = "Écouter", sx, compact, autoStart, onFin }) {
+// bilingue : texte mêlant français et anglais (parcours d'anglais) : chaque passage est lu avec sa voix (src/anglais/langues.js)
+export default function LecteurAudio({ K, segments, titre = "Écouter", sx, compact, autoStart, onFin, bilingue }) {
   const [etat, sEtat] = useState("arret"); // arret | lecture | pause
   const [i, sI] = useState(0);
   const [vitesse, sVitesse] = useState(() => { try { return +localStorage.getItem("ec_audio_vitesse") || 1; } catch (e) { return 1; } });
@@ -56,8 +58,22 @@ export default function LecteurAudio({ K, segments, titre = "Écouter", sx, comp
     if (!s || n >= segs.length) { sEtat("arret"); sI(0); iRef.current = 0; if (s && n > 0 && finRef.current) finRef.current(); return; }
     const t = ++jeton.current;
     iRef.current = n; sI(n); sEtat("lecture");
-    const u = new SpeechSynthesisUtterance(segs[n]);
     const { v, pitch } = choisirVoix(rRef.current);
+    if (bilingue) {
+      const ven = voixAnglaise();
+      lireBilingue(segs[n], (txt, en, suite) => {
+        if (jeton.current !== t) return () => {};
+        const p = new SpeechSynthesisUtterance(txt);
+        if (en) { if (ven) p.voice = ven; p.lang = ven ? ven.lang : "en-GB"; p.rate = vRef.current * 0.9; p.pitch = 1; }
+        else { if (v) p.voice = v; p.lang = v ? v.lang : "fr-FR"; p.rate = vRef.current; p.pitch = pitch; }
+        let fait = false; const fin = () => { if (!fait) { fait = true; suite(); } };
+        p.onend = fin; p.onerror = e => { if (e.error !== "interrupted" && e.error !== "canceled") fin(); };
+        try { s.speak(p); } catch (e) { sEtat("arret"); }
+        return () => { fait = true; };
+      }, () => { if (jeton.current === t) lire(n + 1); });
+      return;
+    }
+    const u = new SpeechSynthesisUtterance(segs[n]);
     if (v) u.voice = v;
     u.lang = v ? v.lang : "fr-FR";
     u.rate = vRef.current;

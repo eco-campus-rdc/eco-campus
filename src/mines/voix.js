@@ -1,5 +1,6 @@
 import { choisirVoix, lireReglagesVoix } from "../audio/LecteurAudio";
 import { pourLecture } from "../audio/lecture";
+import { lireBilingue, voixAnglaise as voixEn } from "../anglais/langues";
 
 // ══════════════════ VOIX OFF DES CARICATURES ANIMÉES ══════════════════
 // Chaque étape est lue à voix haute (synthèse vocale du navigateur, même voix et même vitesse que « Écouter les cours »).
@@ -57,11 +58,7 @@ export function lireSon() { try { return localStorage.getItem("ec_anim_son") !==
 export function ecrireSon(on) { try { localStorage.setItem("ec_anim_son", on ? "1" : "0"); } catch (e) { /* stockage indisponible */ } }
 
 // ── Voix anglaise (exemples des phrasal verbs, src/anglais) : voix « en-GB » ou « en-US » de l'appareil, un peu plus lente ──
-export function voixAnglaise() {
-  const s = synthese(); if (!s) return null;
-  const v = s.getVoices ? s.getVoices() : [];
-  return v.find(x => /^en[-_]GB/i.test(x.lang)) || v.find(x => /^en[-_]US/i.test(x.lang)) || v.find(x => /^en/i.test(x.lang)) || null;
-}
+export const voixAnglaise = voixEn;
 export function parlerAnglais(texte, fin = () => {}) {
   const s = synthese(); if (!s) { fin(); return () => {}; }
   let fait = false; const finir = () => { if (!fait) { fait = true; clearTimeout(minuteur); fin(); } };
@@ -72,4 +69,9 @@ export function parlerAnglais(texte, fin = () => {}) {
   const minuteur = setTimeout(finir, dureeSecours(texte, 0.9) * 1000 + 4000);
   try { s.speak(u); } catch (e) { finir(); }
   return () => { fait = true; clearTimeout(minuteur); };
+}
+
+// Texte mêlant français et anglais (parcours d'anglais) : passages français avec la voix off, passages anglais avec la voix anglaise
+export function parlerBilingue(texte, fin) {
+  return lireBilingue(texte, (t, en, f) => (en ? parlerAnglais(t, f) : parler(t, f)), fin);
 }

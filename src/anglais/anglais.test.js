@@ -97,3 +97,32 @@ test("parcours certifiant : examen final de 30 questions tiré des 90 QCM, dans 
   expect(d.etapes[0]).toMatchObject({ en: "She got in the taxi at Victoire." });
   expect(d.etapes[0].dit).not.toMatch(/\[/);
 });
+
+import { segmentsLangues, lireBilingue, VOCAB } from "./langues";
+const marque = t => segmentsLangues(t).map(s => (s.en ? `[${s.t}]` : s.t)).join("");
+
+test("lecture bilingue : les passages anglais sont repérés, le français reste en français", () => {
+  expect(marque("Dans un taxi, on dit get in pour monter et get out of pour descendre."))
+    .toBe("Dans un taxi, on dit [get in] pour monter et [get out of] pour descendre.");
+  expect(marque("Module 1 : Se déplacer : get in, get on, get off, get out of, get to. Monter et descendre d'un taxi."))
+    .toBe("Module 1 : Se déplacer : [get in, get on, get off, get out of, get to]. Monter et descendre d'un taxi.");
+  expect(marque("Get to signifie arriver quelque part : I got to the office at eight.")).toBe("[Get to] signifie arriver quelque part : [I got to the office at eight.]");
+  expect(marque("Une particule (in, on, off, out, up…) change le sens.")).toBe("Une particule ([in, on, off, out, up]…) change le sens.");
+  // les mots communs aux deux langues ne suffisent pas à passer en anglais
+  expect(segmentsLangues("On prend le bus ou un taxi à Victoire.").every(s => !s.en)).toBe(true);
+  expect(segmentsLangues("Elle est montée dans le taxi.").every(s => !s.en)).toBe(true);
+  // tous les verbes et exemples du parcours sont reconnus comme de l'anglais
+  fiches.forEach(f => { expect(marque(`Exemple : ${f.v}.`)).toBe(`Exemple : [${f.v}.]`); f.v.split(" ").forEach(w => expect(VOCAB.has(w)).toBe(true)); });
+});
+
+test("lecture bilingue : chaque passage est lu dans l'ordre avec sa voix, l'annulation arrête la suite", () => {
+  const lus = [];
+  let fini = false;
+  lireBilingue("On dit get on the bus pour monter.", (t, en, suite) => { lus.push([en ? "EN" : "FR", t.trim()]); suite(); return () => {}; }, () => { fini = true; });
+  expect(lus).toEqual([["FR", "On dit"], ["EN", "get on the bus"], ["FR", "pour monter."]]);
+  expect(fini).toBe(true);
+  const lus2 = []; let attente = null;
+  const stop = lireBilingue("On dit get in pour monter.", (t, en, suite) => { lus2.push(t); attente = suite; return () => {}; }, () => lus2.push("FIN"));
+  stop(); attente();
+  expect(lus2).toEqual(["On dit "]);
+});
