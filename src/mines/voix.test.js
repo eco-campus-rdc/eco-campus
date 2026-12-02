@@ -41,6 +41,7 @@ test("voix off : texte préparé et hauteur jamais trop abaissée", () => {
   global.SpeechSynthesisUtterance = function (x) { this.text = x; };
   window.speechSynthesis = { speak: u => dits.push(u), getVoices: () => [], speaking: false, cancel() {} };
   localStorage.setItem("ec_audio_voix", JSON.stringify({ mode: "homme", grave: "tres" }));
+  localStorage.setItem("ec_voix_hd", "0"); // voix du téléphone (la voix HD est testée dans src/voix/lecteurHD.test.js)
   const annuler = parler("Remise de 5 % : moins 150 000 francs.", () => {});
   expect(dits[0].text).toBe("Remise de 5 pour cent: moins 150000 francs.");
   expect(dits[0].pitch).toBeGreaterThanOrEqual(HAUTEUR_MIN_ANIMATION);

@@ -4,7 +4,7 @@
 const fs = require("fs"), path = require("path");
 const RACINE = path.join(__dirname, ".."), ICI = __dirname;
 const FICHIERS = [
-  "api/_admin.js", "api/_push.js", "api/attestation.js", "api/filleuls.js", "api/push.js", "api/tableau.js", "api/verifmail.js",
+  "api/_admin.js", "api/_push.js", "api/attestation.js", "api/filleuls.js", "api/push.js", "api/tableau.js", "api/verifmail.js", "api/voix.js", "api/_voix-manifeste.json",
   "src/attest/regles.js", "src/essai/reglesEssai.js", "src/admin/indicateurs.js", "src/auto/automatisations.js", "src/site.js",
   "src/acces/verifMail.js",
 ];

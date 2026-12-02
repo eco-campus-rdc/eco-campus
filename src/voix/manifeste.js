@@ -1,0 +1,66 @@
+import { cleVoix, VOIX_HD } from "./cle";
+import { texteOral } from "../mines/voix";
+import { segmentsLangues } from "../anglais/langues";
+import { construireDiapos } from "../parcours/diapos";
+import { OBJECTIFS_MODULES } from "../parcours/objectifsModules";
+import { moduleEnAnglais, ANGLAIS, TEXTES_EN } from "../anglais/english";
+import { exempleSimple } from "../anglais/fiches";
+import { CFG_COMMERCE } from "../commerce/Commerce";
+import { CFG_GESTION } from "../gestion/Gestion";
+import { CFG_MINES } from "../mines/Mines";
+import { CFG_ETH } from "../ethique/Ethique";
+import { CFG_DT } from "../travail/Travail";
+import { CFG_IFRS } from "../ifrs/Ifrs";
+import { CFG_EF } from "../eduf/Eduf";
+import { CFG_SYS1 } from "../syscohada/SyscohadaN1";
+import { CFG_BQ } from "../banque/Banque";
+import { CFG_SYC } from "../sycebnl/Sycebnl";
+import { CFG_ANGLAIS } from "../anglais/Anglais";
+
+// ══════════════════ VOIX HD : LISTE BLANCHE DES TEXTES DES COURS ══════════════════
+// Tous les textes que la plateforme peut lire avec les voix HD, avec leurs passages par langue, prêts pour Google.
+// Le résultat est écrit dans api/_voix-manifeste.json (lu par api/voix.js) par src/voix/manifeste.test.js :
+//   MAJ_VOIX=1 CI=true npx react-scripts test --watchAll=false src/voix
+// (étape lancée aussi par le déploiement Firebase, .github/workflows/firebase.yml).
+// Les textes absents de la liste (contenus des formateurs, présentations…) gardent la voix du téléphone.
+
+export const PARCOURS_VOIX = [CFG_SYS1, CFG_COMMERCE, CFG_BQ, CFG_SYC, CFG_IFRS, CFG_DT, CFG_ETH, CFG_MINES, CFG_GESTION, CFG_EF, CFG_ANGLAIS];
+
+// Passages [langue, texte] envoyés à la synthèse pour un mode de lecture (voir src/voix/cle.js)
+export function passages(mode, texte) {
+  const t = String(texte || "");
+  if (mode === "en") return [["en", t.trim()]];
+  if (mode === "fr") return [["fr", texteOral(t)]];
+  if (mode === "fr0") return [["fr", t.trim()]];
+  if (mode === "bi" || mode === "bi0") return segmentsLangues(t).map(s => [s.en ? "en" : "fr", s.en ? s.t.trim() : (mode === "bi" ? texteOral(s.t) : s.t.trim())]);
+  throw new Error(`Mode de lecture inconnu : ${mode}`);
+}
+
+export function construireManifeste(parcours = PARCOURS_VOIX) {
+  const e = {};
+  const ajouter = (mode, texte) => {
+    if (texte == null || !String(texte).trim()) return;
+    const k = cleVoix(mode, texte);
+    if (e[k]) return;
+    const p = passages(mode, texte).filter(([, x]) => /[A-Za-zÀ-ÿ0-9]/.test(x));
+    if (p.length) e[k] = p;
+  };
+  parcours.forEach(cfg => cfg.modules.forEach(m => {
+    // « Écouter le cours » (LecteurAudio) : segments déjà préparés pour l'oral
+    cfg.audio(m).forEach(s => ajouter(cfg.bilingue ? "bi0" : "fr0", s));
+    // Caricatures animées : chaque étape lue par la voix off
+    (m.blocs || []).filter(b => b.kind === "animation").forEach(b => b.etapes.forEach(x => ajouter("fr", x.texte)));
+    // Diaporama commenté
+    if (cfg.diaporama) {
+      construireDiapos(m, { parcours: cfg.hero.kicker, objectifs: OBJECTIFS_MODULES[m.id] || [] })
+        .forEach(d => d.etapes.forEach(x => { ajouter(cfg.bilingue ? "bi" : "fr", x.dit); if (x.en) ajouter("en", x.en); }));
+      if (cfg.bilingue && ANGLAIS[m.id]) construireDiapos(moduleEnAnglais(m), { parcours: "English · phrasal verbs", objectifs: ANGLAIS[m.id].objectifs, textes: TEXTES_EN })
+        .forEach(d => d.etapes.forEach(x => { ajouter("en", x.dit); if (x.en) ajouter("en", x.en); }));
+    }
+    // Parcours d'anglais : boutons « Écouter » des fiches et des jeux
+    (m.fiches || []).forEach(f => ajouter("en", exempleSimple(f.ex)));
+  }));
+  return { version: VOIX_HD.version, voix: { fr: VOIX_HD.fr, en: VOIX_HD.en }, e };
+}
+
+export const caracteres = man => Object.values(man.e).reduce((n, p) => n + p.reduce((m, [, t]) => m + t.length, 0), 0);

@@ -36,6 +36,7 @@ jobs:
         if: env.CLE != ''
         run: |
           npm install --no-audit --no-fund
+          MAJ_VOIX=1 CI=true npx react-scripts test --watchAll=false src/voix
           CI=true npx react-scripts test --watchAll=false
           npm run build
 

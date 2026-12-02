@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useEcranAllume, useAuRetour } from "./veille";
 import { dureeMinutes } from "./lecture";
 import { lireBilingue, voixAnglaise } from "../anglais/langues";
+import { jouerHD, prechargerHD, voixHDEnCours } from "../voix/lecteurHD";
 
 // ══════════════ LECTEUR AUDIO (synthèse vocale du navigateur) ══════════════
 // Lit une liste de segments (voir lecture.js) phrase par phrase, avec pause / reprise, retour, avance et vitesse.
@@ -47,17 +48,24 @@ export default function LecteurAudio({ K, segments, titre = "Écouter", sx, comp
   const [reglages, sReglages] = useState(lireReglagesVoix);
   const [voixListe, sVoixListe] = useState(() => voixFrDispo());
   const [panneau, sPanneau] = useState(false);
-  const id = useRef(++compteur), jeton = useRef(0), iRef = useRef(0), vRef = useRef(vitesse), rRef = useRef(reglages), finRef = useRef(onFin), demarrerRef = useRef(null);
+  const id = useRef(++compteur), annulerHD = useRef(() => {}), jeton = useRef(0), iRef = useRef(0), vRef = useRef(vitesse), rRef = useRef(reglages), finRef = useRef(onFin), demarrerRef = useRef(null);
   finRef.current = onFin;
   const segs = useMemo(() => segments || [], [segments]);
   const duree = useMemo(() => dureeMinutes(segs), [segs]);
 
-  const arreterVoix = () => { jeton.current++; const s = synth(); if (s) s.cancel(); };
+  const arreterVoix = () => { jeton.current++; annulerHD.current(); annulerHD.current = () => {}; const s = synth(); if (s) s.cancel(); };
   const lire = n => {
     const s = synth();
     if (!s || n >= segs.length) { sEtat("arret"); sI(0); iRef.current = 0; if (s && n > 0 && finRef.current) finRef.current(); return; }
     const t = ++jeton.current;
     iRef.current = n; sI(n); sEtat("lecture");
+    // Voix HD (MP3, src/voix/lecteurHD.js) ; la voix du téléphone prend le relais si le fichier est indisponible
+    const mode = bilingue ? "bi0" : "fr0";
+    if (n + 1 < segs.length) prechargerHD(segs[n + 1], mode);
+    annulerHD.current = jouerHD(segs[n], mode, () => { if (jeton.current === t) lire(n + 1); },
+      { vitesse: vRef.current, secours: () => { if (jeton.current === t) lireNavigateur(n, t, s); return () => {}; } });
+  };
+  const lireNavigateur = (n, t, s) => {
     const { v, pitch } = choisirVoix(rRef.current);
     if (bilingue) {
       const ven = voixAnglaise();
@@ -91,11 +99,11 @@ export default function LecteurAudio({ K, segments, titre = "Écouter", sx, comp
   const pause = () => { arreterVoix(); sEtat("pause"); };
   // Écran allumé pendant la lecture ; pause propre si le téléphone se met quand même en veille (src/audio/veille.js)
   useEcranAllume(etat === "lecture");
-  useAuRetour(() => { if (etat === "lecture") pause(); });
+  useAuRetour(() => { if (etat === "lecture" && !voixHDEnCours()) pause(); }); // une voix HD continue écran éteint
   const stop = () => { arreterVoix(); sEtat("arret"); sI(0); iRef.current = 0; };
 
   useEffect(() => {
-    const autre = e => { if (e.detail !== id.current) { jeton.current++; sEtat(x => (x === "lecture" ? "pause" : x)); } };
+    const autre = e => { if (e.detail !== id.current) { jeton.current++; annulerHD.current(); sEtat(x => (x === "lecture" ? "pause" : x)); } };
     window.addEventListener(EVT, autre);
     const s = synth();
     const majVoix = () => sVoixListe(voixFrDispo());

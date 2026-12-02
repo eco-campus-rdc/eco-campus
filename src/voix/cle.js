@@ -1,0 +1,23 @@
+// ══════════════════ VOIX HD : CLÉ D'UN TEXTE À LIRE ══════════════════
+// Chaque texte lu par la plateforme a une clé stable : version des voix, mode de lecture et empreinte du texte.
+// Le navigateur demande /api/voix?k=<clé> ; le serveur ne fabrique que les clés de la liste blanche
+// (api/_voix-manifeste.json, produite par src/voix/manifeste.js). Changer de voix : changer VOIX_HD.version.
+// Modes : « fr » texte français préparé pour l'oral (texteOral) ; « fr0 » déjà préparé (segments d'« Écouter le cours ») ;
+// « en » texte anglais ; « bi » et « bi0 » texte mêlant français et anglais (parcours d'anglais).
+
+export const VOIX_HD = { version: "v1", fr: "fr-FR-Chirp3-HD-Orus", en: "en-GB-Chirp3-HD-Charon" };
+
+// Empreinte rapide sur 53 bits (cyrb53), en base 36
+export function empreinte(str, graine = 0) {
+  let h1 = 0xdeadbeef ^ graine, h2 = 0x41c6ce57 ^ graine;
+  for (let i = 0; i < str.length; i++) {
+    const c = str.charCodeAt(i);
+    h1 = Math.imul(h1 ^ c, 2654435761);
+    h2 = Math.imul(h2 ^ c, 1597334677);
+  }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36);
+}
+
+export const cleVoix = (mode, texte) => { const t = String(texte == null ? "" : texte); return `${VOIX_HD.version}-${mode}-${empreinte(t)}-${t.length}`; };

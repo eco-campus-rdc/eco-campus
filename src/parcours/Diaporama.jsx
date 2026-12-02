@@ -1,4 +1,5 @@
 import React,{useState,useEffect,useRef,useMemo,useCallback}from"react";
+import{voixHDEnCours,prechargerHD}from"../voix/lecteurHD";
 import{construireDiapos,progression}from"./diapos";
 import{parler,synthese,lireSon,ecrireSon,modeVoix,ecrireModeVoix,dureeSecours,EVT_AUDIO}from"../mines/voix";
 import{SCENES_ANIMEES}from"../mines/Animation";
@@ -145,7 +146,7 @@ export default function Diaporama({K,mob,mod,parcours,col,onFermer,onFin,onEval,
   const taire=useCallback(()=>{annuler.current();annuler.current=()=>{};clearTimeout(attente.current);const s=synthese();if(s&&s.speaking)s.cancel();},[]);
   // Écran allumé pendant le diaporama ; pause propre si le téléphone se met quand même en veille (src/audio/veille.js)
   useEcranAllume(joue);
-  useAuRetour(()=>{if(joue){taire();jeton.current++;sJoue(false);}});
+  useAuRetour(()=>{if(joue&&!voixHDEnCours()){taire();jeton.current++;sJoue(false);}});
   useEffect(()=>{const autre=ev=>{if(ev.detail!==idAudio.current){taire();sJoue(false);}};
     window.addEventListener(EVT_AUDIO,autre);return()=>{window.removeEventListener(EVT_AUDIO,autre);taire();};},[taire]);
   // Fin du module atteinte
@@ -166,6 +167,8 @@ export default function Diaporama({K,mob,mod,parcours,col,onFermer,onFin,onEval,
     const fini=()=>{if(j!==jeton.current)return;const r=min-(Date.now()-t0);
       if(r>0){attente.current=setTimeout(()=>{if(j===jeton.current){voixFinie.current=true;avancerSiPret.current();}},r);return;}
       voixFinie.current=true;avancerSiPret.current();};
+    // Voix HD : on prépare le fichier de l'étape suivante pour enchaîner sans attente
+    if(son){const suiv=k+1<d.etapes.length?d.etapes[k+1]:diapos[i+1]&&diapos[i+1].etapes[0];if(suiv)prechargerHD(suiv.dit,en?"en":bilingue?"bi":"fr");if(e.en)prechargerHD(e.en,"en");}
     if(son){window.dispatchEvent(new CustomEvent(EVT_AUDIO,{detail:idAudio.current}));annuler.current=(en?parlerAnglais:bilingue?parlerBilingue:parler)(e.dit,e.en?()=>{if(j!==jeton.current)return;annuler.current=parlerAnglais(e.en,fini);}:fini);}
     else{attente.current=setTimeout(()=>{if(j===jeton.current){voixFinie.current=true;avancerSiPret.current();}},dureeSecours(e.dit+(e.en?` ${e.en}`:""))*1000);}
     return()=>{annuler.current();clearTimeout(attente.current);};
