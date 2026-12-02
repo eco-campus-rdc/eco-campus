@@ -44,3 +44,17 @@ test("clé connue : synthèse de chaque passage (voix Orus et Charon), MP3 assem
   const r3 = rep(); await route({ method: "GET", query: { k }, headers: { range: "bytes=0-1" } }, r3);
   expect(r3.code).toBe(206); expect(r3.h["Content-Range"]).toMatch(/^bytes 0-1\/\d+$/); expect(r3.corps.length).toBe(2);
 });
+
+test("échantillon Gemini : une seule synthèse avec le modèle, la voix et la consigne de ton", async () => {
+  appels.length = 0;
+  const corps = [];
+  const avant = global.fetch;
+  global.fetch = async (url, opt) => { corps.push(JSON.parse(opt.body)); return { ok: true, json: async () => ({ audioContent: Buffer.from("mp3").toString("base64") }) }; };
+  const r = rep(); await route({ method: "GET", query: { k: "essai-gemini-3" }, headers: {} }, r);
+  global.fetch = avant;
+  expect(r.code).toBe(200);
+  expect(corps).toHaveLength(1);
+  expect(corps[0].voice).toMatchObject({ name: "Orus", modelName: "gemini-2.5-flash-tts", languageCode: "fr-FR" });
+  expect(corps[0].input.prompt).toMatch(/accent anglais/);
+  expect(corps[0].input.text).toMatch(/get in .* She got in the taxi/);
+});

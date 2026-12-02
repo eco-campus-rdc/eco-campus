@@ -24,6 +24,19 @@ import { CFG_ANGLAIS } from "../anglais/Anglais";
 // (étape lancée aussi par le déploiement Firebase, .github/workflows/firebase.yml).
 // Les textes absents de la liste (contenus des formateurs, présentations…) gardent la voix du téléphone.
 
+// Échantillons de comparaison des voix Gemini (une seule synthèse par texte, avec une consigne de ton),
+// écoutés par le propriétaire avant de choisir le modèle : /api/voix?k=essai-gemini-1 … 4
+const FACTURE = "La facture est le document central de la vente. Elle constate la livraison, fait naître la créance du vendeur et la dette de l'acheteur. Chez Nsimba Bureautique, la facture de la Librairie Kalala s'élève à trois millions deux cent trente-neuf mille huit cent quatre-vingts francs congolais, TVA comprise.";
+const TAXI = "Dans un taxi, où l'on est assis, on dit get in pour monter, et get out of pour descendre. Exemple : She got in the taxi at Victoire.";
+const PROF = "Lis ce texte comme un professeur bienveillant qui explique à ses élèves : ton chaleureux, naturel et posé, débit régulier, sans emphase.";
+const BILINGUE = "Lis ce texte comme un professeur bienveillant, d'un ton chaleureux et naturel. Le texte est en français ; prononce les mots et la phrase en anglais avec un accent anglais britannique naturel, sans marquer de pause avant ni après.";
+export const ESSAIS_VOIX = {
+  "essai-gemini-1": { modele: "gemini-2.5-flash-tts", voix: "Orus", langue: "fr-FR", consigne: PROF, texte: FACTURE },
+  "essai-gemini-2": { modele: "gemini-2.5-pro-tts", voix: "Orus", langue: "fr-FR", consigne: PROF, texte: FACTURE },
+  "essai-gemini-3": { modele: "gemini-2.5-flash-tts", voix: "Orus", langue: "fr-FR", consigne: BILINGUE, texte: TAXI },
+  "essai-gemini-4": { modele: "gemini-2.5-pro-tts", voix: "Orus", langue: "fr-FR", consigne: BILINGUE, texte: TAXI },
+};
+
 export const PARCOURS_VOIX = [CFG_SYS1, CFG_COMMERCE, CFG_BQ, CFG_SYC, CFG_IFRS, CFG_DT, CFG_ETH, CFG_MINES, CFG_GESTION, CFG_EF, CFG_ANGLAIS];
 
 // Passages [langue, texte] envoyés à la synthèse pour un mode de lecture (voir src/voix/cle.js)
@@ -60,7 +73,7 @@ export function construireManifeste(parcours = PARCOURS_VOIX) {
     // Parcours d'anglais : boutons « Écouter » des fiches et des jeux
     (m.fiches || []).forEach(f => ajouter("en", exempleSimple(f.ex)));
   }));
-  return { version: VOIX_HD.version, voix: { fr: VOIX_HD.fr, en: VOIX_HD.en }, e };
+  return { version: VOIX_HD.version, voix: { fr: VOIX_HD.fr, en: VOIX_HD.en }, e, essais: ESSAIS_VOIX };
 }
 
 export const caracteres = man => Object.values(man.e).reduce((n, p) => n + p.reduce((m, [, t]) => m + t.length, 0), 0);
