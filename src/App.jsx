@@ -67,7 +67,8 @@ import{pctQcm,resumeCpt,fusionScore,CLES_CPT,moyenne}from"./ef/syscohada/scores"
 import MesAttestations from"./attest/MesAttestations";
 import{SEUIL_ELEMENT,EXAMENS,PARCOURS,etatParcours}from"./attest/regles";
 import{CarteExamenFinal,ExamenFinal}from"./parcours/ExamenFinal";
-import MesFormations from"./parcours/MesFormations";
+import MesFormations,{FORMATIONS}from"./parcours/MesFormations";
+import{GrilleTuiles,tuilesAdmin}from"./parcours/Tuiles";
 import Objectifs,{ObjectifsModule}from"./parcours/Objectifs";
 import{useLecture,dureeMinLecture,FinLecon}from"./parcours/lecture";
 import{objectifsModule,OBJECTIFS_MODULES}from"./parcours/objectifsModules";
@@ -4971,7 +4972,17 @@ function AA({onOut}){
 
           {/* Une carte par rubrique du menu : écrans et compteurs (en rouge : à traiter) */}
           {(()=>{const T_=Object.fromEntries(dashTiles.map(t=>[t.k,t]));return <div style={{display:"grid",gridTemplateColumns:mob?"1fr":"repeat(auto-fill,minmax(250px,1fr))",gap:10,marginBottom:26}}>
-            {GROUPES_ADMIN.filter(g=>g.k!=="home").map(g=>{const col=T_[g.vues[0][0]]?.col||"#0A2A5C",bg=badgeGroupe(g,badgesAdmin);return <div key={g.k} style={{background:K.card,border:`1px solid ${K.b0}`,boxShadow:K.sh,borderRadius:16,padding:"12px 12px 6px"}}>
+            {GROUPES_ADMIN.filter(g=>g.k!=="home").map(g=>{const col=T_[g.vues[0][0]]?.col||"#0A2A5C",bg=badgeGroupe(g,badgesAdmin);
+              // Parcours métier : en tuiles, sur toute la largeur (src/parcours/Tuiles.jsx)
+              if(g.k==="parc")return <div key={g.k} style={{gridColumn:"1 / -1",background:K.card,border:`1px solid ${K.b0}`,boxShadow:K.sh,borderRadius:16,padding:mob?"12px 10px":"14px 14px"}}>
+                <div style={{display:"flex",alignItems:"center",gap:9,marginBottom:11}}>
+                  <div style={{width:34,height:34,borderRadius:10,background:`linear-gradient(135deg,${col},${col}B0)`,display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0}}><i className={`ti ti-${g.ico}`} style={{fontSize:18,color:"#fff"}}/></div>
+                  <div style={{fontWeight:800,fontSize:15,color:K.t1,flex:1}}>{g.label}</div>
+                  <span style={{fontSize:12.5,color:K.t3,fontWeight:700}}>{g.vues.length} rubriques</span>
+                </div>
+                <GrilleTuiles K={K} mob={mob} tuiles={tuilesAdmin(g.vues,FORMATIONS,badgesAdmin)} onClic={t=>sT(t.k)}/>
+              </div>;
+              return <div key={g.k} style={{background:K.card,border:`1px solid ${K.b0}`,boxShadow:K.sh,borderRadius:16,padding:"12px 12px 6px"}}>
               <div style={{display:"flex",alignItems:"center",gap:9,marginBottom:6}}>
                 <div style={{width:34,height:34,borderRadius:10,background:`linear-gradient(135deg,${col},${col}B0)`,display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0}}><i className={`ti ti-${g.ico}`} style={{fontSize:18,color:"#fff"}}/></div>
                 <div style={{fontWeight:800,fontSize:15,color:K.t1,flex:1}}>{g.label}</div>
