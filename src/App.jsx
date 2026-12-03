@@ -33,6 +33,7 @@ import{NIVEAUX_PARCS}from"./parcs/sites";
 import TableauLecture from"./admin/TableauLecture";
 import Observateurs,{useObservateurs}from"./admin/Observateurs";
 import Difficultes from"./admin/Difficultes";
+import RelancesEmail from"./admin/RelancesEmail";
 import AdminEssai,{useConfigEssai}from"./essai/AdminEssai";
 import{BandeauEssai,FinEssai,CarteParrainage}from"./essai/BandeauEssai";
 import MesFilleuls from"./essai/MesFilleuls";
@@ -5450,6 +5451,7 @@ function AA({onOut}){
         </div>
       </div>
       <Difficultes K={K} mob={mob} users={users} exclure={[ADM_EMAIL]}/>
+      <RelancesEmail K={K} mob={mob}/>
       {(()=>{
         const now=Date.now(),J=86400000,debutJour=new Date().setHours(0,0,0,0);
         const enLigne=activite.filter(a=>a.enLigne!==false&&now-tsMs(a.lastSeen)<ENLIGNE_MS).sort((a,b)=>tsMs(b.lastSeen)-tsMs(a.lastSeen));

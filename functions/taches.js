@@ -6,6 +6,9 @@ const { onSchedule } = require("firebase-functions/v2/scheduler");
 const { admin, init } = require("./api/_admin");
 const { pousser } = require("./api/_push");
 const R = require("./src/auto/automatisations");
+const C = require("./src/auto/courriels");
+const { envoyerBrevo } = require("./api/_brevo");
+const { dateEnMs } = require("./src/essai/reglesEssai");
 const { SITE_URL } = require("./src/site");
 
 const OPTIONS = { region: "europe-west1", timeZone: "Africa/Kinshasa", memory: "256MiB", timeoutSeconds: 300, maxInstances: 1 };
@@ -34,7 +37,22 @@ exports.tacheQuotidienne = onSchedule({ ...OPTIONS, schedule: "0 8 * * *" }, asy
     await db().collection("users").doc(a.uid).update(maj);
     if (a.notif) await notifier(a.uid, a.notif);
   }
-  await journal("quotidienne", { actions: A.length, expires: A.filter(a => a.maj).length });
+  // Relances par e-mail (Brevo, depuis contact@) : réglées par l'administrateur (Audit › Relances par e-mail)
+  let mails = 0, echecs = 0;
+  const brevo = await db().collection("configPrivee").doc("brevo").get();
+  const B = brevo.exists ? brevo.data() : null;
+  if (B && B.cle && B.actif !== false) {
+    const frais = await lireUsers(); // relu : les mises à jour ci-dessus (relances, expirations) sont prises en compte
+    for (const m of C.relancesEmail(frais, cfg, Date.now(), { depuis: dateEnMs(B.activeDepuis) || Date.now() })) {
+      try {
+        await envoyerBrevo(B.cle, { a: m.mail, nom: m.nom, sujet: m.sujet, html: m.html, texte: m.texte, tags: [m.type] });
+        const quand = new Date().toISOString();
+        await db().collection("users").doc(m.uid).update({ [`relances.${m.cle}`]: quand, "relances.dernierMail": quand });
+        mails++;
+      } catch (e) { echecs++; console.log("relance e-mail", m.mail, e.message); }
+    }
+  }
+  await journal("quotidienne", { actions: A.length, expires: A.filter(a => a.maj).length, mails, echecsMails: echecs });
 });
 
 // 2. Toutes les heures : récompenses de parrainage et alertes pour l'administrateur
