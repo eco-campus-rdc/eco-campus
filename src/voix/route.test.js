@@ -79,6 +79,7 @@ test("Gemini en panne : voix Chirp de secours, servie sans cache pour retenter G
   const r = await lire(k2);
   expect(r.code).toBe(200);
   expect(r.h["X-Voix"]).toBe("secours");
+  expect(r.h["X-Voix-Raison"]).toBe("429");
   expect(r.h["Cache-Control"]).toBe("no-store");
   expect(appels.slice(1).map(a => a.voice.name)).toEqual(MANIFESTE.e[k2].map(([l]) => (l === "en" ? "en-GB-Chirp3-HD-Charon" : "fr-FR-Chirp3-HD-Orus")));
   expect(r.corps.toString()).toBe(MANIFESTE.e[k2].map(([l, t]) => `[${l === "en" ? "en-GB-Chirp3-HD-Charon" : "fr-FR-Chirp3-HD-Orus"}:${t}]`).join(""));

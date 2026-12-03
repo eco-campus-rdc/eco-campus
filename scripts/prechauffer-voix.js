@@ -21,7 +21,7 @@ async function demander(k) {
       const r = await fetch(`${SITE}/api/voix?k=${encodeURIComponent(k)}`, { method: "HEAD", signal: AbortSignal.timeout(90000) });
       if (r.ok && r.headers.get("x-voix") !== "secours") return { ok: true, ms: Date.now() - debut };
       if (r.status === 404) return { ok: false, raison: "inconnue (liste blanche du site différente)" };
-      if (essai === ESSAIS) return { ok: false, raison: r.ok ? "voix de secours (Gemini indisponible)" : `HTTP ${r.status}` };
+      if (essai === ESSAIS) return { ok: false, raison: r.ok ? `voix de secours (Gemini : ${r.headers.get("x-voix-raison") || "?"})` : `HTTP ${r.status}` };
     } catch (e) {
       if (essai === ESSAIS) return { ok: false, raison: e.name === "TimeoutError" ? "délai dépassé" : e.message };
     }
