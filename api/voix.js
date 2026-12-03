@@ -121,8 +121,12 @@ module.exports = async (req, res) => {
       return res.status(502).json({ ok: false, raison: "Synthèse vocale indisponible.", detail: essai ? String(e.message).slice(0, 300) : undefined });
     }
     if (secours) { res.setHeader("X-Voix", "secours"); res.setHeader("Cache-Control", "no-store"); return envoyer(req, res, buf, false); }
-    if (fichier) fichier.save(buf, { contentType: "audio/mpeg", resumable: false, metadata: { cacheControl: "public, max-age=31536000" } })
-      .catch(e => console.warn("Voix : mise en cache impossible", e.message));
+    // Rangement attendu AVANT la réponse : une fois la réponse partie, la fonction est mise en veille et un rangement
+    // lancé en arrière-plan n'aboutit pas (chaque écoute refabriquait alors la voix, et la refacturait).
+    if (fichier) {
+      try { await fichier.save(buf, { contentType: "audio/mpeg", resumable: false, metadata: { cacheControl: "public, max-age=31536000" } }); }
+      catch (e) { console.error("Voix : mise en cache impossible", k, e.message); }
+    }
   }
   return envoyer(req, res, buf);
 };

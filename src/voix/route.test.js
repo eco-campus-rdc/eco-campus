@@ -4,7 +4,7 @@ jest.mock("../../api/_admin", () => {
   const fichier = nom => ({
     exists: async () => [!!mockStockage[nom]],
     download: async () => [mockStockage[nom]],
-    save: async buf => { mockStockage[nom] = buf; },
+    save: async buf => { await new Promise(x => setTimeout(x, 5)); mockStockage[nom] = buf; },
   });
   return {
     init: () => true,
@@ -29,7 +29,8 @@ global.fetch = async (url, opt) => {
 };
 function rep() { const r = { h: {}, code: 0, corps: null }; r.setHeader = (k, v) => { r.h[k] = v; }; r.status = c => { r.code = c; return r; };
   r.json = x => { r.corps = x; return r; }; r.end = x => { r.corps = x; return r; }; return r; }
-const lire = async (k, headers = {}) => { const r = rep(); await route({ method: "GET", query: { k }, headers }, r); await new Promise(x => setTimeout(x, 0)); return r; };
+// pas d'attente après la réponse : le fichier doit être rangé avant qu'elle parte (la fonction est ensuite mise en veille)
+const lire = async (k, headers = {}) => { const r = rep(); await route({ method: "GET", query: { k }, headers }, r); return r; };
 const cle = test => Object.keys(MANIFESTE.e).find(x => test(MANIFESTE.e[x]));
 beforeEach(() => { appels.length = 0; panneGemini = 0; });
 
