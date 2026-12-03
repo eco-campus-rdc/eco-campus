@@ -122,7 +122,7 @@ module.exports = async (req, res) => {
   catch (e) { console.error("Voix : lecture du stockage impossible", e.message); stockageOk = false; fichier = null; }
   if (!buf) {
     try {
-      if (essai) buf = await syntheseGemini(essai);
+      if (essai) buf = await syntheseGemini(essai, essai.encodage || "MP3");
       // Stockage indisponible : la voix Gemini ne pourrait pas être gardée et serait refacturée à chaque écoute ;
       // on sert la voix Chirp (peu coûteuse) sans la garder.
       else if (!stockageOk) { secours = true; raison = "stockage"; buf = await voixChirp(parts); }

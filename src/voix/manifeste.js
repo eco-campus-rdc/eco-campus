@@ -35,6 +35,9 @@ export const ESSAIS_VOIX = {
   "essai-gemini-2": { modele: "gemini-2.5-pro-tts", voix: "Orus", langue: "fr-FR", consigne: PROF, texte: FACTURE },
   "essai-gemini-3": { modele: "gemini-2.5-flash-tts", voix: "Orus", langue: "fr-FR", consigne: BILINGUE, texte: TAXI },
   "essai-gemini-4": { modele: "gemini-2.5-pro-tts", voix: "Orus", langue: "fr-FR", consigne: BILINGUE, texte: TAXI },
+  // diagnostic du format de sortie (son brut pour retirer les silences) : temps de réponse de Gemini selon l'encodage
+  "essai-gemini-5": { modele: "gemini-2.5-pro-tts", voix: "Orus", langue: "fr-FR", consigne: PROF, texte: FACTURE, encodage: "LINEAR16" },
+  "essai-gemini-6": { modele: "gemini-2.5-pro-tts", voix: "Orus", langue: "fr-FR", consigne: PROF, texte: FACTURE, encodage: "PCM" },
 };
 
 // Consignes de ton de la voix Gemini, selon la langue du texte
