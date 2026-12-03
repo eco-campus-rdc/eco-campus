@@ -1,10 +1,10 @@
 // Route serveur /api/voix (api/voix.js) avec firebase-admin et Google simulés
-const stockage = {};
+const mockStockage = {};
 jest.mock("../../api/_admin", () => {
   const fichier = nom => ({
-    exists: async () => [!!stockage[nom]],
-    download: async () => [stockage[nom]],
-    save: async buf => { stockage[nom] = buf; },
+    exists: async () => [!!mockStockage[nom]],
+    download: async () => [mockStockage[nom]],
+    save: async buf => { mockStockage[nom] = buf; },
   });
   return {
     init: () => true,
@@ -36,7 +36,7 @@ test("clé connue : synthèse de chaque passage (voix Orus et Charon), MP3 assem
   expect(appels.every(a => a[2] === "Bearer jeton-test")).toBe(true);
   expect(r.corps.toString()).toBe(MANIFESTE.e[k].map(([l, t]) => `[${l === "en" ? "en-GB-Chirp3-HD-Charon" : "fr-FR-Chirp3-HD-Orus"}:${t}]`).join(""));
   await new Promise(x => setTimeout(x, 0));
-  expect(stockage[`voix/${k}.mp3`]).toBeTruthy();
+  expect(mockStockage[`voix/${k}.mp3`]).toBeTruthy();
   appels.length = 0;
   const r2 = rep(); await route({ method: "GET", query: { k }, headers: {} }, r2);
   expect(r2.code).toBe(200); expect(appels).toHaveLength(0);
