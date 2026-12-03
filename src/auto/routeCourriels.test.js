@@ -1,0 +1,51 @@
+// Route /api/courriels (api/courriels.js) avec firebase-admin et Brevo simulés
+const stock = { brevo: null };
+let emailJeton = "admin@accessplus.com";
+jest.mock("../../api/_admin", () => ({
+  init: () => true,
+  admin: {
+    auth: () => ({ verifyIdToken: async () => ({ email: emailJeton, uid: "x" }) }),
+    firestore: () => ({ collection: nom => ({
+      doc: () => ({ get: async () => ({ exists: !!stock.brevo, data: () => stock.brevo }), set: async (d, o) => { stock.brevo = { ...(o && o.merge ? stock.brevo : {}), ...d }; } }),
+      get: async () => ({ docs: nom === "users" ? [{ id: "u1", data: () => ({ nom: "Grace", mail: "grace@example.com", createdAt: "01/01/2020", lastLogin: Date.now() - 11 * 864e5 }) }] : [] }),
+    }) }),
+  },
+}));
+const route = require("../../api/courriels");
+const envoyes = [];
+global.fetch = async (url, opt = {}) => {
+  if (url.endsWith("/account")) return { ok: opt.headers["api-key"] === "xkeysib-bonne-cle-1234567890abcdefghij", status: 200, text: async () => JSON.stringify({ email: "ecocampus.rdc@gmail.com", plan: [{ type: "free" }] }) };
+  envoyes.push(JSON.parse(opt.body)); return { ok: true, status: 201, text: async () => JSON.stringify({ messageId: "m1" }) };
+};
+const rep = () => { const r = { code: 0, corps: null, h: {} }; r.setHeader = (k, v) => { r.h[k] = v; }; r.status = c => { r.code = c; return r; }; r.json = x => { r.corps = x; return r; }; return r; };
+const appel = async (method, body) => { const r = rep(); await route({ method, body, headers: { authorization: "Bearer t" } }, r); return r; };
+
+test("réservé à l'administrateur", async () => {
+  emailJeton = "apprenant@example.com";
+  expect((await appel("GET")).code).toBe(403);
+  emailJeton = "admin@accessplus.com";
+});
+
+test("la clé est vérifiée auprès de Brevo, enregistrée côté serveur et jamais renvoyée", async () => {
+  expect((await appel("POST", { action: "cle", cle: "pas-une-cle" })).code).toBe(400);
+  expect((await appel("POST", { action: "cle", cle: "xkeysib-mauvaise-cle-1234567890abcdef" })).code).toBe(400);
+  const r = await appel("POST", { action: "cle", cle: "xkeysib-bonne-cle-1234567890abcdefghij" });
+  expect(r.code).toBe(200);
+  expect(r.corps).toMatchObject({ configure: true, fin: "ghij", actif: true, compte: "ecocampus.rdc@gmail.com" });
+  expect(JSON.stringify(r.corps)).not.toContain("xkeysib");
+  expect(stock.brevo.cle).toBe("xkeysib-bonne-cle-1234567890abcdefghij");
+  expect(stock.brevo.activeDepuis).toBeTruthy();
+});
+
+test("aperçu sans envoi, puis e-mails de test depuis contact@", async () => {
+  // mise en route ancienne : l'apprenant inactif depuis 11 jours serait relancé
+  stock.brevo.activeDepuis = new Date(Date.now() - 30 * 864e5).toISOString();
+  const a = await appel("POST", { action: "apercu" });
+  expect(a.corps.liste).toEqual([expect.objectContaining({ mail: "grace@example.com", type: "j10" })]);
+  expect(envoyes).toHaveLength(0);
+  const t = await appel("POST", { action: "test", a: "contact@ecocampus-rdc.com" });
+  expect(t.corps).toMatchObject({ ok: true, envoyes: 3 });
+  expect(envoyes.every(e => e.sender.email === "contact@ecocampus-rdc.com" && e.to[0].email === "contact@ecocampus-rdc.com" && /^\[Test\]/.test(e.subject))).toBe(true);
+  const p = await appel("POST", { action: "actif", actif: false });
+  expect(p.corps.actif).toBe(false);
+});
