@@ -60,3 +60,18 @@ test("annuler arrête le son sans appeler fin", async () => {
   expect(audio.onended).toBe(null);
   expect(fin).not.toHaveBeenCalled();
 });
+
+test("fichier téléchargé d'avance : lu depuis la mémoire (pas d'attente du réseau), fin(true) quand la voix HD va au bout", async () => {
+  const { prechargerHD } = require("./lecteurHD");
+  URL.createObjectURL = () => "blob:voix-1"; URL.revokeObjectURL = () => {};
+  global.fetch = async () => ({ ok: true, headers: { get: () => null }, blob: async () => "mp3" });
+  prechargerHD("Phrase préparée d'avance.", "fr");
+  await attendre(); await attendre();
+  const fin = jest.fn();
+  jouerHD("Phrase préparée d'avance.", "fr", fin);
+  await attendre();
+  expect(joue[0]).toBe("blob:voix-1");
+  audio.onended();
+  expect(fin).toHaveBeenCalledTimes(1);
+  expect(fin).toHaveBeenCalledWith(true);
+});

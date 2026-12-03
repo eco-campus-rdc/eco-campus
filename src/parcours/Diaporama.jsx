@@ -164,11 +164,13 @@ export default function Diaporama({K,mob,mod,parcours,col,onFermer,onFin,onEval,
     const j=++jeton.current;voixFinie.current=false;animFinie.current=d.type!=="animation";
     // temps d'affichage minimal : si la voix se termine anormalement vite (appareil sans voix française), le texte reste lisible
     const t0=Date.now(),min=dureeSecours(e.dit+(e.en?` ${e.en}`:""))*500;
-    const fini=()=>{if(j!==jeton.current)return;const r=min-(Date.now()-t0);
+    // voix HD lue jusqu'au bout (hd) : pas de durée minimale, la pause après chaque étape reste toujours la même
+    const fini=hd=>{if(j!==jeton.current)return;const r=hd?0:min-(Date.now()-t0);
       if(r>0){attente.current=setTimeout(()=>{if(j===jeton.current){voixFinie.current=true;avancerSiPret.current();}},r);return;}
       voixFinie.current=true;avancerSiPret.current();};
-    // Voix HD : on prépare le fichier de l'étape suivante pour enchaîner sans attente
-    if(son){const suiv=k+1<d.etapes.length?d.etapes[k+1]:diapos[i+1]&&diapos[i+1].etapes[0];if(suiv)prechargerHD(suiv.dit,en?"en":bilingue?"bi":"fr");if(e.en)prechargerHD(e.en,"en");}
+    // Voix HD : on télécharge d'avance les 3 étapes suivantes pour enchaîner sans attente du réseau
+    if(son){const m=en?"en":bilingue?"bi":"fr",apres=[];for(let a=i,b=k+1;apres.length<3&&a<diapos.length;b=0,a++)for(;b<diapos[a].etapes.length&&apres.length<3;b++)apres.push(diapos[a].etapes[b]);
+      if(e.en)prechargerHD(e.en,"en");apres.forEach(x=>{prechargerHD(x.dit,m);if(x.en)prechargerHD(x.en,"en");});}
     if(son){window.dispatchEvent(new CustomEvent(EVT_AUDIO,{detail:idAudio.current}));annuler.current=(en?parlerAnglais:bilingue?parlerBilingue:parler)(e.dit,e.en?()=>{if(j!==jeton.current)return;annuler.current=parlerAnglais(e.en,fini);}:fini);}
     else{attente.current=setTimeout(()=>{if(j===jeton.current){voixFinie.current=true;avancerSiPret.current();}},dureeSecours(e.dit+(e.en?` ${e.en}`:""))*1000);}
     return()=>{annuler.current();clearTimeout(attente.current);};

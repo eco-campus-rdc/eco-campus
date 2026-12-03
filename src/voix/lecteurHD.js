@@ -8,6 +8,8 @@ import { cleVoix } from "./cle";
 
 const DELAI_MAX_MS = 12000; // au-delà, la voix du téléphone prend le relais
 const absentes = new Set();
+// Fichiers déjà téléchargés (prechargerHD) : lus depuis la mémoire, sans attente du réseau, pour des pauses régulières
+const prets = new Map(), enCours = new Set(), PRETS_MAX = 40;
 let element = null;
 
 export const urlVoix = (mode, texte) => `/api/voix?k=${encodeURIComponent(cleVoix(mode, texte))}`;
@@ -18,7 +20,8 @@ const possible = () => typeof window !== "undefined" && typeof window.Audio === 
 // Une voix HD est-elle en train de jouer ? (on ne la coupe pas quand l'écran s'éteint)
 export const voixHDEnCours = () => !!(element && element.src && !element.paused && !element.ended);
 
-// Lit un texte ; fin() est appelée une seule fois à la fin (HD ou secours). Renvoie une fonction d'annulation.
+// Lit un texte ; fin() est appelée une seule fois à la fin : fin(true) si la voix HD a été lue jusqu'au bout, fin() sinon
+// (voix de secours). Renvoie une fonction d'annulation.
 // secours(fin) : lecture de remplacement (voix du téléphone), qui renvoie sa propre fonction d'annulation.
 export function jouerHD(texte, mode, fin, { vitesse = 1, secours } = {}) {
   const k = cleVoix(mode, texte);
@@ -28,7 +31,7 @@ export function jouerHD(texte, mode, fin, { vitesse = 1, secours } = {}) {
   const a = element;
   let fait = false, annulerSecours = null;
   const detacher = () => { clearTimeout(minuteur); a.onended = null; a.onerror = null; a.onplaying = null; };
-  const finir = () => { if (fait) return; fait = true; detacher(); fin(); };
+  const finir = hd => { if (fait) return; fait = true; detacher(); if (hd) fin(true); else fin(); };
   // erreur : fichier indisponible pour la séance ; simple lenteur (voix en cours de fabrication) : retentée à la prochaine écoute
   const basculer = (lent = false) => {
     if (fait) return;
@@ -37,11 +40,11 @@ export function jouerHD(texte, mode, fin, { vitesse = 1, secours } = {}) {
     try { a.pause(); a.removeAttribute("src"); a.load(); } catch (e) { /* lecteur déjà arrêté */ }
     annulerSecours = secours ? secours(() => { if (!fait) { fait = true; fin(); } }) : (finir(), null);
   };
-  a.onended = finir;
+  a.onended = () => finir(true);
   a.onerror = () => basculer();
   a.onplaying = () => clearTimeout(minuteur);
   const minuteur = setTimeout(() => { if (a.readyState < 3) basculer(true); }, DELAI_MAX_MS);
-  a.src = urlVoix(mode, texte);
+  a.src = prets.get(k) || urlVoix(mode, texte);
   a.playbackRate = vitesse || 1;
   try {
     const p = a.play();
@@ -55,5 +58,21 @@ export function prechargerHD(texte, mode) {
   if (!possible() || !texte) return;
   const k = cleVoix(mode, texte);
   if (absentes.has(k) || typeof fetch !== "function") return;
-  try { fetch(urlVoix(mode, texte)).then(r => { if (!r.ok) absentes.add(k); }).catch(() => {}); } catch (e) { /* rien */ }
+  if (prets.has(k) || enCours.has(k)) return;
+  enCours.add(k);
+  const memoire = typeof URL !== "undefined" && typeof URL.createObjectURL === "function";
+  try {
+    fetch(urlVoix(mode, texte)).then(async r => {
+      if (!r.ok) { absentes.add(k); return; }
+      // voix de secours (Gemini indisponible) : pas gardée, la vraie voix sera redemandée
+      if (!memoire || (r.headers && r.headers.get && r.headers.get("x-voix") === "secours")) return;
+      const url = URL.createObjectURL(await r.blob());
+      prets.set(k, url);
+      while (prets.size > PRETS_MAX) {
+        const [vieille, u] = prets.entries().next().value;
+        if (element && element.src === u) break;
+        prets.delete(vieille); URL.revokeObjectURL(u);
+      }
+    }).catch(() => {}).finally(() => enCours.delete(k));
+  } catch (e) { enCours.delete(k); }
 }
