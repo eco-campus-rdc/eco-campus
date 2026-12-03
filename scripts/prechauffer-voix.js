@@ -4,6 +4,7 @@
 // Ainsi, aucun apprenant n'attend la fabrication d'une voix à la première écoute.
 // Lancé par .github/workflows/voix.yml après chaque déploiement ; à la main : node scripts/prechauffer-voix.js
 // Variables : SITE (défaut https://ecocampus-rdc.com), PARALLELE (défaut 4 requêtes simultanées).
+// Résumé (dernière ligne) : passages prêts, fabriqués, échecs ; au-delà de 5 % d'échecs, le flux est marqué en échec.
 const path = require("path");
 
 const SITE = (process.env.SITE || "https://ecocampus-rdc.com").replace(/\/+$/, "");
@@ -12,18 +13,19 @@ const MANIFESTE = require(path.join(__dirname, "..", "api", "_voix-manifeste.jso
 const cles = Object.keys(MANIFESTE.e);
 const attendre = ms => new Promise(r => setTimeout(r, ms));
 
+const ESSAIS = 5;
 async function demander(k) {
-  for (let essai = 1; essai <= 4; essai++) {
+  for (let essai = 1; essai <= ESSAIS; essai++) {
     const debut = Date.now();
     try {
       const r = await fetch(`${SITE}/api/voix?k=${encodeURIComponent(k)}`, { method: "HEAD", signal: AbortSignal.timeout(90000) });
-      if (r.ok) return { ok: true, ms: Date.now() - debut };
+      if (r.ok && r.headers.get("x-voix") !== "secours") return { ok: true, ms: Date.now() - debut };
       if (r.status === 404) return { ok: false, raison: "inconnue (liste blanche du site différente)" };
-      if (essai === 4) return { ok: false, raison: `HTTP ${r.status}` };
+      if (essai === ESSAIS) return { ok: false, raison: r.ok ? "voix de secours (Gemini indisponible)" : `HTTP ${r.status}` };
     } catch (e) {
-      if (essai === 4) return { ok: false, raison: e.name === "TimeoutError" ? "délai dépassé" : e.message };
+      if (essai === ESSAIS) return { ok: false, raison: e.name === "TimeoutError" ? "délai dépassé" : e.message };
     }
-    await attendre(2000 * essai * essai); // 2 s, 8 s, 18 s
+    await attendre(5000 * essai * essai); // 5 s, 20 s, 45 s, 80 s : laisse passer une limite de débit
   }
   return { ok: false, raison: "échec" };
 }

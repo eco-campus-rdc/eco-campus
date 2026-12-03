@@ -28,11 +28,11 @@ test("passages par langue : français préparé pour l'oral, anglais intact, tex
   expect(passages("bi0", "On dit get in pour monter.")).toEqual([["fr", "On dit"], ["en", "get in"], ["fr", "pour monter."]]);
 });
 
-test("contenu : tous les parcours, sous le quota gratuit mensuel de Google (1 million de caractères)", () => {
+test("contenu : tous les parcours, moins d'un million de caractères, chaque texte sous la limite de Gemini (4 000 octets)", () => {
   const n = Object.keys(man.e).length, c = caracteres(man);
   expect(n).toBeGreaterThan(2500);
   expect(c).toBeLessThan(1000000);
-  Object.values(man.e).forEach(p => p.forEach(([l, t]) => { expect(["fr", "en"]).toContain(l); expect(t.length).toBeGreaterThan(0); expect(Buffer.byteLength(t)).toBeLessThan(4500); }));
+  Object.values(man.e).forEach(p => { p.forEach(([l, t]) => { expect(["fr", "en"]).toContain(l); expect(t.length).toBeGreaterThan(0); }); expect(Buffer.byteLength(p.map(([, t]) => t).join(" "))).toBeLessThan(4000); });
   // les clés du parcours d'anglais en mode bilingue contiennent bien de l'anglais
   expect(Object.values(man.e).some(p => p.some(([l, t]) => l === "en" && /get in/.test(t)))).toBe(true);
 });

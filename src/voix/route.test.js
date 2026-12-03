@@ -12,37 +12,76 @@ jest.mock("../../api/_admin", () => {
       storage: () => ({ bucket: () => ({ file: fichier }) }) },
   };
 });
+// Traitement du son simulé (testé à part dans src/voix/audio.test.js) : « MP3 » = marqueur + son reçu
+jest.mock("../../api/_audio", () => ({ mp3SansTempsMorts: async brut => Buffer.concat([Buffer.from("MP3|"), brut, Buffer.alloc(900)]) }));
 const route = require("../../api/voix");
 const MANIFESTE = require("../../api/_voix-manifeste.json");
 
+// Google simulé : Gemini (modelName) ou Chirp ; panne : statut renvoyé par Gemini (0 = pas de panne)
 const appels = [];
-global.fetch = async (url, opt) => { const c = JSON.parse(opt.body); appels.push([c.voice.name, c.input.text, opt.headers.Authorization]);
-  return { ok: true, json: async () => ({ audioContent: Buffer.from(`[${c.voice.name}:${c.input.text}]`).toString("base64") }) }; };
+let panneGemini = 0;
+global.fetch = async (url, opt) => {
+  const c = JSON.parse(opt.body); appels.push({ ...c, auth: opt.headers.Authorization });
+  if (c.voice.modelName && panneGemini && (panneGemini !== 400 || c.voice.languageCode === "en-GB"))
+    return { ok: false, status: panneGemini, text: async () => "indisponible" };
+  const nom = c.voice.modelName ? `${c.voice.modelName}/${c.voice.name}/${c.voice.languageCode}` : c.voice.name;
+  return { ok: true, json: async () => ({ audioContent: Buffer.from(`[${nom}:${c.input.text}]`).toString("base64") }) };
+};
 function rep() { const r = { h: {}, code: 0, corps: null }; r.setHeader = (k, v) => { r.h[k] = v; }; r.status = c => { r.code = c; return r; };
   r.json = x => { r.corps = x; return r; }; r.end = x => { r.corps = x; return r; }; return r; }
+const lire = async (k, headers = {}) => { const r = rep(); await route({ method: "GET", query: { k }, headers }, r); await new Promise(x => setTimeout(x, 0)); return r; };
+const cle = test => Object.keys(MANIFESTE.e).find(x => test(MANIFESTE.e[x]));
+beforeEach(() => { appels.length = 0; panneGemini = 0; });
 
 test("clé inconnue : 404, aucune synthèse", async () => {
-  const r = rep(); await route({ method: "GET", query: { k: "v1-fr-inconnue-3" }, headers: {} }, r);
+  const r = await lire("v2-fr-inconnue-3");
   expect(r.code).toBe(404); expect(appels).toHaveLength(0);
 });
 
-test("clé connue : synthèse de chaque passage (voix Orus et Charon), MP3 assemblé, mis en cache, puis relu du cache", async () => {
-  const k = Object.keys(MANIFESTE.e).find(x => MANIFESTE.e[x].length >= 3 && MANIFESTE.e[x].some(([l]) => l === "en"));
-  const r = rep(); await route({ method: "GET", query: { k }, headers: {} }, r);
+test("texte bilingue : une seule synthèse Gemini Pro (voix Orus) d'une traite, son resserré, mis en cache puis relu", async () => {
+  const k = cle(p => p.length >= 3 && p.some(([l]) => l === "en"));
+  const r = await lire(k);
   expect(r.code).toBe(200);
   expect(r.h["Content-Type"]).toBe("audio/mpeg");
   expect(r.h["Cache-Control"]).toMatch(/immutable/);
-  expect(appels.map(a => a[0])).toEqual(MANIFESTE.e[k].map(([l]) => (l === "en" ? "en-GB-Chirp3-HD-Charon" : "fr-FR-Chirp3-HD-Orus")));
-  expect(appels.every(a => a[2] === "Bearer jeton-test")).toBe(true);
-  expect(r.corps.toString()).toBe(MANIFESTE.e[k].map(([l, t]) => `[${l === "en" ? "en-GB-Chirp3-HD-Charon" : "fr-FR-Chirp3-HD-Orus"}:${t}]`).join(""));
-  await new Promise(x => setTimeout(x, 0));
+  expect(appels).toHaveLength(1);
+  expect(appels[0].voice).toEqual({ languageCode: "fr-FR", name: "Orus", modelName: "gemini-2.5-pro-tts" });
+  expect(appels[0].audioConfig.audioEncoding).toBe("LINEAR16");
+  expect(appels[0].input.prompt).toMatch(/accent anglais britannique/);
+  expect(appels[0].input.text).toBe(MANIFESTE.e[k].map(([, t]) => t).join(" "));
+  expect(appels[0].auth).toBe("Bearer jeton-test");
+  expect(r.corps.toString().startsWith("MP3|[gemini-2.5-pro-tts/Orus/fr-FR:")).toBe(true);
   expect(mockStockage[`voix/${k}.mp3`]).toBeTruthy();
   appels.length = 0;
-  const r2 = rep(); await route({ method: "GET", query: { k }, headers: {} }, r2);
+  const r2 = await lire(k);
   expect(r2.code).toBe(200); expect(appels).toHaveLength(0);
   // Safari demande d'abord les 2 premiers octets
-  const r3 = rep(); await route({ method: "GET", query: { k }, headers: { range: "bytes=0-1" } }, r3);
+  const r3 = await lire(k, { range: "bytes=0-1" });
   expect(r3.code).toBe(206); expect(r3.h["Content-Range"]).toMatch(/^bytes 0-1\/\d+$/); expect(r3.corps.length).toBe(2);
+});
+
+test("texte anglais : anglais britannique, consigne en anglais ; anglais standard si en-GB est refusé", async () => {
+  const [k1, k2] = Object.keys(MANIFESTE.e).filter(x => MANIFESTE.e[x].every(([l]) => l === "en"));
+  await lire(k1);
+  expect(appels[0].voice.languageCode).toBe("en-GB");
+  expect(appels[0].input.prompt).toMatch(/British English/);
+  appels.length = 0; panneGemini = 400;
+  const r = await lire(k2);
+  expect(appels.map(a => a.voice.languageCode)).toEqual(["en-GB", "en-US"]);
+  expect(r.h["X-Voix"]).toBeUndefined();
+  expect(r.corps.toString()).toMatch(/^MP3\|\[gemini-2.5-pro-tts\/Orus\/en-US:/);
+});
+
+test("Gemini en panne : voix Chirp de secours, servie sans cache pour retenter Gemini ensuite", async () => {
+  panneGemini = 429;
+  const k2 = Object.keys(MANIFESTE.e).filter(x => MANIFESTE.e[x].length >= 2 && MANIFESTE.e[x].some(([l]) => l === "en"))[1];
+  const r = await lire(k2);
+  expect(r.code).toBe(200);
+  expect(r.h["X-Voix"]).toBe("secours");
+  expect(r.h["Cache-Control"]).toBe("no-store");
+  expect(appels.slice(1).map(a => a.voice.name)).toEqual(MANIFESTE.e[k2].map(([l]) => (l === "en" ? "en-GB-Chirp3-HD-Charon" : "fr-FR-Chirp3-HD-Orus")));
+  expect(r.corps.toString()).toBe(MANIFESTE.e[k2].map(([l, t]) => `[${l === "en" ? "en-GB-Chirp3-HD-Charon" : "fr-FR-Chirp3-HD-Orus"}:${t}]`).join(""));
+  expect(mockStockage[`voix/${k2}.mp3`]).toBeUndefined();
 });
 
 test("échantillon Gemini : une seule synthèse avec le modèle, la voix et la consigne de ton", async () => {

@@ -2,10 +2,12 @@
 // Chaque texte lu par la plateforme a une clé stable : version des voix, mode de lecture et empreinte du texte.
 // Le navigateur demande /api/voix?k=<clé> ; le serveur ne fabrique que les clés de la liste blanche
 // (api/_voix-manifeste.json, produite par src/voix/manifeste.js). Changer de voix : changer VOIX_HD.version.
+// v1 : Google Chirp 3 HD, un passage par langue. v2 : Gemini 2.5 Pro TTS (voix Orus), une seule synthèse par texte
+// guidée par une consigne de ton, temps morts retirés ; Chirp 3 HD reste la voix de secours.
 // Modes : « fr » texte français préparé pour l'oral (texteOral) ; « fr0 » déjà préparé (segments d'« Écouter le cours ») ;
 // « en » texte anglais ; « bi » et « bi0 » texte mêlant français et anglais (parcours d'anglais).
 
-export const VOIX_HD = { version: "v1", fr: "fr-FR-Chirp3-HD-Orus", en: "en-GB-Chirp3-HD-Charon" };
+export const VOIX_HD = { version: "v2", modele: "gemini-2.5-pro-tts", voix: "Orus", fr: "fr-FR-Chirp3-HD-Orus", en: "en-GB-Chirp3-HD-Charon" };
 
 // Empreinte rapide sur 53 bits (cyrb53), en base 36
 export function empreinte(str, graine = 0) {

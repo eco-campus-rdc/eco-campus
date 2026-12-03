@@ -37,6 +37,13 @@ export const ESSAIS_VOIX = {
   "essai-gemini-4": { modele: "gemini-2.5-pro-tts", voix: "Orus", langue: "fr-FR", consigne: BILINGUE, texte: TAXI },
 };
 
+// Consignes de ton de la voix Gemini, selon la langue du texte
+export const CONSIGNES = {
+  fr: PROF,
+  bi: BILINGUE,
+  en: "Read this like a kind, patient English teacher speaking to French-speaking learners: warm, natural and clear British English, steady pace, no exaggeration.",
+};
+
 export const PARCOURS_VOIX = [CFG_SYS1, CFG_COMMERCE, CFG_BQ, CFG_SYC, CFG_IFRS, CFG_DT, CFG_ETH, CFG_MINES, CFG_GESTION, CFG_EF, CFG_ANGLAIS];
 
 // Passages [langue, texte] envoyés à la synthèse pour un mode de lecture (voir src/voix/cle.js)
@@ -73,7 +80,7 @@ export function construireManifeste(parcours = PARCOURS_VOIX) {
     // Parcours d'anglais : boutons « Écouter » des fiches et des jeux
     (m.fiches || []).forEach(f => ajouter("en", exempleSimple(f.ex)));
   }));
-  return { version: VOIX_HD.version, voix: { fr: VOIX_HD.fr, en: VOIX_HD.en }, e, essais: ESSAIS_VOIX };
+  return { version: VOIX_HD.version, voix: { modele: VOIX_HD.modele, nom: VOIX_HD.voix, fr: VOIX_HD.fr, en: VOIX_HD.en, consignes: CONSIGNES }, e, essais: ESSAIS_VOIX };
 }
 
 export const caracteres = man => Object.values(man.e).reduce((n, p) => n + p.reduce((m, [, t]) => m + t.length, 0), 0);

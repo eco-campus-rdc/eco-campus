@@ -1,12 +1,16 @@
-// Fonction serveur : voix HD des cours (Google Cloud Text-to-Speech, voix Chirp 3 HD).
+// Fonction serveur : voix HD des cours (Google Cloud Text-to-Speech).
 // GET /api/voix?k=<clé>  →  audio/mpeg
 // - La clé doit figurer dans la liste blanche api/_voix-manifeste.json (textes des cours, src/voix/manifeste.js) :
 //   le serveur ne fabrique jamais de voix pour un texte arbitraire (pas d'abus du quota).
-// - Premier appel : synthèse de chaque passage (français : voix Orus, anglais : voix Charon), assemblage en un MP3,
+// - Premier appel : une seule synthèse Gemini 2.5 Pro TTS (voix Orus) pour tout le texte, guidée par une consigne de ton
+//   (le français et l'anglais d'une même phrase sont lus d'une traite), temps morts retirés (api/_audio.js), MP3
 //   rangé dans Firebase Storage (voix/<clé>.mp3). Appels suivants : lecture depuis Storage, puis cache du CDN (1 an).
+// - Si Gemini échoue (quota, panne) : voix Chirp 3 HD passage par passage, servie sans être gardée en cache
+//   (en-tête X-Voix: secours), pour que la voix Gemini soit retentée au prochain appel.
 // - Aucune clé d'API : la fonction utilise l'identité du projet (Firebase) ou le compte de service (Vercel).
 // - Requêtes partielles (Range) gérées : Safari sur iPhone les exige pour lire un fichier audio.
 const { admin, init } = require("./_admin");
+const { mp3SansTempsMorts } = require("./_audio");
 const MANIFESTE = require("./_voix-manifeste.json");
 
 const URL_TTS = "https://texttospeech.googleapis.com/v1/text:synthesize";
@@ -32,15 +36,41 @@ async function synthese(texte, langue) {
   return Buffer.from((await r.json()).audioContent, "base64");
 }
 
-// Voix Gemini (échantillons de comparaison) : une seule synthèse pour tout le texte, guidée par une consigne de ton
-async function syntheseGemini({ modele, voix, langue, consigne, texte }) {
+// Voix Gemini : une seule synthèse pour tout le texte, guidée par une consigne de ton
+async function syntheseGemini({ modele, voix, langue, consigne, texte }, encodage = "MP3") {
   const r = await fetch(URL_TTS, {
     method: "POST",
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${await jeton()}` },
-    body: JSON.stringify({ input: { prompt: consigne, text: texte }, voice: { languageCode: langue, name: voix, modelName: modele }, audioConfig: { audioEncoding: "MP3" } }),
+    body: JSON.stringify({ input: { prompt: consigne, text: texte }, voice: { languageCode: langue, name: voix, modelName: modele }, audioConfig: { audioEncoding: encodage } }),
+    // la fonction a 60 s : il reste le temps de la voix de secours
+    signal: typeof AbortSignal !== "undefined" && AbortSignal.timeout ? AbortSignal.timeout(40000) : undefined,
   });
-  if (!r.ok) throw new Error(`Synthèse Gemini refusée (${r.status}) : ${(await r.text()).slice(0, 300)}`);
+  if (!r.ok) { const e = new Error(`Synthèse Gemini refusée (${r.status}) : ${(await r.text()).slice(0, 300)}`); e.status = r.status; throw e; }
   return Buffer.from((await r.json()).audioContent, "base64");
+}
+
+// Texte d'une clé de la liste blanche pour Gemini : passages réunis, consigne selon la langue
+function demandeGemini(parts) {
+  const V = MANIFESTE.voix, anglais = parts.every(([l]) => l === "en"), mele = !anglais && parts.some(([l]) => l === "en");
+  return { modele: V.modele, voix: V.nom, langue: anglais ? "en-GB" : "fr-FR", consigne: V.consignes[anglais ? "en" : mele ? "bi" : "fr"], texte: parts.map(([, t]) => t).join(" ") };
+}
+async function voixGemini(parts) {
+  const d = demandeGemini(parts);
+  let brut;
+  try { brut = await syntheseGemini(d, "LINEAR16"); }
+  catch (e) {
+    // anglais britannique pas encore proposé par Gemini : anglais standard, l'accent est demandé dans la consigne
+    if (d.langue !== "en-GB" || e.status !== 400) throw e;
+    brut = await syntheseGemini({ ...d, langue: "en-US" }, "LINEAR16");
+  }
+  const mp3 = await mp3SansTempsMorts(brut);
+  if (mp3.length < 800) throw new Error("Synthèse Gemini vide");
+  return mp3;
+}
+async function voixChirp(parts) {
+  const morceaux = [];
+  for (const [langue, texte] of parts) morceaux.push(await synthese(texte, langue));
+  return Buffer.concat(morceaux);
 }
 
 function nomBucket() {
@@ -50,10 +80,10 @@ function nomBucket() {
 }
 
 // Envoie le MP3, en entier ou la partie demandée (Range: bytes=début-fin)
-function envoyer(req, res, buf) {
+function envoyer(req, res, buf, garder = true) {
   res.setHeader("Content-Type", "audio/mpeg");
   res.setHeader("Accept-Ranges", "bytes");
-  res.setHeader("Cache-Control", "public, max-age=31536000, s-maxage=31536000, immutable");
+  if (garder) res.setHeader("Cache-Control", "public, max-age=31536000, s-maxage=31536000, immutable");
   const m = /^bytes=(\d*)-(\d*)$/.exec(String(req.headers.range || ""));
   if (m && (m[1] || m[2])) {
     let debut = m[1] ? parseInt(m[1], 10) : buf.length - parseInt(m[2], 10), fin = m[1] && m[2] ? parseInt(m[2], 10) : buf.length - 1;
@@ -75,22 +105,22 @@ module.exports = async (req, res) => {
   try { if (!init()) return res.status(503).json({ ok: false, raison: "Serveur non configuré." }); }
   catch (e) { return res.status(500).json({ ok: false, raison: "Configuration invalide." }); }
 
-  let fichier = null, buf = null;
+  let fichier = null, buf = null, secours = false;
   try { fichier = admin.storage().bucket(nomBucket()).file(`voix/${k}.mp3`); const [existe] = await fichier.exists(); if (existe) [buf] = await fichier.download(); }
   catch (e) { console.warn("Voix : lecture du cache impossible", e.message); }
   if (!buf) {
     try {
       if (essai) buf = await syntheseGemini(essai);
-      else {
-        const morceaux = [];
-        for (const [langue, texte] of parts) morceaux.push(await synthese(texte, langue));
-        buf = Buffer.concat(morceaux);
-      }
+      else if (MANIFESTE.voix.modele) {
+        try { buf = await voixGemini(parts); }
+        catch (e) { console.warn("Voix : Gemini indisponible, voix de secours", k, e.message); secours = true; buf = await voixChirp(parts); }
+      } else buf = await voixChirp(parts);
     } catch (e) {
       console.error("Voix : synthèse impossible", e.message);
       res.setHeader("Cache-Control", "no-store");
       return res.status(502).json({ ok: false, raison: "Synthèse vocale indisponible.", detail: essai ? String(e.message).slice(0, 300) : undefined });
     }
+    if (secours) { res.setHeader("X-Voix", "secours"); res.setHeader("Cache-Control", "no-store"); return envoyer(req, res, buf, false); }
     if (fichier) fichier.save(buf, { contentType: "audio/mpeg", resumable: false, metadata: { cacheControl: "public, max-age=31536000" } })
       .catch(e => console.warn("Voix : mise en cache impossible", e.message));
   }
