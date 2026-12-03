@@ -1,8 +1,9 @@
 // Route serveur /api/voix (api/voix.js) avec firebase-admin et Google simulés
 const mockStockage = {}, mockBuckets = [];
+let mockPanneStockage = false;
 jest.mock("../../api/_admin", () => {
   const fichier = nom => ({
-    exists: async () => [!!mockStockage[nom]],
+    exists: async () => { if (mockPanneStockage) throw new Error("The specified bucket does not exist."); return [!!mockStockage[nom]]; },
     download: async () => [mockStockage[nom]],
     save: async buf => { await new Promise(x => setTimeout(x, 5)); mockStockage[nom] = buf; },
   });
@@ -114,4 +115,14 @@ test("stockage : toujours le bucket « firebasestorage.app » du projet (le nom 
   expect(jest.requireActual("../../api/_admin").BUCKET).toBe("access-plus-consulting.firebasestorage.app");
   expect(mockBuckets.length).toBeGreaterThan(0);
   expect(new Set(mockBuckets)).toEqual(new Set(["access-plus-consulting.firebasestorage.app"]));
+});
+
+test("stockage indisponible : jamais de voix Gemini (elle serait refacturée à chaque écoute), voix Chirp servie", async () => {
+  const k = Object.keys(MANIFESTE.e).filter(x => !mockStockage[`voix/${x}.mp3`])[3];
+  mockPanneStockage = true;
+  const r = await lire(k);
+  mockPanneStockage = false;
+  expect(r.code).toBe(200);
+  expect(r.h["X-Voix"]).toBe("secours"); expect(r.h["X-Voix-Raison"]).toBe("stockage");
+  expect(appels.every(a => !a.voice.modelName)).toBe(true);
 });
