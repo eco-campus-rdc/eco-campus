@@ -93,3 +93,11 @@ test("exemple chiffré, arbre de décision et simulateur interactif", () => {
   expect(dt.bloc.kind).toBe("preavis");
   expect(dt.etapes[0].dit).toMatch(/interactif/);
 });
+
+test("la voix off annonce le titre de chaque diapositive avec sa première étape, sans le répéter", () => {
+  const mod = { id: "DC1", titre: "Test", resume: "Résumé.", blocs: [{ type: "pieges", puces: ["Oublier la TVA."] }, { type: "schema", kind: "tableau", titre: "Qui émet quoi ?", entetes: ["a"], lignes: [["x"]] }] };
+  const d = construireDiapos(mod, { objectifs: ["Ordonner les documents.", "TVA : la calculer."] });
+  expect(d.find(x => x.id === "objectifs").etapes.map(e => e.dit)).toEqual(["À la fin de ce module, vous saurez : ordonner les documents.", "TVA : la calculer."]);
+  expect(d.find(x => x.titre === "Les pièges à éviter").etapes[0].dit).toBe("Les pièges à éviter. Oublier la TVA.");
+  expect(d.find(x => x.type === "tableau").etapes[0].dit).toBe("Qui émet quoi ?");
+});
