@@ -1,12 +1,12 @@
 // Route /api/courriels (api/courriels.js) avec firebase-admin et Brevo simulés
-const stock = { brevo: null };
-let emailJeton = "admin@accessplus.com";
+const mockStock = { brevo: null };
+let mockEmailJeton = "admin@accessplus.com";
 jest.mock("../../api/_admin", () => ({
   init: () => true,
   admin: {
-    auth: () => ({ verifyIdToken: async () => ({ email: emailJeton, uid: "x" }) }),
+    auth: () => ({ verifyIdToken: async () => ({ email: mockEmailJeton, uid: "x" }) }),
     firestore: () => ({ collection: nom => ({
-      doc: () => ({ get: async () => ({ exists: !!stock.brevo, data: () => stock.brevo }), set: async (d, o) => { stock.brevo = { ...(o && o.merge ? stock.brevo : {}), ...d }; } }),
+      doc: () => ({ get: async () => ({ exists: !!mockStock.brevo, data: () => mockStock.brevo }), set: async (d, o) => { mockStock.brevo = { ...(o && o.merge ? mockStock.brevo : {}), ...d }; } }),
       get: async () => ({ docs: nom === "users" ? [{ id: "u1", data: () => ({ nom: "Grace", mail: "grace@example.com", createdAt: "01/01/2020", lastLogin: Date.now() - 11 * 864e5 }) }] : [] }),
     }) }),
   },
@@ -21,9 +21,9 @@ const rep = () => { const r = { code: 0, corps: null, h: {} }; r.setHeader = (k,
 const appel = async (method, body) => { const r = rep(); await route({ method, body, headers: { authorization: "Bearer t" } }, r); return r; };
 
 test("réservé à l'administrateur", async () => {
-  emailJeton = "apprenant@example.com";
+  mockEmailJeton = "apprenant@example.com";
   expect((await appel("GET")).code).toBe(403);
-  emailJeton = "admin@accessplus.com";
+  mockEmailJeton = "admin@accessplus.com";
 });
 
 test("la clé est vérifiée auprès de Brevo, enregistrée côté serveur et jamais renvoyée", async () => {
@@ -33,13 +33,13 @@ test("la clé est vérifiée auprès de Brevo, enregistrée côté serveur et ja
   expect(r.code).toBe(200);
   expect(r.corps).toMatchObject({ configure: true, fin: "ghij", actif: true, compte: "ecocampus.rdc@gmail.com" });
   expect(JSON.stringify(r.corps)).not.toContain("xkeysib");
-  expect(stock.brevo.cle).toBe("xkeysib-bonne-cle-1234567890abcdefghij");
-  expect(stock.brevo.activeDepuis).toBeTruthy();
+  expect(mockStock.brevo.cle).toBe("xkeysib-bonne-cle-1234567890abcdefghij");
+  expect(mockStock.brevo.activeDepuis).toBeTruthy();
 });
 
 test("aperçu sans envoi, puis e-mails de test depuis contact@", async () => {
   // mise en route ancienne : l'apprenant inactif depuis 11 jours serait relancé
-  stock.brevo.activeDepuis = new Date(Date.now() - 30 * 864e5).toISOString();
+  mockStock.brevo.activeDepuis = new Date(Date.now() - 30 * 864e5).toISOString();
   const a = await appel("POST", { action: "apercu" });
   expect(a.corps.liste).toEqual([expect.objectContaining({ mail: "grace@example.com", type: "j10" })]);
   expect(envoyes).toHaveLength(0);
