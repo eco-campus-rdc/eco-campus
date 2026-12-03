@@ -1,5 +1,5 @@
 // Route serveur /api/voix (api/voix.js) avec firebase-admin et Google simulés
-const mockStockage = {};
+const mockStockage = {}, mockBuckets = [];
 jest.mock("../../api/_admin", () => {
   const fichier = nom => ({
     exists: async () => [!!mockStockage[nom]],
@@ -7,9 +7,10 @@ jest.mock("../../api/_admin", () => {
     save: async buf => { await new Promise(x => setTimeout(x, 5)); mockStockage[nom] = buf; },
   });
   return {
+    BUCKET: "access-plus-consulting.firebasestorage.app",
     init: () => true,
     admin: { credential: { applicationDefault: () => ({ getAccessToken: async () => ({ access_token: "jeton-test", expires_in: 3600 }) }) },
-      storage: () => ({ bucket: () => ({ file: fichier, getFiles: async ({ prefix }) => [Object.keys(mockStockage).filter(n => n.startsWith(prefix)).map(name => ({ name }))] }) }) },
+      storage: () => ({ bucket: nom => { mockBuckets.push(nom); return { file: fichier, getFiles: async ({ prefix }) => [Object.keys(mockStockage).filter(n => n.startsWith(prefix)).map(name => ({ name }))] }; } }) },
   };
 });
 // Traitement du son simulé (testé à part dans src/voix/audio.test.js) : « MP3 » = marqueur + son reçu
@@ -107,4 +108,10 @@ test("bilan : liste des voix déjà rangées, sans rien fabriquer", async () => 
   expect(r.corps.prets.length).toBe(r.corps.nbPrets);
   expect(r.corps.prets.every(k => MANIFESTE.e[k])).toBe(true);
   expect(r.corps.nbPrets).toBeGreaterThan(0);
+});
+
+test("stockage : toujours le bucket « firebasestorage.app » du projet (le nom par défaut des fonctions n'existe pas)", () => {
+  expect(jest.requireActual("../../api/_admin").BUCKET).toBe("access-plus-consulting.firebasestorage.app");
+  expect(mockBuckets.length).toBeGreaterThan(0);
+  expect(new Set(mockBuckets)).toEqual(new Set(["access-plus-consulting.firebasestorage.app"]));
 });

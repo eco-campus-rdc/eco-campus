@@ -9,7 +9,7 @@
 //   (en-tête X-Voix: secours), pour que la voix Gemini soit retentée au prochain appel.
 // - Aucune clé d'API : la fonction utilise l'identité du projet (Firebase) ou le compte de service (Vercel).
 // - Requêtes partielles (Range) gérées : Safari sur iPhone les exige pour lire un fichier audio.
-const { admin, init } = require("./_admin");
+const { admin, init, BUCKET } = require("./_admin");
 const { mp3SansTempsMorts } = require("./_audio");
 const MANIFESTE = require("./_voix-manifeste.json");
 
@@ -73,11 +73,8 @@ async function voixChirp(parts) {
   return Buffer.concat(morceaux);
 }
 
-function nomBucket() {
-  if (process.env.FIREBASE_STORAGE_BUCKET) return process.env.FIREBASE_STORAGE_BUCKET;
-  try { const c = JSON.parse(process.env.FIREBASE_CONFIG || "{}"); if (c.storageBucket) return c.storageBucket; } catch (e) { /* configuration absente */ }
-  return "access-plus-consulting.firebasestorage.app";
-}
+// Stockage du projet (api/_admin.js) : jamais le nom par défaut des fonctions, qui n'existe pas ici
+const nomBucket = () => BUCKET;
 
 // Envoie le MP3, en entier ou la partie demandée (Range: bytes=début-fin)
 function envoyer(req, res, buf, garder = true) {
@@ -117,7 +114,7 @@ module.exports = async (req, res) => {
 
   let fichier = null, buf = null, secours = false, raison = "";
   try { fichier = admin.storage().bucket(nomBucket()).file(`voix/${k}.mp3`); const [existe] = await fichier.exists(); if (existe) [buf] = await fichier.download(); }
-  catch (e) { console.warn("Voix : lecture du cache impossible", e.message); }
+  catch (e) { console.error("Voix : lecture du stockage impossible", e.message); }
   if (!buf) {
     try {
       if (essai) buf = await syntheseGemini(essai);
