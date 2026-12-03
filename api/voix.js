@@ -99,6 +99,16 @@ function envoyer(req, res, buf, garder = true) {
 
 module.exports = async (req, res) => {
   if (req.method !== "GET" && req.method !== "HEAD") return res.status(405).json({ ok: false });
+  // GET /api/voix?bilan=1 : clés déjà rangées dans le stockage (empreintes seulement), pour suivre la pré-génération
+  if (req.query && req.query.bilan === "1") {
+    res.setHeader("Cache-Control", "no-store");
+    try {
+      if (!init()) return res.status(503).json({ ok: false });
+      const [fichiers] = await admin.storage().bucket(nomBucket()).getFiles({ prefix: `voix/${MANIFESTE.version}-` });
+      const prets = fichiers.map(f => f.name.slice(5, -4)).filter(x => MANIFESTE.e[x]);
+      return res.status(200).json({ ok: true, version: MANIFESTE.version, total: Object.keys(MANIFESTE.e).length, nbPrets: prets.length, prets });
+    } catch (e) { return res.status(500).json({ ok: false, raison: e.message }); }
+  }
   const k = String((req.query && req.query.k) || "").slice(0, 80);
   const parts = MANIFESTE.e[k], essai = (MANIFESTE.essais || {})[k];
   if (!parts && !essai) { res.setHeader("Cache-Control", "public, max-age=600"); return res.status(404).json({ ok: false, raison: "Texte inconnu." }); }

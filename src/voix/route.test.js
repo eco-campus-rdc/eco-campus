@@ -9,7 +9,7 @@ jest.mock("../../api/_admin", () => {
   return {
     init: () => true,
     admin: { credential: { applicationDefault: () => ({ getAccessToken: async () => ({ access_token: "jeton-test", expires_in: 3600 }) }) },
-      storage: () => ({ bucket: () => ({ file: fichier }) }) },
+      storage: () => ({ bucket: () => ({ file: fichier, getFiles: async ({ prefix }) => [Object.keys(mockStockage).filter(n => n.startsWith(prefix)).map(name => ({ name }))] }) }) },
   };
 });
 // Traitement du son simulé (testé à part dans src/voix/audio.test.js) : « MP3 » = marqueur + son reçu
@@ -98,4 +98,13 @@ test("échantillon Gemini : une seule synthèse avec le modèle, la voix et la c
   expect(corps[0].voice).toMatchObject({ name: "Orus", modelName: "gemini-2.5-flash-tts", languageCode: "fr-FR" });
   expect(corps[0].input.prompt).toMatch(/accent anglais/);
   expect(corps[0].input.text).toMatch(/get in .* She got in the taxi/);
+});
+
+test("bilan : liste des voix déjà rangées, sans rien fabriquer", async () => {
+  const r = rep(); await route({ method: "GET", query: { bilan: "1" }, headers: {} }, r);
+  expect(r.code).toBe(200); expect(appels).toHaveLength(0);
+  expect(r.corps.total).toBe(Object.keys(MANIFESTE.e).length);
+  expect(r.corps.prets.length).toBe(r.corps.nbPrets);
+  expect(r.corps.prets.every(k => MANIFESTE.e[k])).toBe(true);
+  expect(r.corps.nbPrets).toBeGreaterThan(0);
 });
