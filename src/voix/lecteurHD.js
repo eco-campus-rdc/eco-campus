@@ -29,16 +29,18 @@ export function jouerHD(texte, mode, fin, { vitesse = 1, secours } = {}) {
   let fait = false, annulerSecours = null;
   const detacher = () => { clearTimeout(minuteur); a.onended = null; a.onerror = null; a.onplaying = null; };
   const finir = () => { if (fait) return; fait = true; detacher(); fin(); };
-  const basculer = () => {
+  // erreur : fichier indisponible pour la séance ; simple lenteur (voix en cours de fabrication) : retentée à la prochaine écoute
+  const basculer = (lent = false) => {
     if (fait) return;
-    absentes.add(k); detacher();
+    if (!lent) absentes.add(k);
+    detacher();
     try { a.pause(); a.removeAttribute("src"); a.load(); } catch (e) { /* lecteur déjà arrêté */ }
     annulerSecours = secours ? secours(() => { if (!fait) { fait = true; fin(); } }) : (finir(), null);
   };
   a.onended = finir;
-  a.onerror = basculer;
+  a.onerror = () => basculer();
   a.onplaying = () => clearTimeout(minuteur);
-  const minuteur = setTimeout(() => { if (a.readyState < 3) basculer(); }, DELAI_MAX_MS);
+  const minuteur = setTimeout(() => { if (a.readyState < 3) basculer(true); }, DELAI_MAX_MS);
   a.src = urlVoix(mode, texte);
   a.playbackRate = vitesse || 1;
   try {

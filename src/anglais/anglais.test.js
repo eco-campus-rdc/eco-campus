@@ -144,7 +144,7 @@ test("diaporama tout en anglais : chaque module a sa version anglaise, sans trad
     const d = construireDiapos(me, { parcours: "English · phrasal verbs", objectifs: a.objectifs, textes: TEXTES_EN });
     expect(d.map(x => x.titre)).toEqual(expect.arrayContaining(["Key points", "Common mistakes", "By the end of this module, you will be able to", "Well done!"]));
     const fiche = d.find(x => x.type === "fiches").etapes[0];
-    expect(fiche.dit).toBe(`${m.fiches[0].v}. ${a.defs[m.fiches[0].v]}`);
+    expect(fiche.dit.endsWith(`${m.fiches[0].v}. ${a.defs[m.fiches[0].v]}`)).toBe(true); // précédé du titre de la diapositive
     expect(d[0].etapes[0].dit).toMatch(/^English · phrasal verbs\. Module \d: /);
   });
   // le français reste la langue par défaut

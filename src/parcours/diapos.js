@@ -89,7 +89,20 @@ export function construireDiapos(mod, { parcours = "", objectifs = [], textes = 
     etapes: objectifs.map(o => ({ dit: point(o), texte: o })) });
   (mod.blocs || []).forEach((b, i) => diapos.push(...diaposDuBloc(b, i, T)));
   diapos.push({ id: "fin", type: "fin", titre: T.finTitre, texte: T.finTexte, ico: "confetti", etapes: [{ dit: T.finDit }] });
-  return diapos.filter(d => d.etapes.length);
+  return diapos.filter(d => d.etapes.length).map(d => annoncerTitre(d, T));
+}
+
+// La voix off annonce le titre de la diapositive avec sa première étape (une seule lecture, pas de blanc entre les deux),
+// sauf s'il est déjà dit (tableau, arbre, caricature…) ; les animations restent calées sur leur scène.
+const simple = t => net(t).toLowerCase().replace(/^caricature\s*:\s*/, "").replace(/[^a-z0-9à-ÿ]+/g, " ").trim();
+function annoncerTitre(d, T) {
+  if (["couverture", "fin", "animation"].includes(d.type) || !net(d.titre)) return d;
+  const [e, ...reste] = d.etapes;
+  if (simple(e.dit).includes(simple(d.titre))) return d;
+  const dit = /[:：]$/.test(net(d.titre)) || d.id === "objectifs"
+    ? `${net(d.titre).replace(/\s*:$/, "")}${T.deuxPoints}${net(e.dit).replace(/^\p{Lu}(?!\p{Lu})/u, c => c.toLowerCase())}`
+    : `${point(d.titre)} ${net(e.dit)}`;
+  return { ...d, etapes: [{ ...e, dit }, ...reste] };
 }
 
 // Position globale (progression de 0 à 1) d'après la diapositive et l'étape en cours
