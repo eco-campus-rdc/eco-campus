@@ -45,6 +45,12 @@ async function demander(k) {
 }
 
 (async () => {
+  // Garde-fou : sans stockage, chaque voix fabriquée serait perdue (et facturée) ; on n'envoie aucune demande.
+  try {
+    const b = await (await fetch(`${SITE}/api/voix?bilan=1`, { signal: AbortSignal.timeout(60000) })).json();
+    if (!b.ok) { console.log(`Stockage des voix indisponible (${b.raison}) : pré-génération annulée.`, JSON.stringify(b.buckets || "")); process.exit(1); }
+    console.log(`Déjà prêts : ${b.nbPrets} / ${b.total}.`);
+  } catch (e) { console.log(`Bilan du stockage impossible (${e.message}) : pré-génération annulée.`); process.exit(1); }
   console.log(`Pré-génération de ${cles.length} passages sur ${SITE} (${PARALLELE} en parallèle)…`);
   let i = 0, ok = 0, fabriques = 0, reportes = 0, echecs = [];
   async function ouvrier() {

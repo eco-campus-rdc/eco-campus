@@ -104,7 +104,12 @@ module.exports = async (req, res) => {
       const [fichiers] = await admin.storage().bucket(nomBucket()).getFiles({ prefix: `voix/${MANIFESTE.version}-` });
       const prets = fichiers.map(f => f.name.slice(5, -4)).filter(x => MANIFESTE.e[x]);
       return res.status(200).json({ ok: true, version: MANIFESTE.version, total: Object.keys(MANIFESTE.e).length, nbPrets: prets.length, prets });
-    } catch (e) { return res.status(500).json({ ok: false, raison: e.message }); }
+    } catch (e) {
+      // stockage introuvable : on liste ceux du projet pour trouver le bon nom
+      let buckets = null;
+      try { const [L] = await admin.storage().bucket(nomBucket()).storage.getBuckets(); buckets = L.map(b => b.name); } catch (e2) { buckets = `liste impossible : ${e2.message}`; }
+      return res.status(500).json({ ok: false, raison: e.message, bucket: nomBucket(), buckets });
+    }
   }
   const k = String((req.query && req.query.k) || "").slice(0, 80);
   const parts = MANIFESTE.e[k], essai = (MANIFESTE.essais || {})[k];
@@ -112,12 +117,15 @@ module.exports = async (req, res) => {
   try { if (!init()) return res.status(503).json({ ok: false, raison: "Serveur non configuré." }); }
   catch (e) { return res.status(500).json({ ok: false, raison: "Configuration invalide." }); }
 
-  let fichier = null, buf = null, secours = false, raison = "";
+  let fichier = null, buf = null, secours = false, raison = "", stockageOk = true;
   try { fichier = admin.storage().bucket(nomBucket()).file(`voix/${k}.mp3`); const [existe] = await fichier.exists(); if (existe) [buf] = await fichier.download(); }
-  catch (e) { console.error("Voix : lecture du stockage impossible", e.message); }
+  catch (e) { console.error("Voix : lecture du stockage impossible", e.message); stockageOk = false; fichier = null; }
   if (!buf) {
     try {
       if (essai) buf = await syntheseGemini(essai);
+      // Stockage indisponible : la voix Gemini ne pourrait pas être gardée et serait refacturée à chaque écoute ;
+      // on sert la voix Chirp (peu coûteuse) sans la garder.
+      else if (!stockageOk) { secours = true; raison = "stockage"; buf = await voixChirp(parts); }
       else if (MANIFESTE.voix.modele) {
         try { buf = await voixGemini(parts); }
         catch (e) {
