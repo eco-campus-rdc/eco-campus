@@ -1,6 +1,6 @@
 name: Voix HD des cours
 
-# Pré-génère les voix HD (Google Chirp 3 HD) de tous les passages des cours, pour qu'aucun apprenant n'attende
+# Pré-génère les voix HD (Gemini 2.5 Pro TTS, voix Orus) de tous les passages des cours, pour qu'aucun apprenant n'attende
 # la fabrication d'une voix à la première écoute. Lancée automatiquement après chaque déploiement Firebase réussi
 # (seuls les passages nouveaux ou modifiés sont fabriqués), ou à la main : Actions › Voix HD des cours › Run workflow.
 on:
@@ -18,7 +18,7 @@ jobs:
   prechauffer:
     if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 300
     steps:
       - uses: actions/checkout@v4
         with:
@@ -38,4 +38,4 @@ jobs:
         run: node scripts/prechauffer-voix.js
         env:
           SITE: https://ecocampus-rdc.com
-          PARALLELE: "4"
+          PARALLELE: "6"

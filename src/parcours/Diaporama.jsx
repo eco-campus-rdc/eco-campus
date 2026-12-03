@@ -158,7 +158,7 @@ export default function Diaporama({K,mob,mod,parcours,col,onFermer,onFin,onEval,
 
   // Lecture automatique : on dit l'étape, puis on passe à la suivante (voix finie ET animation arrivée)
   const avancerSiPret=useRef(()=>{});
-  avancerSiPret.current=()=>{if(joue&&voixFinie.current&&animFinie.current){if(d.interactif){sJoue(false);return;}const j=jeton.current;attente.current=setTimeout(()=>{if(j===jeton.current)suivant();},k+1<d.etapes.length?450:900);}};
+  avancerSiPret.current=()=>{if(joue&&voixFinie.current&&animFinie.current){if(d.interactif){sJoue(false);return;}const j=jeton.current;attente.current=setTimeout(()=>{if(j===jeton.current)suivant();},k+1<d.etapes.length?300:650);}};
   useEffect(()=>{
     if(!joue||!e)return;
     const j=++jeton.current;voixFinie.current=false;animFinie.current=d.type!=="animation";
