@@ -105,7 +105,7 @@ module.exports = async (req, res) => {
   try { if (!init()) return res.status(503).json({ ok: false, raison: "Serveur non configuré." }); }
   catch (e) { return res.status(500).json({ ok: false, raison: "Configuration invalide." }); }
 
-  let fichier = null, buf = null, secours = false;
+  let fichier = null, buf = null, secours = false, raison = "";
   try { fichier = admin.storage().bucket(nomBucket()).file(`voix/${k}.mp3`); const [existe] = await fichier.exists(); if (existe) [buf] = await fichier.download(); }
   catch (e) { console.warn("Voix : lecture du cache impossible", e.message); }
   if (!buf) {
@@ -113,14 +113,19 @@ module.exports = async (req, res) => {
       if (essai) buf = await syntheseGemini(essai);
       else if (MANIFESTE.voix.modele) {
         try { buf = await voixGemini(parts); }
-        catch (e) { console.warn("Voix : Gemini indisponible, voix de secours", k, e.message); secours = true; buf = await voixChirp(parts); }
+        catch (e) {
+          console.warn("Voix : Gemini indisponible, voix de secours", k, e.message);
+          secours = true; raison = e.status ? String(e.status) : e.name === "TimeoutError" ? "delai" : "erreur";
+          buf = await voixChirp(parts);
+        }
       } else buf = await voixChirp(parts);
     } catch (e) {
       console.error("Voix : synthèse impossible", e.message);
       res.setHeader("Cache-Control", "no-store");
       return res.status(502).json({ ok: false, raison: "Synthèse vocale indisponible.", detail: essai ? String(e.message).slice(0, 300) : undefined });
     }
-    if (secours) { res.setHeader("X-Voix", "secours"); res.setHeader("Cache-Control", "no-store"); return envoyer(req, res, buf, false); }
+    // X-Voix-Raison : code renvoyé par Gemini (429 = quota par minute atteint), pour le bilan de la pré-génération
+    if (secours) { res.setHeader("X-Voix", "secours"); res.setHeader("X-Voix-Raison", raison); res.setHeader("Cache-Control", "no-store"); return envoyer(req, res, buf, false); }
     // Rangement attendu AVANT la réponse : une fois la réponse partie, la fonction est mise en veille et un rangement
     // lancé en arrière-plan n'aboutit pas (chaque écoute refabriquait alors la voix, et la refacturait).
     if (fichier) {
