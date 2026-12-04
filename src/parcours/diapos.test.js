@@ -12,14 +12,14 @@ import { CFG_EF } from "../eduf/Eduf";
 import { CFG_SYS1 } from "../syscohada/SyscohadaN1";
 import { CFG_BQ } from "../banque/Banque";
 import { CFG_SYC } from "../sycebnl/Sycebnl";
-import { SCHEMAS } from "../fiscal/CodeImpots";
+import { SCHEMAS, CFG_FISC } from "../fiscal/CodeImpots";
 import { CFG_ANGLAIS } from "../anglais/Anglais";
 import { CFG_FIN } from "../finance/FinanceEntreprise";
 
-const AVEC = [CFG_COMMERCE, CFG_GESTION, CFG_MINES, CFG_ETH, CFG_DT, CFG_IFRS, CFG_EF, CFG_SYS1, CFG_ANGLAIS, CFG_BQ, CFG_SYC, CFG_FIN];
+const AVEC = [CFG_COMMERCE, CFG_GESTION, CFG_MINES, CFG_ETH, CFG_DT, CFG_IFRS, CFG_EF, CFG_SYS1, CFG_ANGLAIS, CFG_BQ, CFG_SYC, CFG_FIN, CFG_FISC];
 
 test("le diaporama commenté n'est activé que sur les parcours choisis", () => {
-  expect(AVEC.map(c => c.id)).toEqual(["COMM", "GEST", "MINES", "ETHIQ", "DTRAV", "IFRS", "EDUF", "SYS-N1", "ANG", "BANQUE", "SYCEBNL", "FIN"]);
+  expect(AVEC.map(c => c.id)).toEqual(["COMM", "GEST", "MINES", "ETHIQ", "DTRAV", "IFRS", "EDUF", "SYS-N1", "ANG", "BANQUE", "SYCEBNL", "FIN", "FISC"]);
   AVEC.forEach(c => expect(c.diaporama).toBe(true));
 });
 
@@ -30,6 +30,9 @@ test("découpage de l'essentiel en groupes de phrases", () => {
   expect(decouper("Une phrase assez longue pour tenir seule. Une deuxième phrase assez longue aussi.", 50)).toEqual(["Une phrase assez longue pour tenir seule.", "Une deuxième phrase assez longue aussi."]);
   expect(decouper("Le contrat est écrit (art. 1er). La période d'essai est limitée à six mois au maximum.", 30)).toEqual(["Le contrat est écrit (art. 1er).", "La période d'essai est limitée à six mois au maximum."]);
   expect(decouper("")).toEqual([]);
+  // un point non suivi d'une espace (O.-L., 1.5) ne coupe pas la phrase et rien n'est perdu
+  expect(decouper("Le régime est fixé par l'O.-L. n° 13/006 de 2013. Le taux reste de 1.5 % sur le chiffre.", 1000)).toEqual(["Le régime est fixé par l'O.-L. n° 13/006 de 2013. Le taux reste de 1.5 % sur le chiffre."]);
+  expect(decouper("Le régime est fixé par l'O.-L. n° 13/006 de 2013. Le taux reste de 1.5 % sur le chiffre.", 60)).toEqual(["Le régime est fixé par l'O.-L. n° 13/006 de 2013.", "Le taux reste de 1.5 % sur le chiffre."]);
 });
 
 test("chaque module : couverture, objectifs, contenu, fin ; chaque étape a un texte dit", () => {

@@ -21,6 +21,7 @@ import{useLecture,dureeMinLecture,FinLecon,allerFinLecon}from"../parcours/lectur
 import{SEUIL_ELEMENT,etatParcours}from"../attest/regles";
 import{CarteExamenFinal,ExamenFinal}from"../parcours/ExamenFinal";
 import Etape from"../parcours/Etape";
+import Diaporama from"../parcours/Diaporama";
 
 // ══════════════════ CODE DES IMPÔTS RDC EXPLIQUÉ ══════════════════
 // 15 modules (src/fiscal/modules : Code des impôts mis à jour au 31 mars 2021, TVA pratique, import-export, paie, facture normalisée, IRPP et IS) : leçon structurée en blocs,
@@ -30,6 +31,8 @@ import Etape from"../parcours/Etape";
 // par rapport à l'essai précédent, avec les propositions mélangées (voir tirage.js).
 const NB_Q=10;
 export const cleScore=id=>`FISC-${id}`;
+// Pour les voix HD (src/voix/manifeste.js) et le diaporama commenté (src/parcours/Diaporama.jsx)
+export const CFG_FISC={id:"FISC",modules:MODULES_FISC,audio:texteModuleFiscal,diaporama:true,hero:{kicker:"Fiscalité congolaise"}};
 const fmt=v=>Math.round(v).toLocaleString("fr-FR").replace(/ | /g," ");
 const fmtFC=v=>`${v<0?"− ":""}${fmt(Math.abs(v))} FC`;
 
@@ -348,7 +351,7 @@ export function Qcm({K,mod,db,uid,ancien,onFin,onResultat,tempsEcoule=false,cle=
 // examen final de 40 questions quand les 15 modules sont réussis avec une moyenne d'au moins 80 %.
 // apercu : administrateur ou formateur, tout est ouvert.
 export default function CodeImpots({K,mob,db,uid,scores={},progress={},ok,onSub,onGo,apercu=false}){
-  const[open,sOpen]=useState(null),[mode,sMode]=useState("lecon"),[loc,sLoc]=useState({});
+  const[open,sOpen]=useState(null),[mode,sMode]=useState("lecon"),[loc,sLoc]=useState({}),[diapo,sDiapo]=useState(false);
   const tous=useMemo(()=>({...scores,...loc}),[scores,loc]);
   const sc=id=>tous[cleScore(id)];
   const etat=useMemo(()=>etatParcours("FISC",[],{scores:tous}),[tous]);
@@ -359,7 +362,7 @@ export default function CodeImpots({K,mob,db,uid,scores={},progress={},ok,onSub,
   const lect=useLecture({db,uid,cle:mod?cleScore(mod.id):null,progress,scores:tous,minSec:minLecture,libre:apercu});
   const acces=m=>apercu||ok||m.libre;
   const ouvertP=m=>apercu||el(m.id).ouvert;
-  const aller=m=>{if(!acces(m)){onSub&&onSub();return;}if(!ouvertP(m))return;sOpen(m.id);sMode("lecon");};
+  const aller=m=>{if(!acces(m)){onSub&&onSub();return;}if(!ouvertP(m))return;sOpen(m.id);sMode("lecon");sDiapo(false);};
   useEffect(()=>{window.scrollTo({top:0,behavior:"smooth"});},[open,mode]);
   const valides=etat.nReussis;
   const pcts=MODULES_FISC.map(m=>sc(m.id)?.pct).filter(x=>x!=null);
@@ -369,7 +372,7 @@ export default function CodeImpots({K,mob,db,uid,scores={},progress={},ok,onSub,
   if(mod){
     const idx=MODULES_FISC.indexOf(mod),prev=MODULES_FISC[idx-1],next=MODULES_FISC[idx+1],s=sc(mod.id);
     return <div style={{maxWidth:820,margin:"0 auto",animation:"fadeIn .3s ease"}}>
-      <button onClick={()=>{sOpen(null);sMode("lecon");}} className="bt" style={{background:"none",border:"none",color:K.t2,fontSize:14,fontWeight:700,cursor:"pointer",display:"flex",alignItems:"center",gap:5,marginBottom:10,fontFamily:"'Outfit',sans-serif",padding:0}}>
+      <button onClick={()=>{sOpen(null);sMode("lecon");sDiapo(false);}} className="bt" style={{background:"none",border:"none",color:K.t2,fontSize:14,fontWeight:700,cursor:"pointer",display:"flex",alignItems:"center",gap:5,marginBottom:10,fontFamily:"'Outfit',sans-serif",padding:0}}>
         <i className="ti ti-arrow-left" style={{fontSize:16}}/>Tous les modules</button>
       <div style={{background:`linear-gradient(135deg,${mod.col},${mod.col}CC)`,borderRadius:18,padding:mob?"18px 16px":"22px 24px",color:"#fff",marginBottom:14,position:"relative",overflow:"hidden"}}>
         <i className={`ti ti-${mod.ico}`} style={{position:"absolute",right:-8,bottom:-16,fontSize:110,opacity:.12}}/>
@@ -379,9 +382,13 @@ export default function CodeImpots({K,mob,db,uid,scores={},progress={},ok,onSub,
         <div style={{display:"flex",gap:8,marginTop:12,flexWrap:"wrap"}}>
           {[["lecon","book-2","Leçon"],["qcm","checklist",`QCM · ${Math.min(NB_Q,mod.qcm.length)} questions`]].map(([k,ic,l])=><button key={k} onClick={()=>k==="qcm"&&!lect.lu?(mode==="lecon"?allerFinLecon():sMode("lecon")):sMode(k)} className="bt" style={{background:mode===k?"#fff":"rgba(255,255,255,.16)",color:mode===k?mod.col:"#fff",border:"1px solid rgba(255,255,255,.35)",borderRadius:99,padding:"7px 13px",fontWeight:800,fontSize:13,cursor:"pointer",fontFamily:"'Outfit',sans-serif",display:"flex",alignItems:"center",gap:5}}>
             <i className={`ti ti-${k==="qcm"&&!lect.lu?"lock":ic}`} style={{fontSize:14}}/>{l}</button>)}
+          <button onClick={()=>sDiapo(true)} className="bt" style={{background:"#FBBF24",color:"#1F2937",border:"1px solid rgba(255,255,255,.35)",borderRadius:99,padding:"7px 13px",fontWeight:800,fontSize:13,cursor:"pointer",fontFamily:"'Outfit',sans-serif",display:"flex",alignItems:"center",gap:5}}>
+            <i className="ti ti-presentation" style={{fontSize:14}}/>Diaporama commenté</button>
           {s&&<span style={{background:"rgba(255,255,255,.16)",borderRadius:99,padding:"7px 12px",fontWeight:800,fontSize:13}}>Meilleur score : {s.pct} %</span>}
         </div>
       </div>
+      {diapo&&<Diaporama K={K} mob={mob} mod={mod} parcours={CFG_FISC.hero.kicker} col={mod.col} onFermer={()=>sDiapo(false)}
+        onFin={sec=>{if(sec>=minLecture)lect.valider();}} onEval={()=>{sDiapo(false);if(lect.lu||apercu)sMode("qcm");}}/>}
       {mode==="lecon"?<>
         <ObjectifsModule K={K} mod={mod}/>
         <div style={{marginBottom:14}}><LecteurAudio K={K} segments={segsLecon} titre="Écouter la leçon"/></div>

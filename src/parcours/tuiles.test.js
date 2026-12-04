@@ -13,9 +13,10 @@ import { CFG_BQ } from "../banque/Banque";
 import { CFG_SYC } from "../sycebnl/Sycebnl";
 import { CFG_ANGLAIS } from "../anglais/Anglais";
 import { CFG_FIN } from "../finance/FinanceEntreprise";
+import { CFG_FISC } from "../fiscal/CodeImpots";
 
 test("la mention « Diaporama » des tuiles suit la configuration des parcours", () => {
-  const cfgs = [CFG_COMMERCE, CFG_GESTION, CFG_MINES, CFG_ETH, CFG_DT, CFG_IFRS, CFG_EF, CFG_SYS1, CFG_BQ, CFG_SYC, CFG_ANGLAIS, CFG_FIN];
+  const cfgs = [CFG_COMMERCE, CFG_GESTION, CFG_MINES, CFG_ETH, CFG_DT, CFG_IFRS, CFG_EF, CFG_SYS1, CFG_BQ, CFG_SYC, CFG_ANGLAIS, CFG_FIN, CFG_FISC];
   expect(cfgs.filter(c => c.diaporama).map(c => c.id).sort()).toEqual([...AVEC_DIAPORAMA].sort());
 });
 
@@ -33,8 +34,8 @@ test("tuiles de la rubrique « Parcours métier » de l'administrateur", () => {
   expect(t.map(x => x.k)).toEqual(g.vues.map(v => v[0]));
   t.forEach(x => { expect(x.col).toMatch(/^#[0-9A-F]{6}$/i); expect(x.titre).toBeTruthy(); expect(x.sous).toBeTruthy(); });
   expect(t.find(x => x.k === "dcom")).toMatchObject({ col: FORMATIONS.find(f => f.id === "COMM").col, badge: 2, diaporama: true, sous: "6 modules · certifiant" });
-  ["banq", "syc", "fin"].forEach(k => expect(t.find(x => x.k === k).diaporama).toBe(true));
-  expect(t.find(x => x.k === "fisc").diaporama).toBe(false);
+  ["banq", "syc", "fin", "fisc"].forEach(k => expect(t.find(x => x.k === k).diaporama).toBe(true));
+  expect(t.find(x => x.k === "ef").diaporama).toBe(false);
   expect(t.find(x => x.k === "parcs")).toMatchObject({ sous: "Ressource découverte", diaporama: false });
   // les deux niveaux SYSCOHADA en tête de la grille
   expect(t.slice(0, 2).map(x => x.k)).toEqual(["sysn1", "sysn2"]);

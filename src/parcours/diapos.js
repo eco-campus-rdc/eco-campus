@@ -11,7 +11,7 @@ const fc = n => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
 
 // Découpe un texte en groupes de phrases (au plus « max » caractères par groupe)
 export function decouper(texte, max = 260) {
-  const brutes = (String(texte || "").replace(/\s+/g, " ").trim().match(/[^.!?]+(?:[.!?]+|$)(?=\s|$)/g) || []).map(s => s.trim()).filter(Boolean);
+  const brutes = (String(texte || "").replace(/\s+/g, " ").trim().match(/(?:[^.!?]|[.!?]+(?=\S))+[.!?]*(?=\s|$)/g) || []).map(s => s.trim()).filter(Boolean);
   // pas de coupure après une abréviation (« art. 1er », « al. 2 », « n° », « etc. ») ni de fragment trop court
   const phrases = [];
   for (const p of brutes) {
@@ -21,7 +21,9 @@ export function decouper(texte, max = 260) {
   }
   const out = [];
   let cur = "";
-  for (const p of phrases) {
+  // une phrase très longue (énumération) est coupée aux points-virgules
+  const morceaux = phrases.flatMap(p => p.length <= 500 ? [p] : p.split(/(?<=;)\s+/));
+  for (const p of morceaux) {
     if (cur && (cur + " " + p).length > max) { out.push(cur); cur = p; } else cur = cur ? `${cur} ${p}` : p;
   }
   if (cur) out.push(cur);
@@ -36,7 +38,7 @@ const ecritureDite = e => {
 };
 
 // Libellés des diapositives (français par défaut ; anglais : src/anglais/english.js, TEXTES_EN)
-export const TEXTES_FR = { module: "Module", essentiel: "L'essentiel", retenir: "À retenir", pieges: "Les pièges à éviter", objectifs: "À la fin de ce module, vous saurez",
+export const TEXTES_FR = { module: "Module", essentiel: "L'essentiel", retenir: "À retenir", maj: "Mise à jour des textes", pieges: "Les pièges à éviter", objectifs: "À la fin de ce module, vous saurez",
   finTitre: "Félicitations !", finTexte: "Vous avez terminé ce module en diaporama. Validez maintenant vos acquis avec l'évaluation.",
   finDit: "Félicitations ! Vous avez terminé ce module en diaporama. Passez maintenant à l'évaluation pour valider vos acquis.", traduction: true, deuxPoints: " : " };
 
@@ -50,7 +52,9 @@ function diaposDuBloc(b, i, T = TEXTES_FR) {
   if (b.type === "exemple") return [{ id, type: "exemple", titre: b.titre || "Exemple chiffré", ico: "calculator", enonce: b.enonce, lignes: b.lignes || [], conclusion: b.conclusion,
     etapes: [...(b.enonce ? [{ dit: net(b.enonce), partie: "enonce", ligne: -1 }] : []),
       ...(b.lignes || []).map(([l, v], j) => ({ dit: `${net(l).replace(/^[−=+-]\s*/, "")} : ${fc(Math.abs(v))} FC.`, partie: "ligne", ligne: j })),
-      ...(b.conclusion ? [{ dit: net(b.conclusion), partie: "conclusion", ligne: (b.lignes || []).length }] : [])] }];
+      ...(b.conclusion ? (net(b.conclusion).length > 500 ? decouper(b.conclusion) : [b.conclusion]).map(c => ({ dit: net(c), partie: "conclusion", ligne: (b.lignes || []).length })) : [])] }];
+  // Mise à jour des textes (Code des impôts) : ce qui a changé et ce qui reste en vigueur
+  if (b.type === "maj") return [{ id, type: "liste", titre: T.maj, ico: "refresh-alert", ton: "alerte", etapes: decouper(b.texte).map(p => ({ dit: net(p), texte: p })) }];
   if (b.type === "pieges") return [{ id, type: "liste", titre: T.pieges, ico: "alert-triangle", ton: "alerte", etapes: (b.puces || []).map(p => ({ dit: point(p), texte: p })) }];
   if (b.type !== "schema") return [];
   const titre = b.titre || "";
