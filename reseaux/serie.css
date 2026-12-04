@@ -1,0 +1,16 @@
+/* Charte commune des posts de la série hebdomadaire (même base que post1.html) */
+html,body{margin:0;width:1080px;height:1350px;overflow:hidden}
+.f{position:relative;width:1080px;height:1350px;background:linear-gradient(160deg,#001433 0%,#0A2A5C 60%,#13336b 100%);font-family:'Outfit',sans-serif;color:#fff;overflow:hidden;box-sizing:border-box;padding:72px 80px 0}
+.deco{position:absolute;right:-140px;top:420px;width:640px;opacity:.07;filter:brightness(0) invert(1)}
+.haut{display:flex;align-items:center;justify-content:space-between}
+.logo{height:78px}
+.jour{font-size:22px;font-weight:800;letter-spacing:2px;text-transform:uppercase;background:rgba(251,191,36,.16);border:1px solid rgba(251,191,36,.5);color:#FBBF24;border-radius:99px;padding:10px 22px}
+.kick{margin-top:44px;font-size:25px;font-weight:800;letter-spacing:3px;text-transform:uppercase;color:#FBBF24}
+h1{font-family:'Fraunces',serif;font-size:62px;line-height:1.08;margin:14px 0 18px}
+h1 b{color:#FBBF24}
+.sous{font-size:29px;line-height:1.42;opacity:.92;max-width:900px}
+.cta{position:absolute;left:80px;right:80px;bottom:84px;display:flex;align-items:center;justify-content:space-between;background:#FBBF24;color:#0A2A5C;border-radius:24px;padding:26px 38px}
+.cta .a{font-size:29px;font-weight:800;line-height:1.2}
+.cta .b{font-size:34px;font-weight:800}
+.bande{position:absolute;left:0;right:0;bottom:0;height:14px;background:linear-gradient(90deg,#8B0A1E,#B7791F,#FBBF24)}
+.src{position:absolute;left:80px;right:80px;bottom:44px;font-size:19px;opacity:.6}

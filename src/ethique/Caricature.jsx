@@ -1,4 +1,5 @@
 import React from"react";
+import{Perso,PEAUX,ENCRE,VieContext,geste}from"./Perso";
 // Texte avec **gras** (défini ici : CodeImpots.jsx importe ce fichier, on évite l'import circulaire)
 const T=({t})=>{const p=String(t||"").split("**");return <>{p.map((x,i)=>i%2?<b key={i}>{x}</b>:<React.Fragment key={i}>{x}</React.Fragment>)}</>;};
 
@@ -8,38 +9,7 @@ const T=({t})=>{const p=String(t||"").split("**");return <>{p.map((x,i)=>i%2?<b 
 // - dilemme : cas pratique, options avec arguments pour et contre, question de réflexion.
 // Dessins SVG en couleurs fixes (une vignette reste claire, en thème clair comme sombre).
 
-const PEAUX=["#8D5524","#6B3E1F","#A0662E","#5A3214"];
-const ENCRE="#1F2937";
-
-// Personnage debout, pieds en (x, y). expr : content | inquiet | malin | neutre | choque | sevère ; bras : bas | tend | leve | pointe | dos | porte
-function Perso({x,y,s=1,peau=0,haut="#2563EB",bas="#1F2937",expr="neutre",bras="bas",cravate,lunettes,foulard,miroir}){
-  const P=PEAUX[peau%PEAUX.length];
-  const bouche={content:"M-7,4 Q0,11 7,4",inquiet:"M-7,8 Q0,2 7,8",malin:"M-6,6 Q2,10 8,3",neutre:"M-6,6 L6,6",choque:null,severe:"M-7,7 L7,5"}[expr];
-  const brasG="M-18,-78 L-26,-46",brasD={bas:"M18,-78 L26,-46",tend:"M18,-78 L50,-70",leve:"M18,-78 L30,-112",pointe:"M18,-78 L52,-88",dos:"M18,-78 L4,-52",porte:"M18,-78 L36,-60"}[bras]||"M18,-78 L26,-46";
-  return <g transform={`translate(${x} ${y}) scale(${miroir?-s:s} ${s})`}>
-    <rect x={-14} y={-40} width={11} height={40} rx={4} fill={bas}/><rect x={3} y={-40} width={11} height={40} rx={4} fill={bas}/>
-    <rect x={-17} y={-3} width={16} height={6} rx={3} fill={ENCRE}/><rect x={1} y={-3} width={16} height={6} rx={3} fill={ENCRE}/>
-    <path d={brasG} stroke={haut} strokeWidth={9} strokeLinecap="round"/>
-    <path d={brasD} stroke={haut} strokeWidth={9} strokeLinecap="round"/>
-    <rect x={-20} y={-86} width={40} height={50} rx={14} fill={haut}/>
-    {cravate&&<path d="M0,-84 L-4,-76 L0,-56 L4,-76 Z" fill={cravate}/>}
-    {foulard&&<path d="M-12,-86 Q0,-76 12,-86 L10,-80 Q0,-72 -10,-80 Z" fill={foulard}/>}
-    <circle cx={-26} cy={-46} r={5} fill={P}/>
-    <circle cx={brasD.split("L")[1].split(",")[0]*1} cy={brasD.split(",")[2]*1} r={5} fill={P}/>
-    <rect x={-6} y={-92} width={12} height={10} fill={P}/>
-    <circle cx={0} cy={-106} r={18} fill={P}/>
-    <path d="M-17,-112 Q-14,-127 0,-126 Q15,-127 17,-112 Q9,-120 0,-119 Q-9,-120 -17,-112 Z" fill="#111827"/>
-    <g transform="translate(0 -106)">
-      {expr==="malin"?<><path d="M-9,-6 L-3,-4" stroke={ENCRE} strokeWidth={2}/><path d="M3,-7 L9,-9" stroke={ENCRE} strokeWidth={2}/></>
-        :expr==="severe"?<><path d="M-10,-7 L-3,-4" stroke={ENCRE} strokeWidth={2}/><path d="M3,-4 L10,-7" stroke={ENCRE} strokeWidth={2}/></>
-        :expr==="inquiet"?<><path d="M-10,-5 L-3,-8" stroke={ENCRE} strokeWidth={2}/><path d="M3,-8 L10,-5" stroke={ENCRE} strokeWidth={2}/></>:null}
-      <circle cx={-6} cy={-1} r={2.3} fill={ENCRE}/><circle cx={6} cy={-1} r={2.3} fill={ENCRE}/>
-      {lunettes&&<g stroke={ENCRE} strokeWidth={1.4} fill="none"><circle cx={-6} cy={-1} r={5}/><circle cx={6} cy={-1} r={5}/><path d="M-1,-1 L1,-1"/></g>}
-      {bouche?<path d={bouche} stroke={ENCRE} strokeWidth={2} fill="none" strokeLinecap="round"/>:<ellipse cx={0} cy={7} rx={3.5} ry={4.5} fill={ENCRE}/>}
-      {expr==="inquiet"&&<path d="M14,-10 Q18,-3 14,0 Q10,-3 14,-10 Z" fill="#60A5FA"/>}
-    </g>
-  </g>;
-}
+// Personnage : src/ethique/Perso.jsx (version 2, avec bras articulés, coiffures, robe en wax et « vie » dans les lecteurs animés)
 
 // Bulle de parole (lignes déjà coupées) ; pointe vers (px, py) ; pense : bulle de pensée
 function Bulle({x,y,w,lignes,px,py,pense,taille=11.5}){
@@ -182,4 +152,4 @@ export function Dilemme({K,col,situation,options=[],question,piste}){
 
 export const SCHEMAS_ETHIQUE={caricature:Caricature,dilemme:Dilemme};
 // Éléments réutilisés par les caricatures animées (src/mines/Animation.jsx)
-export{Perso,Bulle,PEAUX,ENCRE,Bureau,Billets};
+export{Perso,Bulle,PEAUX,ENCRE,Bureau,Billets,VieContext,geste};

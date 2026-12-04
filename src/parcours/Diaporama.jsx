@@ -6,6 +6,7 @@ import{SCENES_ANIMEES}from"../mines/Animation";
 import{SCENES_COMMERCE}from"../commerce/Scenes";
 import{SCENES_GESTION}from"../gestion/Scenes";
 import{SCENES_SYS1}from"../syscohada/Scenes";
+import{VieContext}from"../ethique/Perso";
 import{OBJECTIFS_MODULES}from"./objectifsModules";
 import{useEcranAllume,useAuRetour}from"../audio/veille";
 import{SCHEMAS}from"../fiscal/CodeImpots";
@@ -124,8 +125,18 @@ function Scene({d,k,joue,onArrivee}){
       if(n>=finEtape){arr.current&&arr.current();return;}id=requestAnimationFrame(pas);};
     id=requestAnimationFrame(pas);return()=>cancelAnimationFrame(id);
   },[joue,d.id,k,S,finEtape]);
+  // Horloge de « vie » des personnages (respiration, clignement, bouche) : elle tourne tant que la diapositive est jouée,
+  // y compris quand la scène attend la fin de la voix ; immobile si l'appareil demande moins d'animations
+  const[h,sH]=useState(0);
+  const reduit=typeof window!=="undefined"&&window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  useEffect(()=>{
+    if(!joue||reduit)return;
+    let id,der=null;
+    const pas=ts=>{if(der!=null)sH(x=>x+Math.min(.1,(ts-der)/1000));der=ts;id=requestAnimationFrame(pas);};
+    id=requestAnimationFrame(pas);return()=>cancelAnimationFrame(id);
+  },[joue,reduit]);
   if(!S)return null;
-  return <svg viewBox="0 0 320 200" role="img" aria-label={d.titre} style={{display:"block",width:"100%",height:"100%",maxHeight:"100%",fontFamily:"'Outfit',sans-serif"}}>{S.dessin(t)}</svg>;
+  return <svg viewBox="0 0 320 200" role="img" aria-label={d.titre} style={{display:"block",width:"100%",height:"100%",maxHeight:"100%",fontFamily:"'Outfit',sans-serif"}}><VieContext.Provider value={joue&&!reduit?{h}:null}>{S.dessin(t)}</VieContext.Provider></svg>;
 }
 
 // bilingue : textes mêlant français et anglais (parcours d'anglais), chaque passage est lu avec sa voix

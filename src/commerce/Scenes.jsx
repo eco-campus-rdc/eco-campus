@@ -1,5 +1,5 @@
 import React from"react";
-import{Perso,Bulle,ENCRE,Billets}from"../ethique/Caricature";
+import{Perso,Bulle,ENCRE,Billets,geste}from"../ethique/Caricature";
 
 // ══════════════════ CARICATURES ANIMÉES : LES DOCUMENTS COMMERCIAUX ══════════════════
 // Scènes jouées par le lecteur commun (CaricatureAnimee, src/mines/Animation.jsx) : { duree, dessin(t) → SVG 320 × 200 }.
@@ -9,10 +9,10 @@ import{Perso,Bulle,ENCRE,Billets}from"../ethique/Caricature";
 const clamp=x=>Math.max(0,Math.min(1,x));
 const L=(t,a,b)=>clamp((t-a)/(b-a));
 const eo=x=>1-Math.pow(1-x,3);
-const back=x=>{const c=1.7;return x<=0?0:x>=1?1:1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2);};
 const mix=(a,b,p)=>a+(b-a)*p;
 const fc=n=>String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g," ");
-const Pop=({t,a,children,x=0,y=0})=>{const p=back(L(t,a,a+0.6));return p<=0?null:<g transform={`translate(${x} ${y}) scale(${p})`} opacity={clamp(p)}>{children}</g>;};
+// Apparition douce : fondu et léger glissement vers le haut (plus de rebond)
+const Pop=({t,a,children,x=0,y=0})=>{const p=eo(L(t,a,a+0.7));return p<=0?null:<g transform={`translate(${x} ${y+(1-p)*6})`} opacity={p}>{children}</g>;};
 const Fade=({t,a,b=a+0.5,children})=>{const o=L(t,a,b);return o<=0?null:<g opacity={o}>{children}</g>;};
 
 // ── Personnages ──
@@ -64,8 +64,8 @@ export const SCENES_COMMERCE={
       <g transform="translate(6 6)">{etapes.map((e,i)=>{const on=t>=seuils[i];return <g key={e} transform={`translate(${i*44.5} 0)`}><rect width={42} height={16} rx={8} fill={on?"#C2410C":"#fff"} stroke={ENCRE} strokeWidth={.8}/><text x={21} y={11} textAnchor="middle" fontSize={6.6} fontWeight={900} fill={on?"#fff":"#6B7280"}>{e}</text></g>;})}</g>
       <Boutique x={8} y={168} w={92} nom="NSIMBA BUREAUTIQUE"/>
       <Boutique x={220} y={168} w={92} nom="LIBRAIRIE KALALA" col="#93C5FD"/>
-      <Nsimba x={112} y={170} s={.5} expr="content" bras={t>3&&t<6?"tend":"bas"}/>
-      <Kalala x={206} y={170} s={.5} expr={t>12?"content":"neutre"} bras={t<3||(t>6&&t<9)?"tend":"bas"} miroir/>
+      <Nsimba x={112} y={170} s={.5} expr="content" bras={t>3&&t<6?"tend":"bas"} parle={t>=3.6&&t<5.9}/>
+      <Kalala x={206} y={170} s={.5} expr={t>12?"content":"neutre"} bras={t<3||(t>6&&t<9)?"tend":"bas"} miroir parle={t>=0.3&&t<2.7}/>
       {t>=0.3&&t<3&&<Bulle x={170} y={30} w={120} lignes={["Votre prix pour","50 cartons de A4 ?"]} px={204} py={100} taille={9.5}/>}
       {t>=3.6&&t<6.2&&<Bulle x={40} y={30} w={116} lignes={["60 000 FC le carton,","remise de 5 %"]} px={108} py={100} taille={9.5}/>}
       {vol(0.6,[205,120],"DEMANDE")}{vol(3.4,[115,205],"DEVIS","#FFF7ED")}{vol(6.4,[205,115],"BON DE COMMANDE","#EFF6FF")}
@@ -81,7 +81,7 @@ export const SCENES_COMMERCE={
     return <>
       <Fond ciel="#FEF3C7" sol="#FCD34D" h={170}/>
       <rect x={160} y={124} width={150} height={10} rx={2} fill="#92400E"/><rect x={168} y={134} width={134} height={36} fill="#B45309"/>
-      <Kalala x={286} y={172} s={.55} expr={t<3.5?"inquiet":"content"} bras={t>7&&t<10?"tend":"bas"} miroir/>
+      <Kalala x={286} y={172} s={.55} expr={t<3.5?"inquiet":"content"} bras={t>7&&t<10?"tend":"bas"} miroir parle={t>2.6&&t<3.4}/>
       {t<3.5&&[["A","65 000"],["B","60 000"],["C","62 000"]].map(([n,p],i)=>{const q=eo(L(t,.3+i*.7,1.1+i*.7));return q<=0?null:<g key={n} transform={`translate(${mix(250,50+i*60,q)} ${mix(40,70,q)})`}><Doc x={0} y={0} titre={`DEVIS ${n}`}/><text x={0} y={34} textAnchor="middle" fontSize={8} fontWeight={900} fill={ENCRE}>{p} FC</text></g>;})}
       {t<3.5&&t>2.6&&<Bulle x={150} y={10} w={120} lignes={["Trois devis :","je compare."]} px={270} py={92} taille={9.5}/>}
       {t>=3.5&&t<10.6&&<g transform={`translate(${mix(110,80,zoom)} ${mix(70,22,zoom)}) scale(${mix(.5,1,zoom)})`}>
@@ -106,8 +106,8 @@ export const SCENES_COMMERCE={
       <rect x={196} y={40} width={124} height={132} fill="#F5F5F4" stroke={ENCRE} strokeWidth={1.2}/><text x={258} y={54} textAnchor="middle" fontSize={8} fontWeight={900} fill={ENCRE}>MAGASIN KALALA</text>
       <Camion x={mix(-70,66,arrive)} y={180} libelle="NSIMBA" charge={t<3}/>
       {t>=2.6&&[...Array(10)].map((_,i)=><Carton key={i} x={214+(i%5)*20} y={170-Math.floor(i/5)*13} mouille={mouille&&i>=8}/>)}
-      <Djo x={150} y={172} s={.52} expr={t<7?"content":"inquiet"} bras={t>3&&t<7?"tend":"bas"}/>
-      <Tshala x={302} y={172} s={.52} expr={mouille?"severe":"neutre"} bras={t>3.5?"pointe":"bas"} miroir/>
+      <Djo x={150} y={172} s={.52} expr={t<7?"content":"inquiet"} bras={t>3&&t<7?"tend":"bas"} parle={t>=3.4&&t<5.9}/>
+      <Tshala x={302} y={172} s={.52} expr={mouille?"severe":"neutre"} bras={t>3.5?"pointe":"bas"} miroir parle={t>=6.4&&t<10}/>
       {t>=3.4&&t<6.2&&<Bulle x={94} y={18} w={96} lignes={["Signe vite,","je suis pressé !"]} px={150} py={96} taille={9}/>}
       {t>=3.6&&t<7&&<g><rect x={236} y={70} width={44} height={22} rx={5} fill="#fff" stroke={ENCRE}/><text x={258} y={85} textAnchor="middle" fontSize={11} fontWeight={900} fill="#7C3AED">{compte}/50</text></g>}
       {t>=6.4&&t<10.4&&<Bulle x={206} y={12} w={108} lignes={["2 cartons mouillés :","je l'écris !"]} px={290} py={94} taille={9}/>}
@@ -124,7 +124,7 @@ export const SCENES_COMMERCE={
     const brut=3000000,nc=brut*.95,nf=nc*.98,tva=nf*.16;
     return <>
       <Fond ciel="#FFF1F2" sol="#FECDD3" h={176}/>
-      <Nsimba x={40} y={178} s={.6} expr={t>10.5?"content":"neutre"} bras={t<10.5?"pointe":"leve"}/>
+      <Nsimba x={40} y={178} s={.62} expr={t>10.5?"content":"neutre"} bras={geste(t,[[0,"bas"],[0.4,"pointe"],[3.4,"tend"],[7,"pointe"],[10.5,"leve"],[12.8,"bas"]],0.7)} parle={(t>=3.6&&t<6.4)||(t>=7.1&&t<9.6)}/>
       <g transform="translate(78 10)"><rect width={232} height={160} rx={5} fill="#fff" stroke={ENCRE} strokeWidth={1.5}/>
         <text x={116} y={16} textAnchor="middle" fontSize={9.5} fontWeight={900} fill="#A3122A">FACTURE N° NB-2026-0412</text>
         <text x={116} y={27} textAnchor="middle" fontSize={6.8} fontWeight={700} fill="#6B7280">Nsimba Bureautique → Librairie Kalala</text>
@@ -141,8 +141,8 @@ export const SCENES_COMMERCE={
         {t>=12.4&&<Pop t={t} a={12.4} x={196} y={62}><Qr x={-11} y={-11} s={1.2}/></Pop>}
         {t>=12.9&&<Fade t={t} a={12.9}><text x={196} y={92} textAnchor="middle" fontSize={6.5} fontWeight={900} fill="#16A34A">DEF · normalisée</text></Fade>}
       </g>
-      {t>=3.6&&t<7&&<Bulle x={6} y={6} w={66} lignes={["Remise","d'abord…"]} px={40} py={98} taille={8.5}/>}
-      {t>=7.1&&t<10.4&&<Bulle x={6} y={6} w={66} lignes={["Puis","l'escompte"]} px={40} py={98} taille={8.5}/>}
+      {t>=3.6&&t<7&&<Fade t={t} a={3.6}><Bulle x={6} y={6} w={66} lignes={["Remise","d'abord…"]} px={38} py={90} taille={8.5}/></Fade>}
+      {t>=7.1&&t<10.4&&<Fade t={t} a={7.1}><Bulle x={6} y={6} w={66} lignes={["Puis","l'escompte"]} px={38} py={90} taille={8.5}/></Fade>}
     </>;}},
   // DC5 : l'avoir, le virement et le reçu
   avoir:{duree:13.5,dessin:t=>{
@@ -150,7 +150,7 @@ export const SCENES_COMMERCE={
     return <>
       <Fond ciel="#F5F3FF" sol="#DDD6FE" h={172}/>
       <Nsimba x={60} y={174} s={.55} expr="content" bras={t>3.5&&t<7?"tend":"bas"}/>
-      <Kalala x={262} y={174} s={.55} expr={t<3.5?"severe":"content"} bras={t>7&&t<9.5?"tend":"bas"} miroir/>
+      <Kalala x={262} y={174} s={.55} expr={t<3.5?"severe":"content"} bras={t>7&&t<9.5?"tend":"bas"} miroir parle={(t>=1.4&&t<3.4)||(t>=7.2&&t<10)}/>
       <Pop t={t} a={.3} x={160} y={40}><g><circle r={18} fill="#fff" stroke={ENCRE} strokeWidth={1.5}/><path d="M0,0 L0,-12 M0,0 L8,4" stroke={ENCRE} strokeWidth={2}/><text x={0} y={32} textAnchor="middle" fontSize={8} fontWeight={900} fill="#B91C1C">2 jours de retard</text></g></Pop>
       {t>=1.4&&t<3.6&&<Bulle x={180} y={64} w={98} lignes={["Un geste","commercial ?"]} px={250} py={104} taille={9}/>}
       <g transform="translate(104 104)"><Doc x={0} y={0} titre="FACTURE 0412" s={1.1}/></g>
