@@ -1,0 +1,19 @@
+[
+ ["s1","La TVA du mois, en six étapes.","La TVA du mois, en six étapes."],
+ ["s1","Voici un extrait du diaporama commenté du module F 12 d'Éco-Campus.","Extrait du diaporama commenté du module F12 d'Éco-Campus."],
+ ["s2","Étape un : recensez la TVA collectée.","Étape 1 : recensez la TVA collectée."],
+ ["s2","Pour les ventes de biens, elle est due le mois de la livraison ; pour les services, le mois de l'encaissement.","Ventes de biens : le mois de la livraison. Services : le mois de l'encaissement."],
+ ["s2","Étape deux : triez vos factures d'achat.","Étape 2 : triez vos factures d'achat."],
+ ["s2","Le carburant n'est déductible qu'à moitié, et les frais de réception sont exclus.","Carburant : déductible à 50 %. Frais de réception : exclus."],
+ ["s2","Une facture d'un million de francs ou plus, payée en espèces, fait perdre la TVA.","Facture d'au moins 1 000 000 FC payée en espèces : TVA perdue."],
+ ["s2","Étape trois : si vous avez aussi des recettes exonérées, appliquez le prorata.","Étape 3 : recettes exonérées ? Appliquez le prorata."],
+ ["s3","Étape quatre : retranchez le crédit de TVA du mois précédent.","Étape 4 : retranchez le crédit du mois précédent."],
+ ["s3","Étape cinq : déclarez et payez au plus tard le quinze du mois suivant, en arrondissant à la centaine.","Étape 5 : déclarez et payez au plus tard le 15 du mois suivant, arrondi à la centaine."],
+ ["s3","Étape six : passez l'écriture de liquidation, qui solde les comptes quatre cent quarante-trois et quatre cent quarante-cinq.","Étape 6 : l'écriture de liquidation solde les comptes 443 et 445."],
+ ["s4","Un exemple. La SARL Bomoko vend pour soixante millions de francs hors taxes en décembre.","Exemple : SARL BOMOKO, 60 000 000 FC de ventes HT en décembre."],
+ ["s4","TVA collectée : neuf millions six cent mille francs.","TVA collectée : 9 600 000 FC."],
+ ["s4","Ses achats déductibles s'élèvent à trente-cinq millions : TVA déductible, cinq millions six cent mille.","Achats déductibles : 35 000 000 FC, soit 5 600 000 FC de TVA déductible."],
+ ["s4","Elle doit donc quatre millions de francs, au plus tard le quinze janvier.","TVA à payer : 4 000 000 FC, au plus tard le 15 janvier."],
+ ["s4","Un seul jour de retard coûte déjà deux pour cent, soit quatre-vingt mille francs.","Un jour de retard : + 2 %, soit 80 000 FC."],
+ ["s5","Simulateur, cas pratiques et diaporama commenté : retrouvez le module complet sur ecocampus tiret R D C point com.","Le module complet : ecocampus-rdc.com"]
+]
