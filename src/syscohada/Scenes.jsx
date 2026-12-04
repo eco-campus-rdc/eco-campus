@@ -101,7 +101,7 @@ export const SCENES_SYS1={
       <Fond ciel="#FFF7ED" sol="#E7E5E4" h={176}/>
       <text x={8} y={14} fontSize={8.5} fontWeight={900} fill={ENCRE}>MBOKA SARL · {avril?"avril":"mars"}</text>
       {/* client qui paie TTC */}
-      {!avril&&t<5.4&&<><Perso x={30} y={194} s={.42} peau={2} haut="#7C3AED" expr="content" bras="tend"/>
+      {!avril&&t<5.4&&<><Perso x={30} y={194} s={.42} peau={2} haut="#7C3AED" expr="content" bras="tend" parle={t>=0.3&&t<5}/>
         {t<4.4&&<g transform={`translate(${mix(50,108,L(t,0.8,4.2))} ${mix(150,96,L(t,0.8,4.2))}) scale(.55)`}><Billets x={0} y={0}/></g>}
         {t>=0.3&&<Bulle x={8} y={92} w={84} lignes={["Prix TTC,","TVA comprise !"]} px={32} py={136} taille={7.8}/>}</>}
       {!avril&&t>=5.4&&t<9.4&&<><Fade t={t} a={5.4}><g transform="translate(14 60)">

@@ -1,4 +1,4 @@
-import React,{createContext,useContext}from"react";
+import React,{createContext,useContext,useRef}from"react";
 
 // ══════════════════ PERSONNAGE DES CARICATURES (version 2) ══════════════════
 // Personnage debout, pieds en (x, y), environ 130 unités de haut à l'échelle 1 (même encombrement que la version 1 :
@@ -8,6 +8,8 @@ import React,{createContext,useContext}from"react";
 // cravate, lunettes, foulard (femme : foulard noué sur la tête et robe en wax), miroir.
 // Nouveaux paramètres facultatifs : coiffure (courte | rase | raie | tresses | afro), tenue (robe | pantalon), parle (la bouche bouge),
 // marche (phase du pas, en radians, par exemple t * 9 : jambes et bras se balancent, le corps rebondit un peu).
+// Gestes : quand une scène change la pose d'un bras (bras={t<4?"tend":"bas"}), le passage se fait en douceur (0,5 s
+// d'horloge de vie) ; geste() permet aussi de régler soi-même les enchaînements.
 // Vie : dans un lecteur animé, VieContext fournit h, une horloge en secondes qui avance même quand la scène attend
 // la fin de la voix. Le personnage respire, cligne des yeux et bouge un peu la tête ; sans horloge (dessin fixe,
 // appareil qui demande moins d'animations), il reste immobile.
@@ -98,7 +100,16 @@ export function Perso({x,y,s=1,peau=0,haut="#2563EB",bas="#1F2937",expr="neutre"
   const tete=h==null?0:Math.sin(h*.9+graine)*2.2;
   const bouche=h!=null&&parle?Math.abs(Math.sin(h*13+graine))*(.55+.45*Math.abs(Math.sin(h*4.3))):0;
   const pas=marche==null?0:Math.sin(marche),rebond=marche==null?0:-Math.abs(Math.cos(marche))*1.6;
-  const[a1,a2]=angles(bras);
+  // Lissage automatique : on retient la dernière pose affichée et l'instant du changement (horloge de vie)
+  const mem=useRef({cle:null,de:null,h0:0,der:null});
+  let[a1,a2]=angles(bras);
+  if(typeof bras==="string"&&h!=null){
+    const m=mem.current;
+    if(m.cle!==bras){m.de=m.cle==null?null:m.der;m.h0=h;m.cle=bras;}
+    const p=lisse((h-m.h0)/0.5);
+    if(m.de&&p<1){a1=m.de[0]+(a1-m.de[0])*p;a2=m.de[1]+(a2-m.de[1])*p;}
+    m.der=[a1,a2];
+  }else{mem.current.cle=typeof bras==="string"?bras:null;mem.current.der=[a1,a2];}
   const wax=`wax${String(haut).slice(1)}`;
   return <g transform={`translate(${x} ${y}) scale(${miroir?-s:s} ${s})`}>
     {robe&&<defs><pattern id={wax} width={9} height={9} patternUnits="userSpaceOnUse"><rect width={9} height={9} fill={haut}/><circle cx={4.5} cy={4.5} r={2.3} fill="none" stroke="#FDE68A" strokeWidth={1.1}/><circle cx={0} cy={0} r={1.2} fill="#FDE68A"/><circle cx={9} cy={9} r={1.2} fill="#FDE68A"/></pattern></defs>}
