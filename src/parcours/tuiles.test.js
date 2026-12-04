@@ -34,4 +34,8 @@ test("tuiles de la rubrique « Parcours métier » de l'administrateur", () => {
   expect(t.find(x => x.k === "dcom")).toMatchObject({ col: FORMATIONS.find(f => f.id === "COMM").col, badge: 2, diaporama: true, sous: "6 modules · certifiant" });
   expect(t.find(x => x.k === "banq").diaporama).toBe(false);
   expect(t.find(x => x.k === "parcs")).toMatchObject({ sous: "Ressource découverte", diaporama: false });
+  // les deux niveaux SYSCOHADA en tête de la grille
+  expect(t.slice(0, 2).map(x => x.k)).toEqual(["sysn1", "sysn2"]);
+  expect(t[0]).toMatchObject({ diaporama: true, sous: `${nbModules("SYS-N1")} modules · certifiant` });
+  expect(t[1]).toMatchObject({ diaporama: false, sous: `${nbModules("SYS-N2")} exercices · certifiant` });
 });

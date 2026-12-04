@@ -39,6 +39,7 @@ export const GROUPES_ADMIN = [
     ["p", "file-text", "PDF"], ["st", "briefcase", "Stages"],
   ] },
   { k: "parc", ico: "route", label: "Parcours métier", court: "Parcours", vues: [
+    ["sysn1", "book-2", "SYSCOHADA · Niveau 1"], ["sysn2", "notebook", "SYSCOHADA · Niveau 2"],
     ["ef", "report-money", "États financiers"], ["dcom", "file-invoice", "Documents commerciaux"], ["fisc", "receipt-tax", "Code des impôts"], ["fin", "chart-pie", "Finance d'entreprise"],
     ["syc", "building-community", "SYCEBNL"], ["banq", "building-bank", "Comptabilité bancaire"], ["dtrav", "scale", "Droit du travail"], ["ethique", "compass", "Éthique"], ["mines", "pick", "Code minier"], ["ifrs", "world", "IFRS"], ["gest", "building-store", "Administration des entreprises"], ["eduf", "pig-money", "Éducation financière"], ["angl", "language", "Anglais · phrasal verbs"],
     ["parcs", "trees", "Parcs de la RDC"],

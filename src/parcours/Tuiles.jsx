@@ -10,8 +10,10 @@ import{EXAMENS,elementsParcours}from"../attest/regles";
 export const AVEC_DIAPORAMA=["COMM","GEST","MINES","ETHIQ","DTRAV","IFRS","EDUF","SYS-N1","ANG"];
 const AUTRES={ef:{col:"#0A2A5C",sous:"Atelier pratique"},parcs:{col:"#15803D",sous:"Ressource découverte"}};
 
-// Parcours certifiant ouvert par un écran (vue) : son identifiant (EXAMENS[id].vue)
-export const parcoursDeVue=vue=>Object.keys(EXAMENS).find(id=>EXAMENS[id].vue===vue)||null;
+// Parcours certifiant ouvert par un écran (vue) : son identifiant (EXAMENS[id].vue) ; côté administrateur, les deux
+// niveaux SYSCOHADA ont leur propre écran d'aperçu (sysn1 : modules du N1 ; sysn2 : monographie ZAO et Guide des comptes)
+const VUES_ADMIN_PARCOURS={sysn1:"SYS-N1",sysn2:"SYS-N2"};
+export const parcoursDeVue=vue=>VUES_ADMIN_PARCOURS[vue]||Object.keys(EXAMENS).find(id=>EXAMENS[id].vue===vue)||null;
 export const nbModules=id=>elementsParcours(id,[]).filter(e=>!e.final).length;
 
 // Tuiles de la rubrique « Parcours métier » de l'administrateur : vues = [[clé, icône, libellé]], formations = FORMATIONS
