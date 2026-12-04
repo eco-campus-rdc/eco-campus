@@ -4927,6 +4927,7 @@ function AA({onOut}){
           {k:"angl",ico:"language",label:"Anglais · phrasal verbs",col:"#EA580C"},
           {k:"ifrs",ico:"world",        label:"IFRS",col:"#0F766E"},
           {k:"sysn1",ico:"book-2",      label:"SYSCOHADA N1",col:"#0A2A5C"},
+          {k:"sysn2",ico:"notebook",    label:"SYSCOHADA N2",col:"#0A2A5C"},
           {k:"parcs",ico:"trees",       label:"Parcs de la RDC",col:"#15803D"},
           {k:"ac",ico:"ticket",         label:"Tarifs et codes offerts",col:"#0D7A6B"},
           {k:"att",ico:"certificate",   label:"Attestations",   col:"#B7791F"},
@@ -5629,6 +5630,8 @@ function AA({onOut}){
     {tab==="angl"&&<Anglais K={K} mob={mob} apercu/>}
     {tab==="ifrs"&&<Ifrs K={K} mob={mob} apercu/>}
     {tab==="sysn1"&&<SyscohadaN1 K={K} mob={mob} apercu/>}
+    {/* SYSCOHADA N2 : la pratique (monographie ZAO, du journal aux états financiers ; Guide des comptes dans le même outil) */}
+    {tab==="sysn2"&&<EtatsFinanciers key="sysn2" db={db} K={K} mob={mob} me={{uid:auth.currentUser?.uid,nom:"Administrateur",mail:ADM_EMAIL,role:"admin"}} journal0/>}
     {tab==="parcs"&&<ParcsRdc K={K} mob={mob} apercu/>}
     {tab==="obs"&&<Observateurs K={K} mob={mob} db={db} users={users}/>}
     {tab==="essai"&&<AdminEssai K={K} mob={mob} db={db} users={users}/>}
