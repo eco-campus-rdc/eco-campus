@@ -10,6 +10,7 @@ import{useLecture,dureeMinLecture,FinLecon,RappelLecture,allerFinLecon}from"../p
 import{SEUIL_ELEMENT,etatParcours}from"../attest/regles";
 import{CarteExamenFinal,ExamenFinal}from"../parcours/ExamenFinal";
 import Etape from"../parcours/Etape";
+import Diaporama from"../parcours/Diaporama";
 
 // ══════════════════ FINANCE D'ENTREPRISE ══════════════════
 // 7 modules (src/finance/modules.js) : leçon en blocs avec narration audio, cas corrigés (src/finance/cas.js) et QCM.
@@ -17,6 +18,8 @@ import Etape from"../parcours/Etape";
 // QCM : séries de 8 questions tirées dans une banque de 10 (au moins 30 % de nouvelles d'un essai à l'autre).
 const NB_Q=8;
 export const cleScoreFin=id=>`FIN-${id}`;
+// Pour les voix HD (src/voix/manifeste.js) et le diaporama commenté (src/parcours/Diaporama.jsx)
+export const CFG_FIN={id:"FIN",modules:MODULES_FIN,audio:texteModuleFinance,diaporama:true,hero:{kicker:"Finance d'entreprise"}};
 
 // Tableau d'un cas : chiffres alignés à droite, défilement horizontal sur téléphone
 const estNombre=v=>/^[−\-+(]?\d[\d.,]*\)?%?$/.test(String(v).replace(/\s/g,""));
@@ -60,7 +63,7 @@ function Cas({K,col,c,ouvert,onBascule}){
 
 // Parcours progressif : module suivant ouvert à SEUIL_ELEMENT % (acquis conservés), examen final de 30 questions ensuite.
 export default function FinanceEntreprise({K,mob,db,uid,scores={},progress={},ok,onSub,onGo,apercu=false}){
-  const[open,sOpen]=useState(null),[mode,sMode]=useState("lecon"),[loc,sLoc]=useState({}),[vus,sVus]=useState({});
+  const[open,sOpen]=useState(null),[mode,sMode]=useState("lecon"),[loc,sLoc]=useState({}),[vus,sVus]=useState({}),[diapo,sDiapo]=useState(false);
   const tous=useMemo(()=>({...scores,...loc}),[scores,loc]);
   const sc=id=>tous[cleScoreFin(id)];
   const etat=useMemo(()=>etatParcours("FIN",[],{scores:tous}),[tous]);
@@ -73,14 +76,14 @@ export default function FinanceEntreprise({K,mob,db,uid,scores={},progress={},ok
   const ouvertP=m=>apercu||el(m.id).ouvert;
   useEffect(()=>{window.scrollTo({top:0,behavior:"smooth"});},[open,mode]);
   const valides=etat.nReussis;
-  const ouvrir=m=>{if(!acces(m)){onSub&&onSub();return;}if(!ouvertP(m))return;sOpen(m.id);sMode("lecon");};
+  const ouvrir=m=>{if(!acces(m)){onSub&&onSub();return;}if(!ouvertP(m))return;sOpen(m.id);sMode("lecon");sDiapo(false);};
 
   if(open==="FINAL")return <ExamenFinal K={K} mob={mob} db={db} uid={uid} id="FIN" ancien={tous["FIN-FINAL"]} onRetour={()=>sOpen(null)} onScore={(cle,r)=>sLoc(l=>({...l,[cle]:r}))}/>;
 
   if(mod){
     const idx=MODULES_FIN.indexOf(mod),prev=MODULES_FIN[idx-1],next=MODULES_FIN[idx+1],s=sc(mod.id),cas=mod.cas.map(casParNum);
     return <div style={{maxWidth:820,margin:"0 auto",animation:"fadeIn .3s ease"}}>
-      <button onClick={()=>{sOpen(null);sMode("lecon");}} className="bt" style={{background:"none",border:"none",color:K.t2,fontSize:14,fontWeight:700,cursor:"pointer",display:"flex",alignItems:"center",gap:5,marginBottom:10,fontFamily:"'Outfit',sans-serif",padding:0}}>
+      <button onClick={()=>{sOpen(null);sMode("lecon");sDiapo(false);}} className="bt" style={{background:"none",border:"none",color:K.t2,fontSize:14,fontWeight:700,cursor:"pointer",display:"flex",alignItems:"center",gap:5,marginBottom:10,fontFamily:"'Outfit',sans-serif",padding:0}}>
         <i className="ti ti-arrow-left" style={{fontSize:16}}/>Tous les modules</button>
       <div style={{background:`linear-gradient(135deg,${mod.col},${mod.col}CC)`,borderRadius:18,padding:mob?"18px 16px":"22px 24px",color:"#fff",marginBottom:14,position:"relative",overflow:"hidden"}}>
         <i className={`ti ti-${mod.ico}`} style={{position:"absolute",right:-8,bottom:-16,fontSize:110,opacity:.12}}/>
@@ -90,9 +93,13 @@ export default function FinanceEntreprise({K,mob,db,uid,scores={},progress={},ok
         <div style={{display:"flex",gap:8,marginTop:12,flexWrap:"wrap"}}>
           {[["lecon","book-2","Leçon"],["cas","calculator",`Cas corrigés · ${cas.length}`],["qcm","checklist",`QCM · ${Math.min(NB_Q,mod.qcm.length)} questions`]].map(([k,ic,l])=><button key={k} onClick={()=>k==="qcm"&&!lect.lu?(mode==="lecon"?allerFinLecon():sMode("lecon")):sMode(k)} className="bt" style={{background:mode===k?"#fff":"rgba(255,255,255,.16)",color:mode===k?mod.col:"#fff",border:"1px solid rgba(255,255,255,.35)",borderRadius:99,padding:"7px 13px",fontWeight:800,fontSize:13,cursor:"pointer",fontFamily:"'Outfit',sans-serif",display:"flex",alignItems:"center",gap:5}}>
             <i className={`ti ti-${k==="qcm"&&!lect.lu?"lock":ic}`} style={{fontSize:14}}/>{l}</button>)}
+          <button onClick={()=>sDiapo(true)} className="bt" style={{background:"#FBBF24",color:"#1F2937",border:"1px solid rgba(255,255,255,.35)",borderRadius:99,padding:"7px 13px",fontWeight:800,fontSize:13,cursor:"pointer",fontFamily:"'Outfit',sans-serif",display:"flex",alignItems:"center",gap:5}}>
+            <i className="ti ti-presentation" style={{fontSize:14}}/>Diaporama commenté</button>
           {s&&<span style={{background:"rgba(255,255,255,.16)",borderRadius:99,padding:"7px 12px",fontWeight:800,fontSize:13}}>Meilleur score : {s.pct} %</span>}
         </div>
       </div>
+      {diapo&&<Diaporama K={K} mob={mob} mod={mod} parcours={CFG_FIN.hero.kicker} col={mod.col} onFermer={()=>sDiapo(false)}
+        onFin={sec=>{if(sec>=minLecture)lect.valider();}} onEval={()=>{sDiapo(false);if(lect.lu||apercu)sMode("qcm");}}/>}
       {mode==="lecon"&&<>
         <ObjectifsModule K={K} mod={mod}/>
         <div style={{marginBottom:14}}><LecteurAudio K={K} segments={segs} titre="Écouter le cours"/></div>

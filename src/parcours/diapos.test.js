@@ -14,13 +14,13 @@ import { CFG_BQ } from "../banque/Banque";
 import { CFG_SYC } from "../sycebnl/Sycebnl";
 import { SCHEMAS } from "../fiscal/CodeImpots";
 import { CFG_ANGLAIS } from "../anglais/Anglais";
+import { CFG_FIN } from "../finance/FinanceEntreprise";
 
-const AVEC = [CFG_COMMERCE, CFG_GESTION, CFG_MINES, CFG_ETH, CFG_DT, CFG_IFRS, CFG_EF, CFG_SYS1, CFG_ANGLAIS];
+const AVEC = [CFG_COMMERCE, CFG_GESTION, CFG_MINES, CFG_ETH, CFG_DT, CFG_IFRS, CFG_EF, CFG_SYS1, CFG_ANGLAIS, CFG_BQ, CFG_SYC, CFG_FIN];
 
 test("le diaporama commenté n'est activé que sur les parcours choisis", () => {
-  expect(AVEC.map(c => c.id)).toEqual(["COMM", "GEST", "MINES", "ETHIQ", "DTRAV", "IFRS", "EDUF", "SYS-N1", "ANG"]);
+  expect(AVEC.map(c => c.id)).toEqual(["COMM", "GEST", "MINES", "ETHIQ", "DTRAV", "IFRS", "EDUF", "SYS-N1", "ANG", "BANQUE", "SYCEBNL", "FIN"]);
   AVEC.forEach(c => expect(c.diaporama).toBe(true));
-  [CFG_BQ, CFG_SYC].forEach(c => expect(c.diaporama).toBeFalsy());
 });
 
 test("découpage de l'essentiel en groupes de phrases", () => {
