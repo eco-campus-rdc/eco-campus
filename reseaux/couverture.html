@@ -4,22 +4,22 @@
 html,body{margin:0;width:1640px;height:624px;overflow:hidden}
 .f{position:relative;width:1640px;height:624px;background:linear-gradient(120deg,#001433 0%,#0A2A5C 55%,#13336b 100%);font-family:'Outfit',sans-serif;color:#fff;overflow:hidden}
 .deco{position:absolute;right:-60px;bottom:-120px;width:620px;opacity:.10;filter:brightness(0) invert(1)}
+.deco2{position:absolute;left:-90px;bottom:-140px;width:480px;opacity:.06;filter:brightness(0) invert(1);transform:scaleX(-1)}
 .bande{position:absolute;left:0;right:0;bottom:0;height:10px;background:linear-gradient(90deg,#8B0A1E,#B7791F,#FBBF24)}
-.zone{position:absolute;left:50%;top:50%;transform:translate(-50%,-52%);width:1100px;text-align:center}
-.logo{height:100px}
-h1{font-family:'Fraunces',serif;font-weight:800;font-size:42px;line-height:1.2;margin:18px 0 16px;letter-spacing:.2px}
+/* zone sûre : 880 px au centre, au-dessus de la photo de profil (y < 300) */
+.zone{position:absolute;left:50%;top:34px;transform:translateX(-50%);width:880px;text-align:center}
+.logo{height:78px}
+h1{font-family:'Fraunces',serif;font-weight:800;font-size:43px;line-height:1.17;margin:16px 0 0}
 h1 b{color:#FBBF24;font-weight:800}
-.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:9px;margin:0 auto 16px;max-width:1080px}
-.chips span{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);border-radius:99px;padding:7px 15px;font-size:19px;font-weight:600}
-.url{font-size:24px;font-weight:800;letter-spacing:.5px;color:#fff}
-.url i{font-style:normal;color:#FBBF24}
+.url{position:absolute;right:70px;bottom:44px;font-size:26px;font-weight:800;color:#FBBF24;letter-spacing:.4px}
+.mat{position:absolute;left:60px;bottom:40px;font-size:20px;font-weight:600;opacity:.85;line-height:1.45}
 </style></head><body><div class="f">
-<img class="deco" src="icone-transp.png">
+<img class="deco" src="icone-transp.png"><img class="deco2" src="icone-transp.png">
 <div class="zone">
 <img class="logo" src="logo-clair.png">
-<h1>Comptabilité, fiscalité, droit, gestion, anglais…<br><b>Formez-vous à votre rythme, en RDC</b></h1>
-<div class="chips"><span>SYSCOHADA révisé</span><span>Code des impôts</span><span>Droit du travail</span><span>Code minier</span><span>Finance d'entreprise</span><span>Comptabilité bancaire</span><span>IFRS</span><span>SYCEBNL</span><span>Administration des entreprises</span><span>Documents commerciaux</span><span>Éducation financière</span><span>Éthique</span><span>Anglais</span></div>
-<div class="url">Cours audio · diaporamas commentés · certificats — <i>ecocampus-rdc.com</i></div>
+<h1>Comptabilité, fiscalité, droit,<br>finance, gestion, anglais…<br><b>Formez-vous à votre rythme</b></h1>
 </div>
+<div class="mat">14 parcours certifiants<br>Cours audio et diaporamas<br>Certificats</div>
+<div class="url">ecocampus-rdc.com</div>
 <div class="bande"></div>
 </div></body></html>
