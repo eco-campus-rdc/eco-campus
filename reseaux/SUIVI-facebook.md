@@ -21,6 +21,10 @@ Aucune publication sans l'accord explicite de Gédéon (post par post ou lot val
    **4 déc., nouvelle session** : toujours l'erreur 2500 sur `/me` (et #200 sur `/{page-id}`), alors que le secret
    graph.facebook.com figure bien dans l'environnement. Le jeton n'arrive pas (ou arrive mal formé) : vérifier la valeur
    enregistrée (jeton seul, sans « Bearer » devant, puisque le préfixe est déjà ajouté), ou la ressaisir.
+   **Diagnostic (4 déc., après ressaisie)** : un en-tête `Authorization` factice (Bearer ou OAuth) donne aussi 2500,
+   alors que `?access_token=factice` donne 190 (« Cannot parse »). L'en-tête Authorization n'atteint donc pas l'API
+   par ce chemin : le secret réseau par en-tête ne peut pas fonctionner tel quel. Pistes : variable d'environnement
+   lue par un script qui passe `access_token` en paramètre (nouvelle session), ou programmation manuelle (Business Suite).
 2. Série de la semaine du 7 déc. préparée : `semaine-2026-12-07.md` (textes, visuels, vidéo TVA). **Lot validé le 4 déc.** ; programmation bloquée tant que le jeton n'est pas reçu par l'API (2500).
    Préparer la série de la semaine (lundi comptabilité/finance, mercredi droit/fiscalité, vendredi extrait vidéo
    d'un diaporama, dimanche anglais/compétences), la faire valider, puis publier ou programmer
