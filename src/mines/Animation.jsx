@@ -1,6 +1,6 @@
 import React,{useEffect,useRef,useState}from"react";
 import{voixHDEnCours}from"../voix/lecteurHD";
-import{Perso,Bulle,PEAUX,ENCRE}from"../ethique/Caricature";
+import{Perso,Bulle,PEAUX,ENCRE,VieContext}from"../ethique/Caricature";
 import{avancer,parler,synthese,lireSon,ecrireSon,modeVoix,ecrireModeVoix,EVT_AUDIO}from"./voix";
 import{useEcranAllume,useAuRetour}from"../audio/veille";
 import{SCENES_COMMERCE}from"../commerce/Scenes";
@@ -150,7 +150,7 @@ export const SCENES_ANIMEES={
 export function CaricatureAnimee({K,col,scene,etapes=[],legende}){
   const S=SCENES_ANIMEES[scene]||SCENES_COMMERCE[scene]||SCENES_GESTION[scene]||SCENES_SYS1[scene]; // Code minier, documents commerciaux, administration des entreprises, SYSCOHADA N1
   const reduit=typeof window!=="undefined"&&window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const[t,sT]=useState(reduit&&S?S.duree:0),[lecture,sLecture]=useState(false),[lancee,sLancee]=useState(!!reduit);
+  const[t,sT]=useState(reduit&&S?S.duree:0),[h,sH]=useState(0),[lecture,sLecture]=useState(false),[lancee,sLancee]=useState(!!reduit);
   const[son,sSon]=useState(()=>!!synthese()&&lireSon());
   const[mode,sMode]=useState(modeVoix); // voix d'homme ou de femme (réglage partagé avec « Écouter les cours »)
   const dernier=useRef(null),tRef=useRef(t),dite=useRef(-1),parle=useRef(false),annuler=useRef(()=>{}),id=useRef(`anim-${Math.random()}`),sonRef=useRef(son);
@@ -171,7 +171,7 @@ export function CaricatureAnimee({K,col,scene,etapes=[],legende}){
     let id_;const pas=ts=>{if(dernier.current==null)dernier.current=ts;const dt=Math.min(.1,(ts-dernier.current)/1000);dernier.current=ts;
       const r=avancer({t:tRef.current,dt,duree:S.duree,bornes,dite:dite.current,parle:parle.current,son:sonRef.current});
       if(r.dire!=null)dire(r.dire);
-      tRef.current=r.t;sT(r.t);
+      tRef.current=r.t;sT(r.t);sH(x=>x+dt); // horloge de « vie » : avance aussi quand la scène attend la voix
       if(r.fin){sLecture(false);return;}
       id_=requestAnimationFrame(pas);};
     id_=requestAnimationFrame(pas);return()=>{cancelAnimationFrame(id_);dernier.current=null;};
@@ -188,7 +188,7 @@ export function CaricatureAnimee({K,col,scene,etapes=[],legende}){
   const bouton={display:"inline-flex",alignItems:"center",gap:6,border:"none",borderRadius:99,padding:"7px 13px",fontWeight:800,fontSize:13,cursor:"pointer",fontFamily:"'Outfit',sans-serif"};
   return <figure style={{margin:0}}>
     <div style={{position:"relative",maxWidth:560,margin:"0 auto"}}>
-      <svg viewBox="0 0 320 200" width="100%" role="img" aria-label={`Caricature animée : ${legende||scene}`} style={{display:"block",borderRadius:14,border:`2px solid ${ENCRE}`,fontFamily:"'Outfit',sans-serif",background:"#fff"}}>{S.dessin(t)}</svg>
+      <svg viewBox="0 0 320 200" width="100%" role="img" aria-label={`Caricature animée : ${legende||scene}`} style={{display:"block",borderRadius:14,border:`2px solid ${ENCRE}`,fontFamily:"'Outfit',sans-serif",background:"#fff"}}><VieContext.Provider value={lecture&&!reduit?{h}:null}>{S.dessin(t)}</VieContext.Provider></svg>
       {!lancee&&<button onClick={jouer} className="bt" aria-label="Lancer l'animation" style={{position:"absolute",inset:0,background:"rgba(15,23,42,.35)",border:"none",borderRadius:14,cursor:"pointer",display:"flex",alignItems:"center",justifyContent:"center"}}>
         <span style={{...bouton,background:"#fff",color:col||ENCRE,fontSize:15,padding:"11px 20px",boxShadow:"0 8px 24px rgba(0,0,0,.3)"}}><i className="ti ti-player-play" style={{fontSize:18}}/>Lancer l'animation</span></button>}
     </div>

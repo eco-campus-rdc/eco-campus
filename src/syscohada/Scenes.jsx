@@ -1,5 +1,5 @@
 import React from"react";
-import{Perso,Bulle,ENCRE,Billets}from"../ethique/Caricature";
+import{Perso,Bulle,ENCRE,Billets,geste}from"../ethique/Caricature";
 
 // ══════════════════ CARICATURES ANIMÉES : SYSCOHADA NIVEAU 1 ══════════════════
 // Scènes jouées par le lecteur commun (CaricatureAnimee, src/mines/Animation.jsx) et par le diaporama commenté :
@@ -80,14 +80,14 @@ export const SCENES_SYS1={
       {juste&&!erreur&&t<12.4&&<Fade t={t} a={6.6}><Tampon x={160} y={28} texte="DÉBIT = CRÉDIT" r={0}/></Fade>}
       {t>=15.2&&<Fade t={t} a={15.2}><Tampon x={160} y={28} texte="ÉQUILIBRÉ" r={0}/></Fade>}
       {erreur&&<Fade t={t} a={12.9}><Tampon x={160} y={28} texte={`ÉCART : ${fc(320000)} FC`} col="#DC2626" r={0}/></Fade>}
-      {/* personnages */}
-      <Mboka x={26} y={194} s={.42} expr={t<4?"content":"neutre"} bras={t<4?"tend":"bas"}/>
-      {t<4&&<g transform={`translate(${mix(44,96,eo(L(t,1.6,3.4)))} ${mix(150,120,eo(L(t,1.6,3.4)))}) scale(.7)`}><Billets x={0} y={0}/></g>}
-      {t>=0.3&&t<4&&<Bulle x={34} y={86} w={104} lignes={["J'apporte 10 millions","de capital en banque !"]} px={34} py={136} taille={7.8}/>}
-      {t>=12&&<Junior x={300} y={194} s={.42} expr={erreur?"inquiet":"content"} bras={erreur?"leve":"bas"} miroir/>}
-      {t>=12.2&&t<14.6&&<Bulle x={194} y={150} w={88} lignes={["J'ai oublié la TVA","au crédit…"]} px={284} py={156} taille={7.2}/>}
-      {t>=14.6&&<Ngalula x={270} y={194} s={.42} expr="content" bras="bas" miroir/>}
-      {t>=15.4&&<Bulle x={176} y={150} w={86} lignes={["Emploi au débit,","ressource au crédit !"]} px={262} py={156} taille={7.2}/>}
+      {/* personnages : gestes fluides, la bouche bouge pendant les répliques, entrées en marchant */}
+      <Mboka x={30} y={194} s={.5} expr={t<4?"content":"neutre"} bras={geste(t,[[0,"bas"],[0.5,"tend"],[4,"bas"]])} parle={t>=0.3&&t<3.6}/>
+      {t<4&&<g transform={`translate(${mix(54,100,eo(L(t,1.6,3.4)))} ${mix(150,120,eo(L(t,1.6,3.4)))}) scale(.7)`} opacity={1-L(t,3.4,4)}><Billets x={0} y={0}/></g>}
+      {t>=0.3&&t<4&&<Fade t={t} a={0.3}><Bulle x={40} y={88} w={104} lignes={["J'apporte 10 millions","de capital en banque !"]} px={42} py={128} taille={7.8}/></Fade>}
+      {t>=11.4&&<Junior x={mix(350,296,eo(L(t,11.4,12.4)))} y={194} s={.5} expr={erreur?"inquiet":"content"} marche={t<12.4?t*9:null} bras={geste(t,[[0,"bas"],[12.4,"leve"],[14.6,"bas"]])} parle={t>=12.4&&t<14.4} miroir/>}
+      {t>=12.4&&t<14.6&&<Fade t={t} a={12.4}><Bulle x={190} y={138} w={88} lignes={["J'ai oublié la TVA","au crédit…"]} px={282} py={136} taille={7.2}/></Fade>}
+      {t>=14&&<Ngalula x={mix(350,262,eo(L(t,14,15.2)))} y={194} s={.5} expr="content" marche={t<15.2?t*9:null} bras={geste(t,[[0,"bas"],[15.4,"pointe"]])} parle={t>=15.6&&t<17.6} miroir/>}
+      {t>=15.6&&<Fade t={t} a={15.6}><Bulle x={146} y={134} w={86} lignes={["Emploi au débit,","ressource au crédit !"]} px={246} py={140} taille={7.2}/></Fade>}
     </>;}},
   // S6 : la TVA, l'argent de l'État
   tva:{duree:21,dessin:t=>{

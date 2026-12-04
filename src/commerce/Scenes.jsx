@@ -1,5 +1,5 @@
 import React from"react";
-import{Perso,Bulle,ENCRE,Billets}from"../ethique/Caricature";
+import{Perso,Bulle,ENCRE,Billets,geste}from"../ethique/Caricature";
 
 // ══════════════════ CARICATURES ANIMÉES : LES DOCUMENTS COMMERCIAUX ══════════════════
 // Scènes jouées par le lecteur commun (CaricatureAnimee, src/mines/Animation.jsx) : { duree, dessin(t) → SVG 320 × 200 }.
@@ -9,10 +9,10 @@ import{Perso,Bulle,ENCRE,Billets}from"../ethique/Caricature";
 const clamp=x=>Math.max(0,Math.min(1,x));
 const L=(t,a,b)=>clamp((t-a)/(b-a));
 const eo=x=>1-Math.pow(1-x,3);
-const back=x=>{const c=1.7;return x<=0?0:x>=1?1:1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2);};
 const mix=(a,b,p)=>a+(b-a)*p;
 const fc=n=>String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g," ");
-const Pop=({t,a,children,x=0,y=0})=>{const p=back(L(t,a,a+0.6));return p<=0?null:<g transform={`translate(${x} ${y}) scale(${p})`} opacity={clamp(p)}>{children}</g>;};
+// Apparition douce : fondu et léger glissement vers le haut (plus de rebond)
+const Pop=({t,a,children,x=0,y=0})=>{const p=eo(L(t,a,a+0.7));return p<=0?null:<g transform={`translate(${x} ${y+(1-p)*6})`} opacity={p}>{children}</g>;};
 const Fade=({t,a,b=a+0.5,children})=>{const o=L(t,a,b);return o<=0?null:<g opacity={o}>{children}</g>;};
 
 // ── Personnages ──
@@ -124,7 +124,7 @@ export const SCENES_COMMERCE={
     const brut=3000000,nc=brut*.95,nf=nc*.98,tva=nf*.16;
     return <>
       <Fond ciel="#FFF1F2" sol="#FECDD3" h={176}/>
-      <Nsimba x={40} y={178} s={.6} expr={t>10.5?"content":"neutre"} bras={t<10.5?"pointe":"leve"}/>
+      <Nsimba x={40} y={178} s={.62} expr={t>10.5?"content":"neutre"} bras={geste(t,[[0,"bas"],[0.4,"pointe"],[3.4,"tend"],[7,"pointe"],[10.5,"leve"],[12.8,"bas"]],0.7)} parle={(t>=3.6&&t<6.4)||(t>=7.1&&t<9.6)}/>
       <g transform="translate(78 10)"><rect width={232} height={160} rx={5} fill="#fff" stroke={ENCRE} strokeWidth={1.5}/>
         <text x={116} y={16} textAnchor="middle" fontSize={9.5} fontWeight={900} fill="#A3122A">FACTURE N° NB-2026-0412</text>
         <text x={116} y={27} textAnchor="middle" fontSize={6.8} fontWeight={700} fill="#6B7280">Nsimba Bureautique → Librairie Kalala</text>
@@ -141,8 +141,8 @@ export const SCENES_COMMERCE={
         {t>=12.4&&<Pop t={t} a={12.4} x={196} y={62}><Qr x={-11} y={-11} s={1.2}/></Pop>}
         {t>=12.9&&<Fade t={t} a={12.9}><text x={196} y={92} textAnchor="middle" fontSize={6.5} fontWeight={900} fill="#16A34A">DEF · normalisée</text></Fade>}
       </g>
-      {t>=3.6&&t<7&&<Bulle x={6} y={6} w={66} lignes={["Remise","d'abord…"]} px={40} py={98} taille={8.5}/>}
-      {t>=7.1&&t<10.4&&<Bulle x={6} y={6} w={66} lignes={["Puis","l'escompte"]} px={40} py={98} taille={8.5}/>}
+      {t>=3.6&&t<7&&<Fade t={t} a={3.6}><Bulle x={6} y={6} w={66} lignes={["Remise","d'abord…"]} px={38} py={90} taille={8.5}/></Fade>}
+      {t>=7.1&&t<10.4&&<Fade t={t} a={7.1}><Bulle x={6} y={6} w={66} lignes={["Puis","l'escompte"]} px={38} py={90} taille={8.5}/></Fade>}
     </>;}},
   // DC5 : l'avoir, le virement et le reçu
   avoir:{duree:13.5,dessin:t=>{
