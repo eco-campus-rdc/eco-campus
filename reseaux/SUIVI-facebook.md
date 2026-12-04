@@ -25,6 +25,11 @@ Aucune publication sans l'accord explicite de Gédéon (post par post ou lot val
    alors que `?access_token=factice` donne 190 (« Cannot parse »). L'en-tête Authorization n'atteint donc pas l'API
    par ce chemin : le secret réseau par en-tête ne peut pas fonctionner tel quel. Pistes : variable d'environnement
    lue par un script qui passe `access_token` en paramètre (nouvelle session), ou programmation manuelle (Business Suite).
+   **4 déc., session avec variable FB_PAGE_TOKEN** : la variable existe mais ne contient que 16 caractères
+   (un jeton Meta en compte ~200 et commence par « EAA »). `/me` et `/1396850606853991` avec `access_token=`
+   → erreur 190 « Cannot parse access token ». La valeur enregistrée est un texte de remplacement ou un jeton
+   tronqué : coller le jeton de Page **complet** dans FB_PAGE_TOKEN (réglages de l'environnement), puis
+   relancer dans une nouvelle session. Aucun post programmé, aucune statistique lue.
 2. Série de la semaine du 7 déc. préparée : `semaine-2026-12-07.md` (textes, visuels, vidéo TVA). **Lot validé le 4 déc.** ; programmation bloquée tant que le jeton n'est pas reçu par l'API (2500).
    Préparer la série de la semaine (lundi comptabilité/finance, mercredi droit/fiscalité, vendredi extrait vidéo
    d'un diaporama, dimanche anglais/compétences), la faire valider, puis publier ou programmer
