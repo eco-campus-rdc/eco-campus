@@ -16,6 +16,7 @@ import { CFG_SYS1 } from "../syscohada/SyscohadaN1";
 import { CFG_BQ } from "../banque/Banque";
 import { CFG_SYC } from "../sycebnl/Sycebnl";
 import { CFG_ANGLAIS } from "../anglais/Anglais";
+import { CFG_FIN } from "../finance/FinanceEntreprise";
 
 // ══════════════════ VOIX HD : LISTE BLANCHE DES TEXTES DES COURS ══════════════════
 // Tous les textes que la plateforme peut lire avec les voix HD, avec leurs passages par langue, prêts pour Google.
@@ -47,7 +48,7 @@ export const CONSIGNES = {
   en: "Read this like a kind, patient English teacher speaking to French-speaking learners: warm, natural and clear British English, steady pace, no exaggeration.",
 };
 
-export const PARCOURS_VOIX = [CFG_SYS1, CFG_COMMERCE, CFG_BQ, CFG_SYC, CFG_IFRS, CFG_DT, CFG_ETH, CFG_MINES, CFG_GESTION, CFG_EF, CFG_ANGLAIS];
+export const PARCOURS_VOIX = [CFG_SYS1, CFG_COMMERCE, CFG_BQ, CFG_SYC, CFG_IFRS, CFG_DT, CFG_ETH, CFG_MINES, CFG_GESTION, CFG_EF, CFG_ANGLAIS, CFG_FIN];
 
 // Passages [langue, texte] envoyés à la synthèse pour un mode de lecture (voir src/voix/cle.js)
 export function passages(mode, texte) {

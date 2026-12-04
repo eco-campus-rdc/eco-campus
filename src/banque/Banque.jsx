@@ -7,7 +7,7 @@ import{cleBq}from"../attest/regles";
 // ══════════════════ COMPTABILITÉ BANCAIRE (GCEC — BCC) : PARCOURS PROGRESSIF ══════════════════
 // Page commune : src/parcours/ParcoursModules.jsx. Scores : users/{uid}.scores["BQ-B1"…] et ["BQ-FINAL"].
 export const CFG_BQ = {
-  id: "BANQUE", modules: MODULES_BQ, cle: cleBq, audio: texteModuleBanque, nom: "Le parcours Comptabilité bancaire", libre: "B1",
+  id: "BANQUE", modules: MODULES_BQ, cle: cleBq, audio: texteModuleBanque, nom: "Le parcours Comptabilité bancaire", libre: "B1", diaporama: true,
   hero: { fond: "linear-gradient(135deg,#001433,#0A2A5C 55%,#15803D)", ico: "building-bank", kicker: "Comptabilité bancaire",
     titre: "Comptabilité bancaire en RDC (GCEC de la BCC)",
     texte: "Le Guide comptable des établissements de crédit de la Banque Centrale du Congo en 12 modules : dépôts et crédits, compensation, devises, créances en souffrance, états financiers, analyse d'une banque, agios et financements spécialisés, avec schémas, cours audio et évaluation." },

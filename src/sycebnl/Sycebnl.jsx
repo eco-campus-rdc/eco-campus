@@ -7,7 +7,7 @@ import{cleSyc}from"../attest/regles";
 // ══════════════════ SYCEBNL : PARCOURS PROGRESSIF (8 modules, examen final, certificat) ══════════════════
 // Page commune : src/parcours/ParcoursModules.jsx. Scores : users/{uid}.scores["SYC-SB1"…] et ["SYC-FINAL"].
 export const CFG_SYC = {
-  id: "SYCEBNL", modules: MODULES_SYC, cle: cleSyc, audio: texteModuleSycebnl, nom: "Le parcours SYCEBNL", libre: "SB1",
+  id: "SYCEBNL", modules: MODULES_SYC, cle: cleSyc, audio: texteModuleSycebnl, nom: "Le parcours SYCEBNL", libre: "SB1", diaporama: true,
   hero: { fond: "linear-gradient(135deg,#053B36,#0F766E 55%,#B7791F)", ico: "building-community", kicker: "SYCEBNL",
     titre: "Comptabilité des entités à but non lucratif (SYCEBNL)",
     texte: "Associations, ONG, fondations, églises et projets : 8 modules avec schémas, cours audio et évaluation." },
