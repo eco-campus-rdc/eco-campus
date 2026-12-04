@@ -88,7 +88,7 @@ function diaposDuBloc(b, i, T = TEXTES_FR) {
 export function construireDiapos(mod, { parcours = "", objectifs = [], textes = TEXTES_FR } = {}) {
   const T = { ...TEXTES_FR, ...textes };
   const diapos = [{ id: "couverture", type: "couverture", titre: mod.titre, ico: mod.ico,
-    etapes: [{ dit: `${parcours ? `${parcours}. ` : ""}${T.module} ${String(mod.id).replace(/^[A-Z]+/, "")}${T.deuxPoints}${point(mod.titre)} ${point(mod.resume)}` }] }];
+    etapes: [{ dit: mod.annonce || `${parcours ? `${parcours}. ` : ""}${T.module} ${String(mod.id).replace(/^[A-Z]+/, "")}${T.deuxPoints}${point(mod.titre)} ${point(mod.resume)}` }] }];
   if (objectifs.length) diapos.push({ id: "objectifs", type: "liste", titre: T.objectifs, ico: "target",
     etapes: objectifs.map(o => ({ dit: point(o), texte: o })) });
   (mod.blocs || []).forEach((b, i) => diapos.push(...diaposDuBloc(b, i, T)));
