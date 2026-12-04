@@ -30,7 +30,22 @@ Aucune publication sans l'accord explicite de Gédéon (post par post ou lot val
    → erreur 190 « Cannot parse access token ». La valeur enregistrée est un texte de remplacement ou un jeton
    tronqué : coller le jeton de Page **complet** dans FB_PAGE_TOKEN (réglages de l'environnement), puis
    relancer dans une nouvelle session. Aucun post programmé, aucune statistique lue.
-2. Série de la semaine du 7 déc. préparée : `semaine-2026-12-07.md` (textes, visuels, vidéo TVA). **Lot validé le 4 déc.** ; programmation bloquée tant que le jeton n'est pas reçu par l'API (2500).
+   **4 déc., FB_PAGE_TOKEN corrigé : test OK.** La variable contient un jeton **utilisateur** (210 car., préfixe « EAG »),
+   `/me` → Gedeon Nkuli. Jeton de Page obtenu via `/me/accounts` (en mémoire seulement). Page : Éco-Campus RDC,
+   **1 abonné** (followers_count = fan_count = 1). Statistiques : read_insights fonctionne (page_post_engagements et
+   page_daily_follows_unique = 0 les 2 et 3 déc.) ; page_impressions_unique est refusée (« not a valid insights metric », v21).
+2. Série de la semaine du 7 déc. (`semaine-2026-12-07.md`) : lot validé par Gédéon le 4 déc. ; **programmée le 4 déc.** (published=false) :
+
+   | Post | Heure de Kinshasa | ID |
+   |---|---|---|
+   | 2 — clôture SYSCOHADA (photo) | lun. 7 déc., 18 h 30 | 1396850606853991_122096744931575634 |
+   | 3 — calendrier fiscal 2027 (photo) | mer. 9 déc., 18 h 30 | 1396850606853991_122096744973575634 |
+   | 4 — vidéo TVA + miniature | ven. 11 déc., 18 h 30 | vidéo 1674633687546857 (traitement en cours à l'envoi) |
+   | 5 — phrasal verbs (photo) | dim. 13 déc., 17 h 00 | 1396850606853991_122096745087575634 |
+
+   Post 5 : la ligne « (Réponse attendue : back up…) » n'a pas été publiée (note interne) ; épingler la réponse
+   en commentaire le lundi 14 déc. Vérifiés via `/scheduled_posts` (photos) et `GET /{video-id}`.
+   À faire : révoquer le jeton exposé et remplacer/supprimer FB_PAGE_TOKEN.
    Préparer la série de la semaine (lundi comptabilité/finance, mercredi droit/fiscalité, vendredi extrait vidéo
    d'un diaporama, dimanche anglais/compétences), la faire valider, puis publier ou programmer
    (`POST /{page-id}/photos` avec `published=false` + `scheduled_publish_time`).
