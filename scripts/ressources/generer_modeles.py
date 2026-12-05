@@ -27,10 +27,10 @@ DATE = "dd/mm/yyyy"
 
 titre_f = Font(name=F, size=15, bold=True, color=MARINE)
 sous_f = Font(name=F, size=10, italic=True, color="475569")
-ent_f = Font(name=F, size=10, bold=True, color="FFFFFF")
-ent_fill = PatternFill("solid", fgColor=MARINE)
+ent_f = Font(name=F, size=10, bold=True, color=MARINE)
+ent_fill = PatternFill("solid", fgColor="E3EBF6")
 saisie_fill = PatternFill("solid", fgColor="FFF59D")
-saisie_f = Font(name=F, size=10, color="0000FF")
+saisie_f = Font(name=F, size=10, color="1F4E9A")
 calc_f = Font(name=F, size=10, color="000000")
 gras_f = Font(name=F, size=10, bold=True)
 total_fill = PatternFill("solid", fgColor=GRIS)
@@ -795,7 +795,7 @@ if __name__ == "__main__":
     for f in MODELES:
         wb, nom = f()
         for ws in wb.worksheets:
-            ws.sheet_properties.tabColor = MARINE if ws.title != "Mode d'emploi" else OR
+            ws.sheet_properties.tabColor = "8EA9D1" if ws.title != "Mode d'emploi" else OR
         wb.properties.creator = "Éco-Campus RDC"
         wb.properties.title = nom.replace(".xlsx", "")
         wb.save(os.path.join(SORTIE, nom))
