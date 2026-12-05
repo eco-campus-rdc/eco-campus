@@ -5,19 +5,8 @@
 // - planFusion : ce que le compte gardé reçoit de l'ancien (progression, scores, abonnement le plus favorable, coordonnées),
 //   et comment l'ancien compte est neutralisé (plus de relances, accès retiré, lien vers le compte gardé).
 
-const sansAccents = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "");
-export const motsNom = nom => sansAccents(nom).toLowerCase().replace(/[^a-z0-9 ]+/g, " ").split(/\s+/).filter(m => m.length >= 3);
-const local = mail => sansAccents(String(mail || "").toLowerCase().split("@")[0]).replace(/[^a-z0-9]/g, "");
-
-// Deux comptes probablement à la même personne
-export function proches(a, b) {
-  const ma = motsNom(a.nom), mb = motsNom(b.nom);
-  if (ma.length && ma.slice().sort().join(" ") === mb.slice().sort().join(" ")) return true;
-  if (ma.filter(m => mb.includes(m)).length >= 2) return true;
-  // gedeonilondo / gedeonilond : l'une des adresses commence par l'autre (au moins 6 caractères)
-  const la = local(a.mail), lb = local(b.mail);
-  return la.length >= 6 && lb.length >= 6 && la !== lb && (la.startsWith(lb) || lb.startsWith(la));
-}
+import { motsNom, proches } from "../acces/doublonInscription";
+export { motsNom, proches };
 
 // Dernière connexion connue : champ lastLogin, ou journal des connexions [{ uid, ts }] (ts : Date, nombre ou Timestamp)
 const enMs = v => (v == null ? 0 : typeof v === "number" ? v : v.toMillis ? v.toMillis() : v.seconds ? v.seconds * 1000 : new Date(v).getTime() || 0);

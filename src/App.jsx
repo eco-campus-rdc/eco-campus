@@ -2638,17 +2638,28 @@ function AutoLogoutBanner({warning, mob}){
   </div>;
 }
 
+// Alerte « compte en double » à l'inscription (api/doublon.js) : sans réponse du serveur en 5 s, l'inscription continue
+async function appelDoublon(corps){
+  const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),5000);
+  try{const r=await fetch("/api/doublon",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(corps),signal:ctl.signal});
+    const j=await r.json().catch(()=>({}));return {...j,ok:r.ok&&j.ok};}
+  catch(e){return {ok:false};}finally{clearTimeout(t);}
+}
+async function chercherDoublon(nom,mail){const r=await appelDoublon({nom,mail});return r.ok&&Array.isArray(r.comptes)?r.comptes:[];}
+const envoyerLienDoublon=(nom,mail,lien)=>appelDoublon({nom,mail,lien});
+
 function Auth({onL}){
   const K=useK();const{mob}=useW();
   const[tab,sT]=useState("l"),[err,sE]=useState(""),[ok,sO]=useState(""),[busy,sB]=useState(false),[step,sS]=useState(1);
   const[consent,sConsent]=useState(false),[showPrivacy,sShowPrivacy]=useState(false),[needConsent,sNeedConsent]=useState(false);
   const[socialPret,sSocialPret]=useState(false);
   const[existe,sExiste]=useState(""); // e-mail déjà inscrit : proposer la connexion ou la réinitialisation du mot de passe
+  const[doublon,sDoublon]=useState(null); // inscription : compte probable au même nom ({ nom, mail, comptes: [{ i, indice, depuis }] })
   const[echec,sEchec]=useState(""); // connexion refusée : aide « mot de passe oublié » mise en avant (évite une seconde inscription)
   useEffect(()=>{let actif=true;preparerSocial().then(()=>{if(actif)sSocialPret(true);});return()=>{actif=false;};},[]);
   useEffect(()=>{try{if(sessionStorage.getItem(CLE_DECO)){sessionStorage.removeItem(CLE_DECO);sO("Vous avez été déconnecté après une période sans utilisation. Reconnectez-vous pour continuer.");}}catch(e){}},[]);
   const pm=useRef(null),rN=useRef(),rM=useRef(),rP=useRef(),rP2=useRef(),rC=useRef();
-  const sw=useCallback((t,mail="")=>{sT(t);sS(1);sE("");sO("");sExiste("");sEchec("");sConsent(false);sNeedConsent(false);setTimeout(()=>{[rN,rM,rP,rP2,rC].forEach(r=>{if(r.current)r.current.value="";});if(mail&&rM.current)rM.current.value=mail;},0);},[]);
+  const sw=useCallback((t,mail="")=>{sT(t);sS(1);sE("");sO("");sExiste("");sEchec("");sDoublon(null);sConsent(false);sNeedConsent(false);setTimeout(()=>{[rN,rM,rP,rP2,rC].forEach(r=>{if(r.current)r.current.value="";});if(mail&&rM.current)rM.current.value=mail;},0);},[]);
   // Mot de passe oublié : lien de réinitialisation envoyé par Firebase à l'adresse saisie
   const reinit=useCallback(async(mail)=>{
     const m=(mail||rM.current?.value||"").trim();sE("");sO("");
@@ -2658,12 +2669,22 @@ function Auth({onL}){
     catch(e){sE(e.code==="auth/invalid-email"?"Adresse e-mail invalide.":e.code==="auth/too-many-requests"?"Trop de demandes : patientez quelques minutes puis réessayez.":e.code==="auth/network-request-failed"?"Pas de connexion internet : réessayez.":"Envoi impossible : "+e.message);}
     sB(false);
   },[]);
-  const reg=useCallback(async()=>{
+  const lienDoublon=useCallback(async i=>{
+    if(!doublon)return;sE("");sO("");sB(true);
+    const r=await envoyerLienDoublon(doublon.nom,doublon.mail,i);
+    if(r.ok){sDoublon(d=>d&&({...d,comptes:d.comptes.map(c=>c.i===i?{...c,envoye:true}:c)}));sO(`Lien envoyé à ${r.indice}. Ouvrez l'e-mail (regardez aussi dans les spams), choisissez un nouveau mot de passe, puis connectez-vous avec cette adresse.`);}
+    else sE(r.raison||"Envoi impossible : utilisez « Mot de passe oublié ? » avec votre ancienne adresse.");
+    sB(false);
+  },[doublon]);
+  const reg=useCallback(async(forcer=false)=>{
     const n=rN.current?.value?.trim()||"",m=rM.current?.value?.trim()||"",p=rP.current?.value||"",p2=rP2.current?.value||"";
     sE("");sO("");
     if(n.length<2)return sE("Nom requis");if(!m.includes("@"))return sE("Email invalide");if(p.length<6)return sE("Mot de passe min. 6 caractères");if(p!==p2)return sE("Mots de passe différents");
     if(!consent)return sE("Vous devez accepter la politique de confidentialité.");
     sB(true);
+    // Compte probable au même nom (réinscription après un mot de passe oublié) : on le signale avant de créer le compte
+    if(forcer!==true){const comptes=await chercherDoublon(n,m);if(comptes.length){sDoublon({nom:n,mail:m,comptes});sB(false);return;}}
+    sDoublon(null);
     try{
       const cred=await createUserWithEmailAndPassword(auth,m,p);
       const parrain=parrainRetenu(cred.user.uid);
@@ -2845,6 +2866,16 @@ function Auth({onL}){
             <div style={{fontSize:12.5,color:K.t3,lineHeight:1.5,marginTop:8}}><i className="ti ti-brand-google" style={{marginRight:4}}/>Adresse Gmail ? Le bouton <b>Google</b> plus bas vous connecte sans mot de passe. Autre adresse oubliée : écrivez-nous sur WhatsApp, nous retrouverons votre compte.</div>
           </div>}
           {tab==="r"&&step===1&&!existe&&<div style={{fontSize:12.5,color:K.t3,lineHeight:1.5,margin:"-3px 0 11px"}}><i className="ti ti-info-circle" style={{marginRight:4}}/>Déjà inscrit mais mot de passe oublié ? Ne créez pas de second compte : <button onClick={()=>sw("l")} className="bt" style={{background:"none",border:"none",color:K.em,fontWeight:700,fontSize:12.5,cursor:"pointer",padding:0,fontFamily:"'Outfit',sans-serif"}}>connectez-vous</button> puis touchez « Mot de passe oublié ? ».</div>}
+          {doublon&&tab==="r"&&!existe&&<div role="alert" style={{background:K.waBg,border:`1px solid ${K.waBd}`,borderRadius:10,padding:"11px 12px",marginBottom:11}}>
+            <div style={{fontSize:13.5,fontWeight:800,color:K.t1,marginBottom:4}}><i className="ti ti-user-exclamation" style={{marginRight:5,color:K.wa}}/>Vous avez peut-être déjà un compte</div>
+            <div style={{fontSize:13,color:K.t2,lineHeight:1.5,marginBottom:8}}>Un compte existe déjà au nom de <b>{doublon.nom}</b> :</div>
+            {doublon.comptes.map(c=><div key={c.i} style={{display:"flex",alignItems:"center",gap:8,flexWrap:"wrap",background:K.card,border:`1px solid ${K.b0}`,borderRadius:9,padding:"8px 10px",marginBottom:6}}>
+              <div style={{flex:1,minWidth:150,fontSize:13.5,color:K.t1}}><b>{c.indice}</b>{c.depuis&&<span style={{color:K.t3,fontSize:12.5}}> · inscrit en {c.depuis}</span>}</div>
+              <Btn ch={c.envoye?"Lien envoyé ✓":"C'est moi : recevoir un lien"} v={c.envoye?"g":undefined} dis={busy||c.envoye} on={()=>lienDoublon(c.i)} sx={{padding:"7px 11px",fontSize:12.5,minHeight:36}}/>
+            </div>)}
+            <div style={{fontSize:12.5,color:K.t2,lineHeight:1.5,margin:"4px 0 8px"}}>Si c'est vous, <b>ne créez pas de nouveau compte</b> : votre progression et votre abonnement sont sur l'ancien. Le lien arrive sur l'ancienne adresse (regardez aussi dans les spams) ; choisissez un mot de passe, puis connectez-vous avec cette adresse.</div>
+            <button onClick={()=>reg(true)} disabled={busy} className="bt" style={{background:"none",border:"none",color:K.t3,fontSize:12.5,fontWeight:700,cursor:"pointer",padding:0,textDecoration:"underline",fontFamily:"'Outfit',sans-serif"}}>Ce n'est pas moi : créer mon compte</button>
+          </div>}
           {existe&&tab==="r"&&<div style={{background:K.inBg,border:`1px solid ${K.inBd}`,borderRadius:10,padding:"11px 12px",marginBottom:11}}>
             <div style={{fontSize:13.5,fontWeight:800,color:K.t1,marginBottom:4}}><i className="ti ti-user-check" style={{marginRight:5,color:K.in_}}/>Vous avez déjà un compte</div>
             <div style={{fontSize:13,color:K.t2,lineHeight:1.5,marginBottom:9}}>Un compte existe déjà avec <b>{existe}</b>. Connectez-vous avec votre mot de passe. Si vous l'avez oublié, recevez un lien pour en choisir un nouveau. Si vous vous étiez inscrit avec Google, utilisez le bouton Google ci-dessous.</div>
