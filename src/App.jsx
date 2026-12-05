@@ -292,12 +292,13 @@ function useVideos(){
   },[]);
   return{vids,live};
 }
-function useUsers(){
+// Comptes fusionnés (doublons regroupés, src/admin/Doublons.jsx) exclus des listes et des compteurs, sauf demande
+function useUsers({fusionnes=false}={}){
   const[users,sU]=useState([]);
   useEffect(()=>{
-    const unsub=onSnapshot(collection(db,"users"),(snap)=>{sU(snap.docs.map(d=>({uid:d.id,...d.data()})));});
+    const unsub=onSnapshot(collection(db,"users"),(snap)=>{sU(snap.docs.map(d=>({uid:d.id,...d.data()})).filter(u=>fusionnes||!u.fusionneVers));});
     return unsub;
-  },[]);
+  },[fusionnes]);
   return users;
 }
 
@@ -4611,7 +4612,7 @@ function AA({onOut}){
   const[rm,sRm]=useState(null); // apprenant à qui l'administrateur répond (message, e-mail, WhatsApp)
   const[editMod,sEM]=useState(null),[newMod,sNM]=useState(false);
   const[addVid,sAV]=useState(false),[saving,sSav]=useState(false),[pdfEnvoi,sPdfEnvoi]=useState(null),[pdfMsg,sPdfMsg]=useState({t:"",m:""}),[lienMod,sLienMod]=useState(null),[lienVal,sLienVal]=useState(""),[addPres,sAddPres]=useState(false),[presGr,sPresGr]=useState(true),[addStage,sAddStage]=useState(false),[stageTab,sStageTab]=useState("offres"),[addPlat,sAddPlat]=useState(false);
-  const{mods}=useModules();const users=useUsers();const{vids,live}=useVideos();const allPresAdmin=usePresentations();
+  const{mods}=useModules();const tousComptes=useUsers({fusionnes:true}),users=useMemo(()=>tousComptes.filter(u=>!u.fusionneVers),[tousComptes]);const{vids,live}=useVideos();const allPresAdmin=usePresentations();
   const allStagesAdmin=useStages();
   const allPlatsAdmin=usePlateformes();
   const allDemandesAdmin=useDemandes();
@@ -5656,7 +5657,7 @@ function AA({onOut}){
     {tab==="parcs"&&<ParcsRdc K={K} mob={mob} apercu/>}
     {tab==="obs"&&<Observateurs K={K} mob={mob} db={db} users={users}/>}
     {tab==="essai"&&<AdminEssai K={K} mob={mob} db={db} users={users}/>}
-    {tab==="dbl"&&<Doublons K={K} mob={mob} users={users} connexions={connexions} onLienMdp={lienMdp}
+    {tab==="dbl"&&<Doublons K={K} mob={mob} users={tousComptes} connexions={connexions} onLienMdp={lienMdp}
       onFusion={async(gUid,g,aUid,a)=>{await updateDoc(doc(db,"users",gUid),g);await updateDoc(doc(db,"users",aUid),a);
         sMsg({t:"o",m:`✓ Comptes fusionnés : ${a.fusionneVersMail} gardé.`});setTimeout(()=>sMsg({t:"",m:""}),4000);}}/>}
     {tab==="pl"&&(()=>{
