@@ -18,6 +18,7 @@ import { CFG_SYC } from "../sycebnl/Sycebnl";
 import { CFG_ANGLAIS } from "../anglais/Anglais";
 import { CFG_FIN } from "../finance/FinanceEntreprise";
 import { CFG_FISC } from "../fiscal/CodeImpots";
+import { CFG_N2 } from "../journal/diaposN2";
 
 // ══════════════════ VOIX HD : LISTE BLANCHE DES TEXTES DES COURS ══════════════════
 // Tous les textes que la plateforme peut lire avec les voix HD, avec leurs passages par langue, prêts pour Google.
@@ -49,7 +50,7 @@ export const CONSIGNES = {
   en: "Read this like a kind, patient English teacher speaking to French-speaking learners: warm, natural and clear British English, steady pace, no exaggeration.",
 };
 
-export const PARCOURS_VOIX = [CFG_SYS1, CFG_COMMERCE, CFG_BQ, CFG_SYC, CFG_IFRS, CFG_DT, CFG_ETH, CFG_MINES, CFG_GESTION, CFG_EF, CFG_ANGLAIS, CFG_FIN, CFG_FISC];
+export const PARCOURS_VOIX = [CFG_SYS1, CFG_COMMERCE, CFG_BQ, CFG_SYC, CFG_IFRS, CFG_DT, CFG_ETH, CFG_MINES, CFG_GESTION, CFG_EF, CFG_ANGLAIS, CFG_FIN, CFG_FISC, CFG_N2];
 
 // Passages [langue, texte] envoyés à la synthèse pour un mode de lecture (voir src/voix/cle.js)
 export function passages(mode, texte) {
@@ -77,7 +78,7 @@ export function construireManifeste(parcours = PARCOURS_VOIX) {
     (m.blocs || []).filter(b => b.kind === "animation").forEach(b => b.etapes.forEach(x => ajouter("fr", x.texte)));
     // Diaporama commenté
     if (cfg.diaporama) {
-      construireDiapos(m, { parcours: cfg.hero.kicker, objectifs: OBJECTIFS_MODULES[m.id] || [] })
+      construireDiapos(m, { parcours: cfg.hero.kicker, objectifs: OBJECTIFS_MODULES[m.id] || m.objectifs || [], textes: m.textes })
         .forEach(d => d.etapes.forEach(x => { ajouter(cfg.bilingue ? "bi" : "fr", x.dit); if (x.en) ajouter("en", x.en); }));
       if (cfg.bilingue && ANGLAIS[m.id]) construireDiapos(moduleEnAnglais(m), { parcours: "English · phrasal verbs", objectifs: ANGLAIS[m.id].objectifs, textes: TEXTES_EN })
         .forEach(d => d.etapes.forEach(x => { ajouter("en", x.dit); if (x.en) ajouter("en", x.en); }));
