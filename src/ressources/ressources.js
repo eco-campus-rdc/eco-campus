@@ -13,6 +13,14 @@ const R = {
     texte: "Encaissements et décaissements mois par mois, trésorerie de fin de mois, alerte sous le seuil de sécurité et besoin de financement." },
   paie: { fichier: "eco-campus-F11-bulletin-de-paie.xlsx", titre: "Bulletin de paie RDC",
     texte: "Du brut au net : logement immunisé, CNSS, IPR (barème, plafond, charges de famille), coût employeur (CNSS, INPP, ONEM) et écritures de paie." },
+  is: { fichier: "eco-campus-F15-IS-et-calendrier-fiscal.xlsx", titre: "IS et calendrier fiscal",
+    texte: "Du résultat comptable au bénéfice imposable (réintégrations, déficits), IS à 30 % ou minimum de 1 %, acomptes, solde au 30 avril, et calendrier des échéances de l'année avec suivi des retards." },
+  emprunt: { fichier: "eco-campus-FE4-tableau-emprunt.xlsx", titre: "Tableau d'emprunt et coût réel",
+    texte: "Échéancier en amortissements constants, annuités constantes ou in fine, périodicité au choix, coût actuariel avant et après impôt, écritures." },
+  facture: { fichier: "eco-campus-DC-devis-facture-avoir.xlsx", titre: "Devis, facture et avoir",
+    texte: "Un seul modèle pour le devis, la pro forma, la facture et l'avoir : remises, escompte, TVA 16 %, net à payer, écriture du vendeur et relevé de compte client." },
+  budget: { fichier: "eco-campus-AE7-budget-ecarts-tableau-de-bord.xlsx", titre: "Budget, écarts et tableau de bord",
+    texte: "Budget et réalisé mois par mois, écarts du mois et cumulés avec voyants, tableau de bord de 5 à 7 indicateurs avec cible, seuil et responsable." },
 };
 
 export const RESSOURCES = {
@@ -21,7 +29,13 @@ export const RESSOURCES = {
   "SYS-N1:S10": [R.amort],
   "FISC:F11": [R.paie],
   "FISC:F12": [R.tva],
-  "GEST:AE7": [R.treso],
+  "FISC:F7": [R.is],
+  "FISC:F15": [R.is],
+  "FIN:FE4": [R.emprunt],
+  "COMM:DC2": [R.facture],
+  "COMM:DC4": [R.facture],
+  "COMM:DC5": [R.facture],
+  "GEST:AE7": [R.budget, R.treso],
 };
 
 export const TOUTES_RESSOURCES = Object.values(R);
