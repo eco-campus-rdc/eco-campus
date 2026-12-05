@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import ExerciceComptes from "./ExerciceComptes";
 import LecteurAudio from "../audio/LecteurAudio";
+import Diaporama from "../parcours/Diaporama";
+import { moduleClasse, COULEUR_CLASSES } from "./diaposClasses";
 import { texteFiche, texteSection } from "../audio/lecture";
 import { CLES_CPT, niveau, resumeCpt } from "./syscohada/scores";
 import { CLASSES_REV, REMARQUES, REPERES, CLOTURE, POINTS_CLES, chargerClasse, chargerTout, chargerPlan, subdivisions, chercherPlan, chercherTexte, decouper } from "./syscohada";
@@ -27,6 +29,7 @@ export default function GuideComptes({ K, mob, fiche, onScore, scores, depart, v
   const [classes, sClasses] = useState({});
   const [tout, sTout] = useState(false);
   const [q, sQ] = useState("");
+  const [diapo, sDiapo] = useState(null); // diaporama commenté d'une classe
   const haut = useRef(null);
 
   useEffect(() => { let vivant = true; chargerPlan().then(p => vivant && sPlan(p)); return () => { vivant = false; }; }, []);
@@ -161,7 +164,11 @@ export default function GuideComptes({ K, mob, fiche, onScore, scores, depart, v
       <div style={{ ...carte(K), padding: "14px 16px", marginBottom: 10 }}>
         <div style={{ fontFamily: "'Fraunces',serif", fontWeight: 800, fontSize: mob ? 18 : 20, color: K.t1, marginBottom: 8 }}>Classe {C.classe} — {C.titre}</div>
         {(C.intro || []).map(para)}
-        <button onClick={() => aller({ v: "exo", k: C.classe })} className="bt" style={{ ...btn(K, true), marginTop: 4 }}><i className="ti ti-pencil-check" style={{ fontSize: 13 }} />S'exercer sur la classe {C.classe}</button>
+        <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 4 }}>
+          <button onClick={() => sDiapo(moduleClasse(C))} className="bt" style={{ ...btn(K, true), background: "#FBBF24", color: "#1F2937", border: "none" }}><i className="ti ti-presentation" style={{ fontSize: 13 }} />Diaporama commenté</button>
+          <button onClick={() => aller({ v: "exo", k: C.classe })} className="bt" style={btn(K, true)}><i className="ti ti-pencil-check" style={{ fontSize: 13 }} />S'exercer sur la classe {C.classe}</button>
+        </div>
+        {diapo && <Diaporama K={K} mob={mob} mod={diapo} parcours="SYSCOHADA · Niveau 2" col={COULEUR_CLASSES} onFermer={() => sDiapo(null)} onEval={() => { sDiapo(null); aller({ v: "exo", k: C.classe }); }} />}
       </div>
       <div style={carte(K)}>
         {C.comptes.map(x => <button key={x.c} onClick={() => aller({ v: "compte", k: nav.k, c: x.c })} className="bt" style={{ display: "flex", alignItems: "center", gap: 12, width: "100%", textAlign: "left", padding: "10px 14px", border: "none", borderTop: `1px solid ${K.b0}`, background: "transparent", cursor: "pointer", fontFamily: "'Outfit',sans-serif" }}>
