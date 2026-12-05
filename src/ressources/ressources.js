@@ -21,6 +21,10 @@ const R = {
     texte: "Un seul modèle pour le devis, la pro forma, la facture et l'avoir : remises, escompte, TVA 16 %, net à payer, écriture du vendeur et relevé de compte client." },
   budget: { fichier: "eco-campus-AE7-budget-ecarts-tableau-de-bord.xlsx", titre: "Budget, écarts et tableau de bord",
     texte: "Budget et réalisé mois par mois, écarts du mois et cumulés avec voyants, tableau de bord de 5 à 7 indicateurs avec cible, seuil et responsable." },
+  facno: { fichier: "eco-campus-F13-controle-factures-normalisees.xlsx", titre: "Contrôle des factures normalisées",
+    texte: "Registre des factures d'achat : identifiants du DEF, TVA recalculée par groupe (16 %, 5 %, 1 %), contrôles (NIF, mentions, QR code) et TVA déductible retenue ; check-list d'émission." },
+  import: { fichier: "eco-campus-F10-cout-importation.xlsx", titre: "Coût d'une importation",
+    texte: "Valeur CIF, droits d'entrée, TVA à l'importation, frais et coût de revient ; crédit de TVA remboursable de l'exportateur ; check-list du dossier, du code SH à l'apurement." },
 };
 
 export const RESSOURCES = {
@@ -31,9 +35,11 @@ export const RESSOURCES = {
   "FISC:F12": [R.tva],
   "FISC:F7": [R.is],
   "FISC:F15": [R.is],
+  "FISC:F13": [R.facno],
+  "FISC:F10": [R.import],
   "FIN:FE4": [R.emprunt],
   "COMM:DC2": [R.facture],
-  "COMM:DC4": [R.facture],
+  "COMM:DC4": [R.facture, R.facno],
   "COMM:DC5": [R.facture],
   "GEST:AE7": [R.budget, R.treso],
 };

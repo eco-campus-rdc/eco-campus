@@ -792,8 +792,9 @@ MODELES = [modele_journal, modele_tva, modele_amortissement, modele_tresorerie, 
 
 if __name__ == "__main__":
     from modeles2 import MODELES2
+    from modeles3 import MODELES3
     os.makedirs(SORTIE, exist_ok=True)
-    for f in MODELES + MODELES2:
+    for f in MODELES + MODELES2 + MODELES3:
         wb, nom = f()
         for ws in wb.worksheets:
             ws.sheet_properties.tabColor = "8EA9D1" if ws.title != "Mode d'emploi" else OR
