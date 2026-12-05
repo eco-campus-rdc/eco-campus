@@ -99,9 +99,9 @@ export default function AtelierJournal({K,mob,db,me,onBack,onEtats}){
     <Objectifs K={K} id="SYS-N2"/>
     <Carte K={K}>
       <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:4}}><i className="ti ti-presentation" style={{fontSize:19,color:K.em}}/><span style={{fontWeight:800,fontSize:15,color:K.t1}}>La méthode en diaporama commenté</span></div>
-      <div style={{fontSize:13,color:K.t3,lineHeight:1.5,marginBottom:10}}>Quatre diaporamas courts, à voir avant la saisie : les règles et des exemples, sans les réponses de ZAO. Le corrigé commenté de chaque opération s'ouvre ensuite avec son corrigé.</div>
+      <div style={{fontSize:13,color:K.t3,lineHeight:1.5,marginBottom:10}}>Quatre diaporamas courts à voir avant la saisie (les règles et des exemples, sans les réponses de ZAO), puis un cinquième pour monter les états financiers. Le corrigé commenté de chaque opération s'ouvre ensuite avec son corrigé.</div>
       <div style={{display:"grid",gridTemplateColumns:mob?"1fr":"1fr 1fr",gap:8}}>
-        {METHODE_N2.map((m,k)=><button key={m.id} onClick={()=>sDiapo({mod:m,ensuite:()=>ouvrir(reprendre<0?0:reprendre)})} className="bt hv" style={{textAlign:"left",display:"flex",gap:10,alignItems:"center",background:K.c2,border:`1px solid ${K.b0}`,borderRadius:12,padding:"10px 12px",cursor:"pointer",fontFamily:"'Outfit',sans-serif"}}>
+        {METHODE_N2.map((m,k)=><button key={m.id} onClick={()=>sDiapo({mod:m,ensuite:m.id==="ZM5"?()=>sVue("balance"):()=>ouvrir(reprendre<0?0:reprendre)})} className="bt hv" style={{textAlign:"left",display:"flex",gap:10,alignItems:"center",background:K.c2,border:`1px solid ${K.b0}`,borderRadius:12,padding:"10px 12px",cursor:"pointer",fontFamily:"'Outfit',sans-serif"}}>
           <span style={{width:34,height:34,borderRadius:10,background:COULEUR_N2,color:"#fff",display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0}}><i className={`ti ti-${m.ico}`} style={{fontSize:18}}/></span>
           <span style={{minWidth:0}}><span style={{display:"block",fontSize:11.5,fontWeight:800,color:"#92400E"}}>Phase {k+1} · Diaporama</span><span style={{display:"block",fontSize:13.5,fontWeight:700,color:K.t1,lineHeight:1.35}}>{m.titre}</span></span>
         </button>)}

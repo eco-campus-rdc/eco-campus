@@ -4,10 +4,12 @@
 //  - corrigeCommente(op) : le corrigé d'une opération, lu à voix haute (énoncé, écriture, explication), ouvert seulement
 //    quand le corrigé est disponible dans l'atelier (écriture réussie ou corrigé demandé).
 // Les textes propres à chaque famille (couverture, fin, bouton) sont portés par le module (champ « textes »).
-import { OPERATIONS, LIBELLES } from "./zao";
+import * as ZAO from "./zao";
+import { corrigeComplet } from "./moteur";
 import { COMPTES } from "../ef/guide";
 import { decouper } from "../parcours/diapos";
 
+const { OPERATIONS, LIBELLES } = ZAO;
 export const PARCOURS_N2 = "SYSCOHADA · Niveau 2";
 export const COULEUR_N2 = "#0A2A5C";
 
@@ -164,6 +166,62 @@ export const METHODE_N2 = [
       ] },
     ] },
 ];
+
+
+// ── 3. De la balance aux états financiers, sur les chiffres du corrigé de ZAO IMMO (calculés, jamais recopiés) ──
+function moduleEtats() {
+  const C = corrigeComplet(ZAO), N = C.R.N, a = k => (N.act[k] || {}).n || 0, p = k => N.pas[k] || 0, r = k => N.cr[k] || 0, t = C.R.tft || {};
+  return { id: "ZM5", ico: "report-money", col: COULEUR_N2, textes: { ...TEXTES_METHODE, finTitre: "Les états sont montés !",
+      finTexte: "Montez maintenant vous-même les états financiers de ZAO IMMO dans l'atelier, à partir de la balance du corrigé.",
+      finDit: "Montez maintenant vous-même les états financiers de ZAO IMMO dans l'atelier, à partir de la balance du corrigé.", evaluer: "Ouvrir la balance" },
+    titre: "De la balance aux états financiers",
+    resume: "Chaque solde de la balance après inventaire trouve sa place : bilan, compte de résultat, tableau des flux de trésorerie, notes annexes.",
+    objectifs: ["Classer chaque compte de la balance dans le bon poste", "Lire les soldes intermédiaires du compte de résultat", "Expliquer la variation de la trésorerie par le tableau des flux", "Savoir ce que les notes annexes doivent révéler"],
+    blocs: [
+      { type: "essentiel", texte: "La balance après inventaire, équilibrée, est le point de départ. Les comptes des classes 1 à 5 forment le bilan, ce que l'entité possède et ce qu'elle doit. Les classes 6, 7 et 8 forment le compte de résultat, ce qu'elle a gagné ou perdu dans l'année. Le résultat net fait le lien : il est le solde du compte de résultat et apparaît au passif du bilan. Le tableau des flux de trésorerie et les notes annexes complètent ces deux états." },
+      { type: "schema", kind: "tableau", titre: "Où va chaque compte ?", entetes: ["Comptes", "État", "Poste"],
+        lignes: [
+          ["10 à 13", "Bilan, passif", "capitaux propres : capital, réserves, report à nouveau, résultat"],
+          ["16, 17, 19", "Bilan, passif", "dettes financières et provisions pour risques"],
+          ["21 à 27, moins 28 et 29", "Bilan, actif", "immobilisations, pour leur valeur nette"],
+          ["40 à 48", "Bilan, actif ou passif", "selon le sens du solde : une créance à l'actif, une dette au passif"],
+          ["478", "Bilan", "écarts de conversion, sur une ligne à part"],
+          ["52, 57", "Bilan, actif", "trésorerie ; un découvert va en trésorerie-passif"],
+          ["60 à 79", "Compte de résultat", "activités ordinaires : exploitation et financier"],
+          ["81 à 89", "Compte de résultat", "hors activités ordinaires, participation et impôt sur le résultat"],
+        ] },
+      { type: "exemple", titre: "Le compte de résultat de ZAO IMMO en 2021",
+        enonce: "Les soldes intermédiaires se lisent de haut en bas : chacun ajoute une couche de charges et de produits au précédent.",
+        lignes: [["Chiffre d'affaires", r("XB")], ["Valeur ajoutée", r("XC")], ["Excédent brut d'exploitation", r("XD")], ["Résultat d'exploitation", r("XE")],
+          ["Résultat financier", r("XF")], ["Résultat des activités ordinaires", r("XG"), "total"], ["Résultat hors activités ordinaires", r("XH")],
+          ["Impôt sur le résultat", -r("RS")], ["Résultat net", r("XI"), "resultat"]],
+        conclusion: "Le résultat financier est négatif : intérêts courus de l'emprunt et provision pour perte de change. Le résultat hors activités ordinaires vient de la cession du véhicule : prix de cession moins valeur comptable." },
+      { type: "exemple", titre: "Le bilan de ZAO IMMO au 31 décembre 2021",
+        enonce: "Les deux colonnes ont le même total : tout ce que possède l'entité est financé par ses capitaux propres ou par ses dettes.",
+        lignes: [["Actif immobilisé net", a("AZ")], ["Actif circulant", a("BK")], ["Trésorerie-actif", a("BT")], ["Écart de conversion actif", a("BU")], ["Total de l'actif", a("BZ"), "total"],
+          ["Capitaux propres", p("CP")], ["Dettes financières et provisions", p("DD")], ["Passif circulant", p("DP")], ["Total du passif", p("DZ"), "resultat"]],
+        conclusion: "Contrôle indispensable : total de l'actif égal au total du passif, et résultat net du bilan égal à celui du compte de résultat." },
+      { type: "exemple", titre: "La trésorerie : d'où vient-elle, où est-elle allée ?",
+        enonce: "Le tableau des flux de trésorerie part de la trésorerie d'ouverture et explique sa variation par trois familles de flux.",
+        lignes: [["Trésorerie au 1er janvier", t.ZA || 0], ["Flux des activités opérationnelles", t.ZB || 0], ["Flux des activités d'investissement", t.ZC || 0],
+          ["Flux des activités de financement", t.ZF || 0], ["Variation de la trésorerie", t.ZG || 0, "total"], ["Trésorerie au 31 décembre", t.ZH || 0, "resultat"]],
+        conclusion: "Les flux opérationnels partent de la capacité d'autofinancement, corrigée de la variation du besoin en fonds de roulement. Les acomptes au constructeur et l'achat des véhicules sont des investissements ; l'emprunt et la caution reçue relèvent du financement." },
+      { type: "texte", titre: "Ce que les notes annexes doivent dire", puces: [
+        "Les règles et méthodes : tenue en francs congolais, taux de conversion retenus, durées d'amortissement.",
+        "Les engagements hors bilan : la part du marché de construction pas encore exécutée.",
+        "Le tableau des immobilisations, des amortissements et des provisions, avec les mouvements de l'exercice.",
+        "Les dettes par échéance : la part de l'emprunt remboursable à moins d'un an.",
+        "Les événements postérieurs à la clôture, s'il y en a.",
+      ] },
+      { type: "pieges", puces: [
+        "Compenser un client créditeur avec les autres clients au lieu de le classer au passif.",
+        "Porter les immobilisations pour leur valeur brute au total du bilan, en oubliant les amortissements.",
+        "Oublier l'écart de conversion actif, qui figure sur une ligne distincte du bilan.",
+        "Publier des états dont le résultat du bilan diffère de celui du compte de résultat.",
+      ] },
+    ] };
+}
+METHODE_N2.push(moduleEtats());
 
 // ── 2. Le corrigé commenté d'une opération ──
 const MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];

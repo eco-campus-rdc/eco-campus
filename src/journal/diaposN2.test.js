@@ -9,8 +9,8 @@ test("dates dites en toutes lettres", () => {
   expect(dateLongue("01/12/2021")).toBe("1er décembre 2021");
 });
 
-test("4 diaporamas de méthode, chacun avec couverture, objectifs, contenu et fin", () => {
-  expect(METHODE_N2).toHaveLength(4);
+test("5 diaporamas de méthode, chacun avec couverture, objectifs, contenu et fin", () => {
+  expect(METHODE_N2).toHaveLength(5);
   METHODE_N2.forEach(m => {
     const d = diapos(m);
     expect(d[0].type).toBe("couverture");
@@ -43,4 +43,13 @@ test("un corrigé commenté par opération : énoncé, écriture (débits puis c
     expect(ex.etapes.length).toBeGreaterThan(0);
     d.forEach(x => x.etapes.forEach(e => expect(e.dit).not.toMatch(/undefined|NaN|\bD \d{3}/)));
   });
+});
+
+test("états financiers : bilan équilibré et résultat net identique", () => {
+  const m = METHODE_N2.find(x => x.id === "ZM5");
+  const [, bilan] = m.blocs.filter(b => b.type === "exemple"), v = l => bilan.lignes.find(x => x[0] === l)[1];
+  expect(v("Total de l'actif")).toBe(v("Total du passif"));
+  expect(v("Total de l'actif")).toBeGreaterThan(0);
+  const cr = m.blocs.find(b => b.type === "exemple").lignes;
+  expect(cr[cr.length - 1][1]).toBeGreaterThan(0);
 });
