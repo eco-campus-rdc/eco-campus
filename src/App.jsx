@@ -32,6 +32,8 @@ import OuParcs from"./parcs/OuParcs";
 import{NIVEAUX_PARCS}from"./parcs/sites";
 import TableauLecture from"./admin/TableauLecture";
 import Observateurs,{useObservateurs}from"./admin/Observateurs";
+import Doublons from"./admin/Doublons";
+import{groupesDoublons}from"./admin/comptesDoubles";
 import Difficultes from"./admin/Difficultes";
 import RelancesEmail from"./admin/RelancesEmail";
 import AdminEssai,{useConfigEssai}from"./essai/AdminEssai";
@@ -2641,10 +2643,11 @@ function Auth({onL}){
   const[consent,sConsent]=useState(false),[showPrivacy,sShowPrivacy]=useState(false),[needConsent,sNeedConsent]=useState(false);
   const[socialPret,sSocialPret]=useState(false);
   const[existe,sExiste]=useState(""); // e-mail déjà inscrit : proposer la connexion ou la réinitialisation du mot de passe
+  const[echec,sEchec]=useState(""); // connexion refusée : aide « mot de passe oublié » mise en avant (évite une seconde inscription)
   useEffect(()=>{let actif=true;preparerSocial().then(()=>{if(actif)sSocialPret(true);});return()=>{actif=false;};},[]);
   useEffect(()=>{try{if(sessionStorage.getItem(CLE_DECO)){sessionStorage.removeItem(CLE_DECO);sO("Vous avez été déconnecté après une période sans utilisation. Reconnectez-vous pour continuer.");}}catch(e){}},[]);
   const pm=useRef(null),rN=useRef(),rM=useRef(),rP=useRef(),rP2=useRef(),rC=useRef();
-  const sw=useCallback((t,mail="")=>{sT(t);sS(1);sE("");sO("");sExiste("");sConsent(false);sNeedConsent(false);setTimeout(()=>{[rN,rM,rP,rP2,rC].forEach(r=>{if(r.current)r.current.value="";});if(mail&&rM.current)rM.current.value=mail;},0);},[]);
+  const sw=useCallback((t,mail="")=>{sT(t);sS(1);sE("");sO("");sExiste("");sEchec("");sConsent(false);sNeedConsent(false);setTimeout(()=>{[rN,rM,rP,rP2,rC].forEach(r=>{if(r.current)r.current.value="";});if(mail&&rM.current)rM.current.value=mail;},0);},[]);
   // Mot de passe oublié : lien de réinitialisation envoyé par Firebase à l'adresse saisie
   const reinit=useCallback(async(mail)=>{
     const m=(mail||rM.current?.value||"").trim();sE("");sO("");
@@ -2672,7 +2675,7 @@ function Auth({onL}){
     sB(false);
   },[consent]);
   const login=useCallback(async()=>{
-    const m=rM.current?.value?.trim()||"",p=rP.current?.value||"";sE("");sO("");sB(true);
+    const m=rM.current?.value?.trim()||"",p=rP.current?.value||"";sE("");sO("");sEchec("");sB(true);
     try{
       const cred=await signInWithEmailAndPassword(auth,m,p);
       if(cred.user.email===ADM_EMAIL){onL("__admin__",cred.user);return;}
@@ -2686,11 +2689,13 @@ function Auth({onL}){
         if(!snap.exists()){sE("Votre compte existe mais sa fiche n'a pas pu être créée. Vérifiez votre connexion internet et réessayez, ou écrivez-nous.");sB(false);return;}
       }
       const u=snap.data();
+      if(u.fusionneVers){await signOut(auth);sB(false);return sE(`Ce compte a été regroupé avec votre compte ${u.fusionneVersMail||"principal"} : connectez-vous avec cette adresse (votre progression y a été transférée).`);}
       updateDoc(doc(db,"users",cred.user.uid),{lastLogin:Date.now()}).catch(()=>{});
       if(u.role==="formateur"){onL("__formateur__:"+cred.user.uid,cred.user);return;}
       if(u.abonnement==="actif"&&xp(u.dateExpiration)){await updateDoc(doc(db,"users",cred.user.uid),{abonnement:"expiré"});}
       onL(cred.user.uid,cred.user);
-    }catch(e){sE(["auth/invalid-credential","auth/invalid-login-credentials","auth/wrong-password","auth/user-not-found"].includes(e.code)?"Email ou mot de passe incorrect.":e.message);sB(false);}
+    }catch(e){const refus=["auth/invalid-credential","auth/invalid-login-credentials","auth/wrong-password","auth/user-not-found"].includes(e.code);
+      if(refus&&m.includes("@"))sEchec(m);else sE(refus?"Email ou mot de passe incorrect.":e.message);sB(false);}
   },[onL]);
   const code=useCallback(async()=>{
     const c=rC.current?.value?.trim()||"";const pw=rP.current?.value||"";
@@ -2745,6 +2750,7 @@ function Auth({onL}){
         sendNotifEmail({to_email:user.email,subject:"Bienvenue sur Éco-Campus RDC 🎉",nom:user.displayName||user.email.split("@")[0],message:MSG_BIENVENUE});
       }else{
         const u=snap.data();
+        if(u.fusionneVers){await signOut(auth);sB(false);return sE(`Ce compte a été regroupé avec votre compte ${u.fusionneVersMail||"principal"} : connectez-vous avec cette adresse (votre progression y a été transférée).`);}
         if(u.abonnement==="actif"&&xp(u.dateExpiration)){await updateDoc(doc(db,"users",user.uid),{abonnement:"expiré"});}
         updateDoc(doc(db,"users",user.uid),{lastLogin:Date.now()}).catch(()=>{});
       }
@@ -2828,6 +2834,16 @@ function Auth({onL}){
             {needConsent&&!consent&&<div style={{marginTop:6,fontSize:12,color:K.wa,display:"flex",alignItems:"center",gap:5}}><i className="ti ti-alert-triangle" style={{fontSize:13}}/>Acceptez la politique avant de continuer avec Google ou Facebook.</div>}
           </div>}
           {step===1&&tab==="l"&&<div style={{display:"flex",justifyContent:"space-between",gap:8,marginTop:-5,marginBottom:11}}><button onClick={()=>reinit()} disabled={busy} className="bt" style={{background:"none",border:"none",color:K.t2,fontSize:13,cursor:"pointer",fontFamily:"'Outfit',sans-serif",fontWeight:600,padding:0}}>Mot de passe oublié ?</button><button onClick={()=>{const m=rM.current?.value?.trim()||"";if(!m.includes("@"))return sE("Saisissez votre email d'abord");pm.current=m;sS(2);sE("");}} className="bt" style={{background:"none",border:"none",color:K.em,fontSize:13,cursor:"pointer",fontFamily:"'Outfit',sans-serif",fontWeight:600}}>J'ai un code →</button></div>}
+          {echec&&tab==="l"&&step===1&&!ok&&<div role="alert" style={{background:K.waBg,border:`1px solid ${K.waBd}`,borderRadius:10,padding:"11px 12px",marginBottom:11}}>
+            <div style={{fontSize:13.5,fontWeight:800,color:K.t1,marginBottom:4}}><i className="ti ti-key" style={{marginRight:5,color:K.wa}}/>E-mail ou mot de passe incorrect</div>
+            <div style={{fontSize:13,color:K.t2,lineHeight:1.55,marginBottom:9}}>Mot de passe oublié ? Recevez un lien pour en choisir un nouveau à <b>{echec}</b>, puis regardez aussi dans les <b>spams</b>. <b>Ne créez pas de nouveau compte</b> : vous perdriez votre progression et votre abonnement.</div>
+            <div style={{display:"flex",gap:7,flexWrap:"wrap"}}>
+              <Btn ch="Recevoir le lien" on={()=>reinit(echec)} dis={busy} sx={{padding:"8px 13px",fontSize:13,minHeight:38}}/>
+              <Btn ch="Réessayer" v="g" on={()=>{sEchec("");setTimeout(()=>rP.current?.focus(),0);}} sx={{padding:"8px 13px",fontSize:13,minHeight:38}}/>
+            </div>
+            <div style={{fontSize:12.5,color:K.t3,lineHeight:1.5,marginTop:8}}><i className="ti ti-brand-google" style={{marginRight:4}}/>Adresse Gmail ? Le bouton <b>Google</b> plus bas vous connecte sans mot de passe. Autre adresse oubliée : écrivez-nous sur WhatsApp, nous retrouverons votre compte.</div>
+          </div>}
+          {tab==="r"&&step===1&&!existe&&<div style={{fontSize:12.5,color:K.t3,lineHeight:1.5,margin:"-3px 0 11px"}}><i className="ti ti-info-circle" style={{marginRight:4}}/>Déjà inscrit mais mot de passe oublié ? Ne créez pas de second compte : <button onClick={()=>sw("l")} className="bt" style={{background:"none",border:"none",color:K.em,fontWeight:700,fontSize:12.5,cursor:"pointer",padding:0,fontFamily:"'Outfit',sans-serif"}}>connectez-vous</button> puis touchez « Mot de passe oublié ? ».</div>}
           {existe&&tab==="r"&&<div style={{background:K.inBg,border:`1px solid ${K.inBd}`,borderRadius:10,padding:"11px 12px",marginBottom:11}}>
             <div style={{fontSize:13.5,fontWeight:800,color:K.t1,marginBottom:4}}><i className="ti ti-user-check" style={{marginRight:5,color:K.in_}}/>Vous avez déjà un compte</div>
             <div style={{fontSize:13,color:K.t2,lineHeight:1.5,marginBottom:9}}>Un compte existe déjà avec <b>{existe}</b>. Connectez-vous avec votre mot de passe. Si vous l'avez oublié, recevez un lien pour en choisir un nouveau. Si vous vous étiez inscrit avec Google, utilisez le bouton Google ci-dessous.</div>
@@ -4711,8 +4727,13 @@ function AA({onOut}){
   const saveLiveFn=async()=>{sSav(true);await saveLive({on:live.on,url:rLU.current?.value?.trim()||"",titre:rLT.current?.value?.trim()||"",desc:rLD.current?.value?.trim()||""});sSav(false);sMsg({t:"o",m:"Direct enregistré."});setTimeout(()=>sMsg({t:"",m:""}),2000);};
   const addVidFn=async()=>{const url=rVU.current?.value?.trim()||"",titre=rVT.current?.value?.trim()||"";if(!titre||!url){alert("Titre et URL requis");return;}if(!pVid(url)){alert("URL invalide");return;}sSav(true);await saveVideo({titre,url,desc:rVD.current?.value?.trim()||"",mid:rVM.current?.value||null,gr});notifier({dest:"apprenants",type:"video",titre:`Nouvelle vidéo : ${titre}`,texte:rVD.current?.value?.trim()||"",vue:"videos",auteurNom:"Éco-Campus RDC"});sSav(false);sAV(false);[rVU,rVT,rVD].forEach(r=>{if(r.current)r.current.value="";});};
   const IB=({ico,t,on,v="s",lbl})=>{const c={p:[K.em,"#fff",K.em],s:[K.c2,K.t2,K.b1],d:[K.erBg,K.er,K.erBd],i:[K.inBg,K.in_,K.inBd],w:[K.waBg,K.wa,K.waBd]}[v];return <button onClick={on} title={t} className="bt" style={{display:"inline-flex",alignItems:"center",gap:5,height:34,minWidth:34,padding:lbl?"0 11px":0,justifyContent:"center",borderRadius:10,background:c[0],color:c[1],border:`1px solid ${c[2]}`,cursor:"pointer",fontSize:13,fontWeight:700,fontFamily:"'Outfit',sans-serif"}}><i className={`ti ti-${ico}`} style={{fontSize:16}}/>{lbl}</button>;};
+  // Mot de passe oublié : lien Firebase envoyé à l'adresse de l'apprenant (dépannage depuis WhatsApp, sans nouvelle inscription)
+  const lienMdp=async u=>{if(!u?.mail||!window.confirm(`Envoyer à ${u.mail} un lien pour choisir un nouveau mot de passe ?`))return;
+    try{await sendPasswordResetEmail(auth,u.mail);sMsg({t:"o",m:`✓ Lien de mot de passe envoyé à ${u.mail}. Dites-lui de regarder aussi dans ses spams.`});}
+    catch(e){sMsg({t:"e",m:`Envoi impossible : ${e.code==="auth/user-not-found"?"aucun compte de connexion pour cette adresse.":e.message}`});}
+    setTimeout(()=>sMsg({t:"",m:""}),5000);};
   const activerDirect=u=>{const d=DUR.find(x=>x.id===u.dureeId);if(window.confirm(`Activer tout de suite l'accès de ${u.nom||u.mail} (${d?.l||"durée demandée"}) sans attendre qu'il saisisse son code ?\nLa durée commence aujourd'hui.`))actD(u.uid,u.dureeId);};
-  const Acts=({u,st})=><><IB ico="message-reply" t="Répondre à l'apprenant : message dans l'application, e-mail ou WhatsApp" lbl={st==="demande"?"Répondre":undefined} v="i" on={()=>sRm(u.uid)}/>{st==="demande"&&etapeAcces(u)==="code"&&<><IB ico="send" t="Renvoyer le code par e-mail et message (la durée repart d'aujourd'hui)" lbl="Renvoyer" v="i" on={()=>mL(u)}/><IB ico="bolt" t="Activer directement, sans attendre l'apprenant" lbl="Activer" v="p" on={()=>activerDirect(u)}/><IB ico="x" t="Refuser" v="d" on={()=>ref_(u.uid)}/></>}{st==="demande"&&etapeAcces(u)!=="code"&&<><IB ico="check" t="Valider l'accès" lbl="Valider" v="p" on={()=>sVm(u.uid)}/><IB ico="x" t="Refuser" v="d" on={()=>ref_(u.uid)}/></>}{st==="actif"&&<><IB ico="key" t="Voir le code" on={()=>sCm(u)}/><IB ico="send" t="Envoyer le code par e-mail et message" v="i" on={()=>mL(u)}/><IB ico="player-pause" t="Suspendre l'accès" v="w" on={()=>rev(u.uid)}/></>}{(st==="expiré"||st==="aucun")&&<IB ico="player-play" t="Réactiver / donner accès" lbl="Accès" on={()=>sVm(u.uid)}/>}<IB ico="trash" t="Supprimer le compte" v="d" on={()=>sDm(u.uid)}/></>;
+  const Acts=({u,st})=><><IB ico="message-reply" t="Répondre à l'apprenant : message dans l'application, e-mail ou WhatsApp" lbl={st==="demande"?"Répondre":undefined} v="i" on={()=>sRm(u.uid)}/>{st==="demande"&&etapeAcces(u)==="code"&&<><IB ico="send" t="Renvoyer le code par e-mail et message (la durée repart d'aujourd'hui)" lbl="Renvoyer" v="i" on={()=>mL(u)}/><IB ico="bolt" t="Activer directement, sans attendre l'apprenant" lbl="Activer" v="p" on={()=>activerDirect(u)}/><IB ico="x" t="Refuser" v="d" on={()=>ref_(u.uid)}/></>}{st==="demande"&&etapeAcces(u)!=="code"&&<><IB ico="check" t="Valider l'accès" lbl="Valider" v="p" on={()=>sVm(u.uid)}/><IB ico="x" t="Refuser" v="d" on={()=>ref_(u.uid)}/></>}{st==="actif"&&<><IB ico="key" t="Voir le code" on={()=>sCm(u)}/><IB ico="send" t="Envoyer le code par e-mail et message" v="i" on={()=>mL(u)}/><IB ico="player-pause" t="Suspendre l'accès" v="w" on={()=>rev(u.uid)}/></>}{(st==="expiré"||st==="aucun")&&<IB ico="player-play" t="Réactiver / donner accès" lbl="Accès" on={()=>sVm(u.uid)}/>}<IB ico="key" t="Envoyer un lien pour choisir un nouveau mot de passe" on={()=>lienMdp(u)}/><IB ico="trash" t="Supprimer le compte" v="d" on={()=>sDm(u.uid)}/></>;
   const Av=({u,sz=38})=>{const cs=["#0A2A5C","#1E4FA3","#A3122A","#0D7A6B","#7C3AED","#C98A1B"];const c=cs[((u.nom||"U").charCodeAt(0)+(u.nom||"").length)%cs.length];return <div style={{width:sz,height:sz,borderRadius:"50%",background:`linear-gradient(135deg,${c},${c}B0)`,display:"flex",alignItems:"center",justifyContent:"center",color:"#fff",fontWeight:800,fontSize:sz*.38,flexShrink:0}}>{(u.nom||"U").split(" ").map(x=>x[0]).slice(0,2).join("").toUpperCase()}</div>;};
   const Stat=({st,u})=>{const enCode=st==="demande"&&u&&etapeAcces(u)==="code",c=enCode?K.in_:sc_(st);return <span style={{display:"inline-flex",alignItems:"center",gap:5,background:`${c}14`,color:c,border:`1px solid ${c}33`,borderRadius:99,padding:"3px 10px",fontSize:12,fontWeight:800,whiteSpace:"nowrap"}}><span style={{width:6,height:6,borderRadius:"50%",background:c}}/>{enCode?"Code à activer":sl_(st)}</span>;};
   // Suivi d'un code envoyé mais pas encore activé : créé, envoyé, message lu, reconnexion, activation
@@ -4764,7 +4785,7 @@ function AA({onOut}){
   }
     const nAValider=mods.filter(m=>m.status==="pending").length+allPresAdmin.filter(p=>p.status==="pending").length+vids.filter(v=>v.status==="pending").length+pendingDocs.length;
     // Menu : 10 rubriques (src/nav/navigation.js) ; pastilles = éléments à traiter
-    const badgesAdmin={val:nAValider,d:nD,dm:allDemandesAdmin.filter(d=>d.statut==="nouveau").length,sg:nSugg,msg:allMessages.filter(m=>!m.formateurUid&&m.fromRole==="apprenant"&&!m.luAdmin).length};
+    const badgesAdmin={dbl:groupesDoublons(users,connexions).length,val:nAValider,d:nD,dm:allDemandesAdmin.filter(d=>d.statut==="nouveau").length,sg:nSugg,msg:allMessages.filter(m=>!m.formateurUid&&m.fromRole==="apprenant"&&!m.luAdmin).length};
     const ADMIN_TABS=GROUPES_ADMIN.map(g=>({k:g.k,ico:g.ico,label:g.court||g.label,badge:badgeGroupe(g,badgesAdmin),bc:g.k==="ech"?K.rd:K.wa}));
     const gAdmin=groupeDe(GROUPES_ADMIN,tab)?.k||"home";
     const allerGroupeA=k=>sT(GROUPES_ADMIN.find(g=>g.k===k).vues[0][0]);
@@ -5635,6 +5656,9 @@ function AA({onOut}){
     {tab==="parcs"&&<ParcsRdc K={K} mob={mob} apercu/>}
     {tab==="obs"&&<Observateurs K={K} mob={mob} db={db} users={users}/>}
     {tab==="essai"&&<AdminEssai K={K} mob={mob} db={db} users={users}/>}
+    {tab==="dbl"&&<Doublons K={K} mob={mob} users={users} connexions={connexions} onLienMdp={lienMdp}
+      onFusion={async(gUid,g,aUid,a)=>{await updateDoc(doc(db,"users",gUid),g);await updateDoc(doc(db,"users",aUid),a);
+        sMsg({t:"o",m:`✓ Comptes fusionnés : ${a.fusionneVersMail} gardé.`});setTimeout(()=>sMsg({t:"",m:""}),4000);}}/>}
     {tab==="pl"&&(()=>{
       const apprs=users.filter(u=>u.role!=="formateur"&&u.mail!==ADM_EMAIL);
       const day=plAll.find(p=>p.id===plDate);
