@@ -95,7 +95,7 @@ export async function telechargerAttestation(a) {
   d.setFontSize(7.5); d.setTextColor(110, 110, 110);
   d.text(`Vérifier l'authenticité : ${lien}${E.length ? "  ·  Relevé de notes en page 2" : ""}`, C, 192, { align: "center" });
   d.setFont("helvetica", "bold"); d.setTextColor(10, 42, 92); d.setFontSize(8.5);
-  d.text(`Éco-Campus RDC · ${SITE_LABEL} · +243 979 075 970`, C, 197, { align: "center" });
+  d.text(`Éco-Campus RDC · ${SITE_LABEL} · +243 894 405 989`, C, 197, { align: "center" });
   if (E.length) releve(d, a, { certificat, reussite, lien, qrcode });
   d.save(`${certificat ? "certificat" : "attestation"}-${a.numero}.pdf`);
 }
