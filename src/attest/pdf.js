@@ -13,6 +13,16 @@ const charger = (src, test) => new Promise((ok, ko) => {
 const jsPDFdispo = () => charger("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js", () => window.jspdf && window.jspdf.jsPDF);
 const qrDispo = () => charger("https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js", () => window.qrcode);
 
+// Sceau d'Éco-Campus (public/sceau.png), chargé en image intégrée ; sans réseau, l'attestation est produite sans sceau
+export async function chargerSceau(url = "/sceau.png") {
+  try {
+    const r = await fetch(url);
+    if (!r.ok) return null;
+    const blob = await r.blob();
+    return await new Promise(ok => { const f = new FileReader(); f.onload = () => ok(f.result); f.onerror = () => ok(null); f.readAsDataURL(blob); });
+  } catch (e) { return null; }
+}
+
 export const lienVerification = numero => `${window.location.origin}/?attestation=${encodeURIComponent(numero)}`;
 const dateFr = iso => (iso ? new Date(iso).toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit", year: "numeric" }) : "—");
 
@@ -29,6 +39,7 @@ export async function telechargerAttestation(a) {
   const jsPDF = await jsPDFdispo();
   let qrcode = null;
   try { qrcode = await qrDispo(); } catch (e) { qrcode = null; }
+  const sceau = await chargerSceau();
   const reussite = a.type === "reussite", lien = lienVerification(a.numero);
   const certificat = reussite && !!a.certificat;
   const d = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
@@ -76,12 +87,15 @@ export async function telechargerAttestation(a) {
   d.setFont("helvetica", "normal"); d.setFontSize(9.5); d.setTextColor(90, 90, 90);
   d.text((a.signataire && a.signataire.fonction) || "Responsable pédagogique", sx, 183, { align: "center" });
 
+  // Sceau, au centre entre le lieu et la signature
+  if (sceau) { try { d.addImage(sceau, "PNG", C - 15, 148, 30, 30); } catch (e) { /* sceau facultatif */ } }
+
   // Vérification
   if (qrcode) { try { dessinerQR(d, qrcode, lien, 18, 160, 24); } catch (e) { /* QR facultatif */ } }
   d.setFontSize(7.5); d.setTextColor(110, 110, 110);
   d.text(`Vérifier l'authenticité : ${lien}${E.length ? "  ·  Relevé de notes en page 2" : ""}`, C, 192, { align: "center" });
   d.setFont("helvetica", "bold"); d.setTextColor(10, 42, 92); d.setFontSize(8.5);
-  d.text(`Éco-Campus RDC · ${SITE_LABEL} · +243 979 075 970`, C, 197, { align: "center" });
+  d.text(`Éco-Campus RDC · ${SITE_LABEL} · +243 894 405 989`, C, 197, { align: "center" });
   if (E.length) releve(d, a, { certificat, reussite, lien, qrcode });
   d.save(`${certificat ? "certificat" : "attestation"}-${a.numero}.pdf`);
 }
