@@ -4449,7 +4449,7 @@ function ServicesPage({user}){
     sSending(false);
   };
 
-  const WA_NUM="+243979075970";
+  const WA_NUM="+243894405989";
   const EMAIL=CONTACT_EMAIL;
 
   return <div style={{animation:"up .3s ease",maxWidth:900,margin:"0 auto"}}>

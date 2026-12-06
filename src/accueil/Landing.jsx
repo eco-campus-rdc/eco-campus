@@ -220,7 +220,7 @@ export default function Landing({K,mob,onLogin,logo,logoClair,sombre}){
       <div style={{fontSize:13,color:K.t3,display:"flex",gap:"6px 16px",flexWrap:"wrap"}}>
         <a href="/confidentialite.html" style={{color:K.t3,textDecoration:"none"}}>Confidentialité</a>
         <span>{CONTACT_EMAIL}</span>
-        <a href="https://wa.me/243979075970" target="_blank" rel="noreferrer" style={{color:K.t3,textDecoration:"none"}}>WhatsApp +243 979 075 970</a>
+        <a href="https://wa.me/243894405989" target="_blank" rel="noreferrer" style={{color:K.t3,textDecoration:"none"}}>WhatsApp +243 894 405 989</a>
       </div>
     </footer>
   </div>;
