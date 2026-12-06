@@ -32,7 +32,7 @@ const OUTILS=[
 ];
 const PUBLICS=[["users","Grand public"],["school","Étudiants"],["calculator","Comptables et auditeurs"],["building-store","Entrepreneurs"],["user-search","Chercheurs d'emploi"],["building-community","ONG et associations"]];
 
-export default function Landing({K,mob,onLogin,logo,logoClair,sombre}){
+export default function Landing({K,mob,onLogin,onInscrire=onLogin,logo,logoClair,sombre}){
   const[scrolled,setScrolled]=useState(false);
   useEffect(()=>{const h=()=>setScrolled(window.scrollY>40);window.addEventListener("scroll",h,{passive:true});return()=>window.removeEventListener("scroll",h);},[]);
   const cat=catalogue();
@@ -75,7 +75,7 @@ export default function Landing({K,mob,onLogin,logo,logoClair,sombre}){
             {cat.length} parcours certifiants : SYSCOHADA révisé, documents commerciaux, administration des entreprises, fiscalité à jour de la réforme 2026, comptabilité bancaire, finance d'entreprise, SYCEBNL, droit du travail, éthique, Code minier, IFRS, éducation financière pour tous et anglais (phrasal verbs). Des leçons claires, des exemples en francs congolais, un examen final et un certificat vérifiable.
           </p>
           <div style={{display:"flex",gap:12,flexWrap:"wrap",marginBottom:18}}>
-            <button onClick={onLogin} className="bt" style={{...btnP,flex:mob?"1 1 100%":"0 0 auto"}}>Créer mon compte gratuit<i className="ti ti-arrow-right" style={{fontSize:18}}/></button>
+            <button onClick={onInscrire} className="bt" style={{...btnP,flex:mob?"1 1 100%":"0 0 auto"}}>Créer mon compte gratuit<i className="ti ti-arrow-right" style={{fontSize:18}}/></button>
             <button onClick={()=>aller("parcours")} className="bt" style={{...btnS,flex:mob?"1 1 100%":"0 0 auto"}}>Voir les parcours</button>
           </div>
           <div style={{display:"flex",gap:"8px 18px",flexWrap:"wrap",fontSize:13.5,color:"rgba(255,255,255,.85)",fontWeight:600}}>
@@ -207,7 +207,7 @@ export default function Landing({K,mob,onLogin,logo,logoClair,sombre}){
         <i className="ti ti-school" style={{position:"absolute",left:-20,bottom:-40,fontSize:200,opacity:.07,pointerEvents:"none"}}/>
         <h2 style={{margin:"0 0 12px",fontFamily:SERIF,fontWeight:700,fontSize:mob?"1.6rem":"2.2rem",lineHeight:1.15,position:"relative"}}>Commencez aujourd'hui, gratuitement</h2>
         <p style={{margin:"0 auto 24px",fontSize:mob?15:16.5,lineHeight:1.65,color:"rgba(255,255,255,.88)",maxWidth:560,position:"relative"}}>Créez votre compte en une minute et suivez les modules d'essai sans payer. Vous débloquerez ensuite l'ensemble des parcours quand vous le souhaitez.</p>
-        <button onClick={onLogin} className="bt" style={{...btnP,position:"relative"}}>Créer mon compte gratuit<i className="ti ti-arrow-right" style={{fontSize:18}}/></button>
+        <button onClick={onInscrire} className="bt" style={{...btnP,position:"relative"}}>Créer mon compte gratuit<i className="ti ti-arrow-right" style={{fontSize:18}}/></button>
         <div style={{marginTop:14,fontSize:14,color:"rgba(255,255,255,.85)",position:"relative"}}>Déjà inscrit ?{" "}
           <button onClick={onLogin} className="bt" style={{background:"none",border:"none",color:"#fff",fontWeight:800,fontSize:14,cursor:"pointer",fontFamily:SANS,padding:0,textDecoration:"underline"}}>Se connecter</button>
         </div>
