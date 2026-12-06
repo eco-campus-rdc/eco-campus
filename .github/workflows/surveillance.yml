@@ -1,0 +1,24 @@
+name: Surveillance du site
+
+# Vérifie deux fois par jour (vers 7 h et 19 h à Kinshasa) que le site, la voix HD et le serveur répondent.
+# En cas de panne, le flux échoue : GitHub prévient par e-mail, et Brevo écrit à contact@ecocampus-rdc.com
+# si le secret BREVO_API_KEY est défini (Settings › Secrets and variables › Actions).
+on:
+  schedule:
+    - cron: "17 5,17 * * *"
+  workflow_dispatch:
+
+jobs:
+  verifier:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Contrôles
+        run: node scripts/surveiller-site.js
+        env:
+          SITE: https://ecocampus-rdc.com
+          BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
