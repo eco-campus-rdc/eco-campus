@@ -83,9 +83,9 @@ export async function telechargerAttestation(a) {
   const sx = 215;
   d.setDrawColor(150, 150, 150); d.setLineWidth(0.3); d.line(sx - 32, 172, sx + 32, 172);
   d.setFont("helvetica", "bold"); d.setFontSize(11); d.setTextColor(20, 20, 20);
-  d.text((a.signataire && a.signataire.nom) || "Gédéon NKULI", sx, 178, { align: "center" });
+  d.text("Pour Éco-Campus RDC", sx, 178, { align: "center" });
   d.setFont("helvetica", "normal"); d.setFontSize(9.5); d.setTextColor(90, 90, 90);
-  d.text((a.signataire && a.signataire.fonction) || "Responsable pédagogique", sx, 183, { align: "center" });
+  d.text("La Direction pédagogique", sx, 183, { align: "center" });
 
   // Sceau, au centre entre le lieu et la signature
   if (sceau) { try { d.addImage(sceau, "PNG", C - 15, 148, 30, 30); } catch (e) { /* sceau facultatif */ } }
@@ -155,9 +155,9 @@ function releve(d, a, { certificat, reussite, lien, qrcode }) {
   const sx = 215;
   d.setDrawColor(150, 150, 150); d.setLineWidth(0.3); d.line(sx - 32, 178, sx + 32, 178);
   d.setFont("helvetica", "bold"); d.setFontSize(10.5); d.setTextColor(20, 20, 20);
-  d.text((a.signataire && a.signataire.nom) || "Gédéon NKULI", sx, 184, { align: "center" });
+  d.text("Pour Éco-Campus RDC", sx, 184, { align: "center" });
   d.setFont("helvetica", "normal"); d.setFontSize(9); d.setTextColor(90, 90, 90);
-  d.text((a.signataire && a.signataire.fonction) || "Responsable pédagogique", sx, 189, { align: "center" });
+  d.text("La Direction pédagogique", sx, 189, { align: "center" });
   if (qrcode) { try { dessinerQR(d, qrcode, lien, 22, 168, 20); } catch (e) { /* QR facultatif */ } }
   d.setFontSize(7.5); d.setTextColor(110, 110, 110);
   d.text(`Vérifier l'authenticité : ${lien}`, C, 196, { align: "center" });
