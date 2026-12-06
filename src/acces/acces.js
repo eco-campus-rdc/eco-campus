@@ -6,7 +6,9 @@
 import { useEffect, useState } from "react";
 import { doc, getDoc, onSnapshot, writeBatch, serverTimestamp } from "firebase/firestore";
 
-export const DUR = [{ id: "1m", l: "1 mois", j: 30 }, { id: "3m", l: "3 mois", j: 90 }, { id: "6m", l: "6 mois", j: 180 }, { id: "1a", l: "1 an", j: 365 }, { id: "v", l: "À vie", j: 36500 }];
+export const DUR = [{ id: "1m", l: "1 mois", j: 30 }, { id: "3m", l: "3 mois", j: 90 }, { id: "6m", l: "6 mois", j: 180 }, { id: "1a", l: "1 an", j: 365 }, { id: "v", l: "À vie", j: 36500 },
+  // Durées « bonus » (1 mois offert sur 3 mois ou 1 an, ex. semaine découverte) : ajoutées en fin de liste (DUR[4] reste « À vie »)
+  { id: "4m", l: "4 mois (3 + 1 offert)", j: 120 }, { id: "13m", l: "13 mois (1 an + 1 offert)", j: 395 }];
 
 export const OFFRES = [
   { id: "m", l: "Mensuel", dureeId: "1m", duree: "1 mois", mois: 1, prix: 5 },
