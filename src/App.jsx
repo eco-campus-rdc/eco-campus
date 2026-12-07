@@ -37,7 +37,7 @@ import{groupesDoublons}from"./admin/comptesDoubles";
 import Difficultes from"./admin/Difficultes";
 import Psychotechnique from"./admin/Psychotechnique";
 import Participation from"./admin/Participation";
-import{champsRemiseAZero,nettoyerAppareil}from"./parcours/reprise";
+import{champsRemiseAZero,nettoyerAppareil,demanderOuverture}from"./parcours/reprise";
 import RelancesEmail from"./admin/RelancesEmail";
 import AdminEssai,{useConfigEssai}from"./essai/AdminEssai";
 import{BandeauEssai,FinEssai,CarteParrainage}from"./essai/BandeauEssai";
@@ -3082,6 +3082,7 @@ function UA({uid,onOut}){
     {vue==="jrn"&&<EtatsFinanciers key="jrn" db={db} K={K} mob={mob} me={{uid,nom:uData.nom,mail:uData.mail,role:"apprenant"}} ok={ok} onSub={()=>sSub(true)} journal0/>}
     {vue==="cpt"&&<EtatsFinanciers key={`cpt-${exoCpt==null?"":exoCpt}`} db={db} K={K} mob={mob} me={{uid,nom:uData.nom,mail:uData.mail,role:"apprenant"}} ok={ok} onSub={()=>sSub(true)} guide0 exo0={exoCpt}/>}
     {vue==="audio"&&<EcouterCours K={K} mob={mob} mods={aMods} pres={allPres.filter(estPublie)} ok={ok} onSub={()=>sSub(true)}/>}
+    {vue==="modeles"&&<CatalogueRessources K={K} mob={mob} apprenant acces={ok} onSub={()=>sSub(true)} onModule={x=>{demanderOuverture(x.cle);sV(x.vue);}}/>}
     {vue==="fisc"&&<CodeImpots K={K} mob={mob} db={db} uid={uid} scores={uData.scores||{}} progress={uData.progress||{}} ok={ok} onSub={()=>sSub(true)} onGo={sV}/>}
     {vue==="fin"&&<FinanceEntreprise K={K} mob={mob} db={db} uid={uid} scores={uData.scores||{}} progress={uData.progress||{}} ok={ok} onSub={()=>sSub(true)} onGo={sV}/>}
     {vue==="syc"&&<Sycebnl K={K} mob={mob} db={db} uid={uid} scores={uData.scores||{}} progress={uData.progress||{}} ok={ok} onSub={()=>sSub(true)} onGo={sV}/>}
@@ -5760,6 +5761,7 @@ function AA({onOut}){
       }} full/>
     </Sheet>}
     {tab==="ef"&&<EtatsFinanciers db={db} K={K} mob={mob} me={{uid:auth.currentUser?.uid,nom:"Administrateur",mail:ADM_EMAIL,role:"admin"}}/>}
+    {tab==="modeles"&&<CatalogueRessources K={K} mob={mob}/>}
     {tab==="fisc"&&<CodeImpots K={K} mob={mob} db={db} ok apercu/>}
     {tab==="fin"&&<FinanceEntreprise K={K} mob={mob} db={db} ok apercu/>}
     {tab==="syc"&&<Sycebnl K={K} mob={mob} apercu/>}

@@ -2,6 +2,8 @@
 // Fichiers dans public/ressources/, produits par scripts/ressources/generer_modeles.py (formules réelles, cellules à saisir
 // en jaune, onglet « Mode d'emploi », exemple du module). Clé : `${id du parcours}:${id du module}`.
 // Le bloc s'affiche dans la leçon du module ; la leçon n'est ouverte qu'aux abonnés, sauf module en accès libre.
+// Catalogue complet : espace formateur, administrateur et apprenants (téléchargement direct réservé aux abonnés et à l'essai).
+import { PARCOURS, EXAMENS, elementsParcours } from "../attest/regles";
 const R = {
   journal: { fichier: "eco-campus-S2-journal-grand-livre-balance.xlsx", titre: "Journal, grand livre et balance",
     texte: "Saisissez vos écritures : intitulés des comptes, grand livre d'un compte avec solde progressif et balance générale se calculent seuls, avec les contrôles d'équilibre." },
@@ -48,4 +50,10 @@ export const TOUTES_RESSOURCES = Object.values(R);
 export const urlRessource = r => `/ressources/${r.fichier}`;
 export const ressourcesDe = (parcours, module) => RESSOURCES[`${parcours}:${module}`] || [];
 // Modules où chaque modèle est proposé : { fichier → ["FISC F12", …] } (catalogue complet de l'espace formateur)
+// Emplacements d'un modèle : [{ parcours, module, court, vue, cle }] (cle : clé de score du module, pour l'ouvrir directement)
+export const emplacementsDe = r => Object.keys(RESSOURCES).filter(k => RESSOURCES[k].includes(r)).map(k => {
+  const [parcours, module] = k.split(":"), p = PARCOURS.find(x => x.id === parcours);
+  const e = elementsParcours(parcours, []).find(x => x.titre.startsWith(`${module} ·`));
+  return { parcours, module, court: p ? p.court : parcours, vue: EXAMENS[parcours] && EXAMENS[parcours].vue, cle: e ? e.cle : null, titre: e ? e.titre.replace(/^[^·]+·\s*/, "") : "" };
+});
 export const modulesDeRessource = r => Object.keys(RESSOURCES).filter(k => RESSOURCES[k].includes(r)).map(k => k.replace(":", " "));
