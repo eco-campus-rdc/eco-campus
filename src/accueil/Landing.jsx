@@ -216,7 +216,7 @@ export default function Landing({K,mob,onLogin,onInscrire=onLogin,logo,logoClair
 
     {/* ── PIED DE PAGE ── */}
     <footer style={{borderTop:`1px solid ${K.b0}`,padding:mob?"20px 18px 28px":"22px 32px",display:"flex",alignItems:"center",justifyContent:"space-between",flexWrap:"wrap",gap:"10px 18px"}}>
-      <div style={{fontSize:13,color:K.t3}}>© {new Date().getFullYear()} Éco-Campus RDC · Access Plus Consulting, Kinshasa</div>
+      <div style={{fontSize:13,color:K.t3}}>© {new Date().getFullYear()} Éco-Campus RDC, Kinshasa</div>
       <div style={{fontSize:13,color:K.t3,display:"flex",gap:"6px 16px",flexWrap:"wrap"}}>
         <a href="/confidentialite.html" style={{color:K.t3,textDecoration:"none"}}>Confidentialité</a>
         <span>{CONTACT_EMAIL}</span>
