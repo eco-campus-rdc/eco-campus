@@ -675,12 +675,30 @@ const submitOpenAnswers=async({modId,modTitre,apprenantUid,apprenantNom,formateu
   notifier({dest:formateurUid||"admin",type:"message",titre:`Nouvelle copie à corriger : ${modTitre||"module"}`,texte:`${apprenantNom||"Un apprenant"} a remis ses réponses.`,vue:"corr",auteurNom:apprenantNom||""});
   await updateDoc(doc(db,"users",apprenantUid),{[`progress.${modId}`]:"done"});
 };
-const gradeOpenAnswers=async(answerId,notes,apprenantUid,modId,maxPoints,modTitre="")=>{
-  const totalPoints=Object.values(notes).reduce((a,b)=>a+(Number(b)||0),0);
-  const pct=maxPoints>0?Math.round(totalPoints/maxPoints*100):0;
-  await updateDoc(doc(db,"openAnswers",answerId),{graded:true,notes,totalPoints,pct,gradedAt:Date.now()});
-  await updateDoc(doc(db,"users",apprenantUid),{[`scores.${modId}`]:{s:totalPoints,t:maxPoints,pct}});
-  notifier({dest:apprenantUid,type:"correction",titre:`Votre copie a été corrigée : ${pct} %`,texte:`${modTitre?`Module « ${modTitre} » : `:""}${totalPoints} / ${maxPoints} points.`,vue:"home",auteurNom:"Votre formateur",email:true});
+// Espace formateur : un formateur ne lit ni ne modifie les fiches des apprenants ; le serveur (api/formateur.js) le fait
+// pour lui et ne renvoie que des données limitées (son groupe, des statistiques agrégées).
+const apiFormateur=async(corps)=>{
+  const t=await auth.currentUser?.getIdToken();
+  const r=await fetch("/api/formateur",corps?{method:"POST",headers:{"Content-Type":"application/json",Authorization:`Bearer ${t}`},body:JSON.stringify(corps)}:{headers:{Authorization:`Bearer ${t}`}});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok||!j.ok)throw new Error(j.raison||"Espace formateur indisponible pour le moment.");
+  return j;
+};
+const STATS_VIDES={modules:[],nApprenants:0,moyenne:null};
+function useEspaceFormateur(uid){
+  const[d,sD]=useState({groupe:[],stats:STATS_VIDES,charge:true,err:""});
+  const charger=useCallback(async()=>{
+    try{const j=await apiFormateur();sD({groupe:j.groupe||[],stats:j.stats||STATS_VIDES,charge:false,err:""});}
+    catch(e){sD(x=>({...x,charge:false,err:e.message}));}
+  },[]);
+  useEffect(()=>{if(uid)charger();},[uid,charger]);
+  return{...d,recharger:charger};
+}
+// Correction d'une copie : notes plafonnées au barème du module et e-mail à l'apprenant, côté serveur
+const gradeOpenAnswers=async(answerId,notes,apprenantUid)=>{
+  const r=await apiFormateur({action:"corriger",id:answerId,notes});
+  notifier({dest:apprenantUid,type:"correction",titre:`Votre copie a été corrigée : ${r.pct} %`,texte:`Module « ${r.titre} » : ${r.totalPoints} / ${r.maxPoints} points.`,vue:"home",auteurNom:"Votre formateur"});
+  return r;
 };
 function useAllDocs(){
   const[docs,sDocs]=useState([]);
@@ -1608,7 +1626,7 @@ function FA({uid,onOut}){
   const{mods}=useModules();
   const{vids}=useVideos();
   const allPres=usePresentations();
-  const allUsers=useUsers();
+  const esp=useEspaceFormateur(uid);
   // Load formateur data
   useEffect(()=>{
     const unsub=onSnapshot(doc(db,"users",uid),(snap)=>{if(snap.exists())sFD({uid,...snap.data()});});
@@ -1630,13 +1648,8 @@ function FA({uid,onOut}){
   const myMods=mods.filter(m=>m.createdBy===uid);
   const myVids=vids.filter(v=>v.createdBy===uid);
   const myPres=allPres.filter(p=>p.createdBy===uid);
-  const myModIds=new Set(myMods.map(m=>m.id));
-  // Apprenants ayant fait au moins 1 module du formateur
-  const myLearners=allUsers.filter(u=>u.progress&&myModIds.size>0&&[...myModIds].some(id=>u.progress[id]));
-  const avgScore=myMods.length>0?Math.round(allUsers.reduce((sum,u)=>{
-    const scores=myMods.map(m=>u.scores?.[m.id]?.pct||0).filter(p=>p>0);
-    return sum+(scores.length?scores.reduce((a,b)=>a+b,0)/scores.length:0);
-  },0)/(allUsers.filter(u=>myMods.some(m=>u.scores?.[m.id])).length||1)):0;
+  // Groupe et statistiques : calculés par le serveur (api/formateur.js)
+  const avgScore=esp.stats.moyenne;
 
   const toast=(t,m)=>{sMsg({t,m});setTimeout(()=>sMsg({t:"",m:""}),3000);};
 
@@ -1652,6 +1665,7 @@ function FA({uid,onOut}){
   const nUngraded=myOpenAnswersFA.filter(a=>!a.graded).length;
   const NAV=[
     {k:"home",ico:"home-2",label:"Tableau de bord"},
+    {k:"groupe",ico:"users-group",label:"Mon groupe"},
     {k:"mods",ico:"book-2",label:"Mes modules"},
     {k:"vids",ico:"video",label:"Mes vidéos"},
     {k:"pres",ico:"presentation",label:"Mes slides"},
@@ -1694,11 +1708,12 @@ function FA({uid,onOut}){
   if(vue==="home")return W(<div style={{animation:"fadeIn .35s ease"}}>
     <StaffHero role="formateur" label="Espace formateur" title={<>Bonjour, {(fData.nom||"").split(" ")[0]} 👋</>}
       sub="Créez du contenu de qualité pour vos apprenants et suivez leur progression."
-      stats={[[`${myMods.length}`,"Modules créés","book-2",()=>sV("mods")],[`${myVids.length}`,"Vidéos","video",()=>sV("vids")],[`${myLearners.length}`,"Apprenants","users",()=>sV("stats")],[`${avgScore}%`,"Score moyen","chart-line",()=>sV("stats")]]}/>
+      stats={[[`${myMods.length}`,"Modules créés","book-2",()=>sV("mods")],[`${myVids.length}`,"Vidéos","video",()=>sV("vids")],[`${esp.groupe.length}`,"Mon groupe","users-group",()=>sV("groupe")],[avgScore==null?"—":`${avgScore}%`,"Score moyen","chart-line",()=>sV("stats")]]}/>
 
     <div className="h-sec" style={{color:K.t1,marginBottom:12}}>Actions rapides</div>
     <div className="gq" style={{marginBottom:24}}>
       {[
+        {ico:"users-group",col:"#0E7490",label:"Mon groupe",desc:esp.groupe.length?`${esp.groupe.length} apprenant${esp.groupe.length>1?"s":""} : progression et message au groupe`:"Apprenants rattachés par l'administration",on:()=>sV("groupe")},
         {ico:"book-upload",col:"#7C3AED",label:"Créer un module",desc:"Contenu, QCM et exercice corrigé",on:()=>sV("mods")},
         {ico:"video-plus",col:"#2563EB",label:"Ajouter une vidéo",desc:"Lien YouTube ou URL directe",on:()=>sV("vids")},
         {ico:"presentation",col:"#D97706",label:"Mes slides",desc:`${myPres.length} présentation${myPres.length>1?"s":""}`,on:()=>sV("pres")},
@@ -1757,7 +1772,8 @@ function FA({uid,onOut}){
   if(vue==="docs")return W(<FADocs uid={uid} toast={toast}/>);
 
   // ── STATISTIQUES ─────────────────────────────────────────────────────────
-  if(vue==="stats")return W(<FAStats uid={uid} myMods={myMods} allUsers={allUsers}/>);
+  if(vue==="stats")return W(<FAStats stats={esp.stats} charge={esp.charge} err={esp.err}/>);
+  if(vue==="groupe")return W(<FAGroupe esp={esp} uid={uid} fNom={fData.nom} onMessages={()=>sV("fmsg")}/>);
 
   // ── CORRECTIONS ──────────────────────────────────────────────────────────
   if(vue==="corr")return W(<FACorrections answers={myOpenAnswersFA}/>);
@@ -2144,7 +2160,7 @@ function FACorrections({answers}){
       </div>
       <Btn ch={saving?"Enregistrement…":"✓ Valider la correction"} dis={saving||overMax} on={async()=>{
         setSaving(true);
-        try{await gradeOpenAnswers(grading.id,notes,grading.apprenantUid,grading.modId,grading.maxPoints,grading.modTitre||"");setGrading(null);}
+        try{await gradeOpenAnswers(grading.id,notes,grading.apprenantUid);setGrading(null);}
         catch(e){alert(e.message);}
         setSaving(false);
       }} full sx={{minHeight:46}}/>
@@ -2259,45 +2275,105 @@ function FAVids({uid,vids,onSubmit,saving,toast}){
 }
 
 // ── STATS FORMATEUR ───────────────────────────────────────────────────────────
-function FAStats({uid,myMods,allUsers}){
-  const K=useK();const{mob}=useW();
-  const myModIds=new Set(myMods.map(m=>m.id));
-
+function FAStats({stats,charge,err}){
+  const K=useK();
+  const mods=stats.modules||[];
   return <div style={{animation:"fadeIn .35s ease"}}>
-    <div style={{fontFamily:"'Fraunces',serif",fontWeight:700,fontSize:21,letterSpacing:"-.3px",lineHeight:1.2,color:K.t1,marginBottom:14}}>Statistiques de vos cours</div>
-    {!myMods.length&&<EmptyState ico="chart-bar" title="Aucune statistique" desc="Créez et publiez des modules pour voir les statistiques de vos apprenants."/>}
+    <div style={{fontFamily:"'Fraunces',serif",fontWeight:700,fontSize:21,letterSpacing:"-.3px",lineHeight:1.2,color:K.t1,marginBottom:6}}>Statistiques de vos cours</div>
+    <div style={{fontSize:13,color:K.t3,marginBottom:14,lineHeight:1.5}}>Chiffres d'ensemble sur les modules que vous avez créés{stats.nApprenants?` : ${stats.nApprenants} apprenant${stats.nApprenants>1?"s":""} les ont commencés`:""}. Le détail par personne est dans « Mon groupe ».</div>
+    {charge&&<div style={{fontSize:13.5,color:K.t3,padding:"14px 2px"}}><i className="ti ti-loader-2" style={{marginRight:6}}/>Chargement…</div>}
+    {err&&<div style={{background:K.erBg,border:`1px solid ${K.erBd}`,color:K.er,borderRadius:10,padding:"10px 13px",fontSize:13.5,marginBottom:12}}>{err}</div>}
+    {!charge&&!err&&!mods.length&&<EmptyState ico="chart-bar" title="Aucune statistique" desc="Créez et publiez des modules pour voir les statistiques de vos apprenants."/>}
     <div style={{display:"flex",flexDirection:"column",gap:12}}>
-      {myMods.filter(m=>m.status==="approved"||m.on).map(m=>{
-        const learners=allUsers.filter(u=>u.progress?.[m.id]==="done");
-        const scores=allUsers.map(u=>u.scores?.[m.id]?.pct).filter(p=>p!=null);
-        const avg=scores.length?Math.round(scores.reduce((a,b)=>a+b,0)/scores.length):0;
-        const above80=scores.filter(s=>s>=80).length;
-        return <div key={m.id} style={{background:K.card,border:`1px solid ${K.b0}`,boxShadow:K.sh,borderRadius:16,padding:"16px"}}>
-          <div style={{display:"flex",alignItems:"center",gap:10,marginBottom:12}}>
-            <div style={{width:36,height:36,borderRadius:9,background:"#8B5CF618",border:"1px solid #8B5CF630",display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0}}>
-              <i className="ti ti-book-2" style={{fontSize:16,color:"#8B5CF6"}}/>
-            </div>
-            <div style={{fontWeight:700,fontSize:14,color:K.t1}}>{m.titre}</div>
+      {mods.map(m=><div key={m.id} style={{background:K.card,border:`1px solid ${K.b0}`,boxShadow:K.sh,borderRadius:16,padding:"16px"}}>
+        <div style={{display:"flex",alignItems:"center",gap:10,marginBottom:12}}>
+          <div style={{width:36,height:36,borderRadius:9,background:"#8B5CF618",border:"1px solid #8B5CF630",display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0}}>
+            <i className="ti ti-book-2" style={{fontSize:16,color:"#8B5CF6"}}/>
           </div>
-          <div style={{display:"grid",gridTemplateColumns:"repeat(3,1fr)",gap:10}}>
-            {[
-              [learners.length,"Complétés","#1E4FA3"],
-              [`${avg}%`,"Score moyen","#3B82F6"],
-              [above80,"Score ≥80%","#F59E0B"],
-            ].map(([v,l,c])=><div key={l} style={{background:K.bg,border:`1px solid ${K.b0}`,borderRadius:9,padding:"10px",textAlign:"center"}}>
-              <div style={{fontWeight:900,fontSize:18,color:c,lineHeight:1}}>{v}</div>
-              <div style={{fontSize:11,color:K.t3,marginTop:3}}>{l}</div>
-            </div>)}
-          </div>
-          {scores.length>0&&<>
-            <div style={{fontSize:12,color:K.t3,marginTop:10,marginBottom:4}}>Distribution des scores</div>
-            <div style={{height:6,background:K.b0,borderRadius:99,overflow:"hidden"}}>
-              <div style={{height:"100%",width:`${avg}%`,background:`linear-gradient(90deg,#3B82F6,#8B5CF6)`,borderRadius:99,transition:"width .6s ease"}}/>
-            </div>
-          </>}
-        </div>;
-      })}
+          <div style={{fontWeight:700,fontSize:14,color:K.t1}}>{m.titre}</div>
+        </div>
+        <div style={{display:"grid",gridTemplateColumns:"repeat(3,1fr)",gap:10}}>
+          {[[m.completes,"Complétés","#1E4FA3"],[m.moyenne==null?"—":`${m.moyenne}%`,"Score moyen","#3B82F6"],[m.auDessus80,"Score ≥80%","#F59E0B"]].map(([v,l,c])=><div key={l} style={{background:K.bg,border:`1px solid ${K.b0}`,borderRadius:9,padding:"10px",textAlign:"center"}}>
+            <div style={{fontWeight:900,fontSize:18,color:c,lineHeight:1}}>{v}</div>
+            <div style={{fontSize:11,color:K.t3,marginTop:3}}>{l}</div>
+          </div>)}
+        </div>
+        {m.moyenne!=null&&<div style={{height:6,background:K.b0,borderRadius:99,overflow:"hidden",marginTop:12}}>
+          <div style={{height:"100%",width:`${m.moyenne}%`,background:`linear-gradient(90deg,#3B82F6,#8B5CF6)`,borderRadius:99,transition:"width .6s ease"}}/>
+        </div>}
+      </div>)}
     </div>
+  </div>;
+}
+
+// ── MON GROUPE (formateur) ────────────────────────────────────────────────────
+// Apprenants rattachés au formateur par l'administrateur : progression par parcours, message individuel ou au groupe.
+const ACCES_FO={abonne:["Abonné","#0D7A6B"],essai:["En essai","#C98A1B"],gratuit:["Modules gratuits","#64748B"]};
+function FAGroupe({esp,uid,fNom,onMessages}){
+  const K=useK();const{mob}=useW();
+  const[ouvert,sOuvert]=useState(null);
+  const[ecrire,sEcrire]=useState(null); // null | "groupe" | membre
+  const[texte,sTexte]=useState("");
+  const[envoi,sEnvoi]=useState(false);
+  const[info,sInfo]=useState("");
+  const G=esp.groupe||[];
+  const fJ=t=>{if(!t)return"jamais";const j=Math.floor((Date.now()-t)/86400000);return j<=0?"aujourd'hui":j===1?"hier":`il y a ${j} jours`;};
+  const envoyer=async()=>{
+    const t=texte.trim();if(!t)return;
+    const dest=ecrire==="groupe"?G:[ecrire];
+    sEnvoi(true);let ok=0;
+    for(const m of dest){try{await sendMessage({apprenantUid:m.uid,apprenantNom:m.nom,from:uid,fromNom:fNom,fromRole:"formateur",texte:t,formateurUid:uid});ok++;}catch(e){console.log("message groupe",e.message);}}
+    sEnvoi(false);sEcrire(null);sTexte("");
+    sInfo(ok===dest.length?`Message envoyé à ${ok} apprenant${ok>1?"s":""}. Les réponses arrivent dans « Messages ».`:`Message envoyé à ${ok} apprenant${ok>1?"s":""} sur ${dest.length}.`);
+    setTimeout(()=>sInfo(""),6000);
+  };
+  return <div style={{animation:"fadeIn .35s ease"}}>
+    <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:10,flexWrap:"wrap",marginBottom:6}}>
+      <div style={{fontFamily:"'Fraunces',serif",fontWeight:700,fontSize:21,letterSpacing:"-.3px",color:K.t1}}>Mon groupe {G.length?`(${G.length})`:""}</div>
+      <div style={{display:"flex",gap:7}}>
+        <Btn ch={<><i className="ti ti-refresh"/>Actualiser</>} on={esp.recharger} v="g" sm/>
+        {G.length>0&&<Btn ch={<><i className="ti ti-speakerphone"/>Message au groupe</>} on={()=>{sEcrire("groupe");sTexte("");}} sm/>}
+      </div>
+    </div>
+    <div style={{fontSize:13,color:K.t3,marginBottom:14,lineHeight:1.5}}>Les apprenants que l'administration vous a rattachés. Vous voyez leur progression sur les parcours et vos modules ; leurs coordonnées de paiement et leur téléphone restent confidentiels.</div>
+    {info&&<div style={{background:K.emBg,border:`1px solid ${K.emBd}`,color:K.em,borderRadius:10,padding:"10px 13px",fontSize:13.5,marginBottom:12}}><i className="ti ti-check" style={{marginRight:5}}/>{info} <button onClick={onMessages} className="bt" style={{background:"none",border:"none",color:K.em,fontWeight:800,cursor:"pointer",textDecoration:"underline",fontFamily:"'Outfit',sans-serif"}}>Ouvrir</button></div>}
+    {esp.charge&&<div style={{fontSize:13.5,color:K.t3,padding:"14px 2px"}}><i className="ti ti-loader-2" style={{marginRight:6}}/>Chargement…</div>}
+    {esp.err&&<div style={{background:K.erBg,border:`1px solid ${K.erBd}`,color:K.er,borderRadius:10,padding:"10px 13px",fontSize:13.5,marginBottom:12}}>{esp.err}</div>}
+    {!esp.charge&&!esp.err&&!G.length&&<EmptyState ico="users-group" title="Aucun apprenant dans votre groupe" desc="L'administration rattache les apprenants à un formateur depuis Admin › Formateurs. Ils apparaîtront ici avec leur progression."/>}
+    <div style={{display:"flex",flexDirection:"column",gap:9}}>
+      {G.map(m=>{const [al,ac]=ACCES_FO[m.acces]||ACCES_FO.gratuit,open=ouvert===m.uid;
+        return <div key={m.uid} style={{background:K.card,border:`1px solid ${K.b0}`,boxShadow:K.sh,borderRadius:14,padding:"12px 14px"}}>
+          <div onClick={()=>sOuvert(open?null:m.uid)} className="bt" style={{display:"flex",alignItems:"center",gap:11,cursor:"pointer"}}>
+            <div style={{width:38,height:38,borderRadius:"50%",background:"linear-gradient(135deg,#0E7490,#22A5C2)",display:"flex",alignItems:"center",justifyContent:"center",color:"#fff",fontWeight:800,fontSize:14,flexShrink:0}}>{(m.nom||"?")[0].toUpperCase()}</div>
+            <div style={{flex:1,minWidth:0}}>
+              <div style={{fontWeight:800,fontSize:14.5,color:K.t1,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{m.nom||m.mail}</div>
+              <div style={{fontSize:12.5,color:K.t3}}>Connexion : {fJ(m.derniereConnexion)} · {m.parcours.length} parcours commencé{m.parcours.length>1?"s":""}</div>
+            </div>
+            <span style={{background:`${ac}14`,color:ac,border:`1px solid ${ac}33`,borderRadius:99,padding:"3px 9px",fontSize:11.5,fontWeight:800,whiteSpace:"nowrap"}}>{al}</span>
+            <i className={`ti ti-chevron-${open?"up":"down"}`} style={{color:K.t3,fontSize:16}}/>
+          </div>
+          {open&&<div style={{marginTop:11,borderTop:`1px solid ${K.b0}`,paddingTop:10}}>
+            {!m.parcours.length&&!m.modules.length&&<div style={{fontSize:13,color:K.t3,marginBottom:8}}>Aucun parcours commencé pour l'instant.</div>}
+            {m.parcours.map(p=>{const pc=Math.round(p.nFaits/p.nTotal*100);return <div key={p.id} style={{marginBottom:9}}>
+              <div style={{display:"flex",justifyContent:"space-between",gap:8,fontSize:13,color:K.t2,marginBottom:3}}>
+                <span style={{fontWeight:700}}>{p.court}{p.reussite&&<span style={{color:K.em,marginLeft:6}}><i className="ti ti-certificate"/> réussi</span>}</span>
+                <span>{p.nFaits}/{p.nTotal}{p.moyenne!=null?` · moy. ${p.moyenne} %`:""}</span>
+              </div>
+              <div style={{height:6,background:K.b0,borderRadius:99,overflow:"hidden"}}><div style={{height:"100%",width:`${pc}%`,background:p.reussite?K.em:"linear-gradient(90deg,#0E7490,#22A5C2)",borderRadius:99}}/></div>
+            </div>;})}
+            {m.modules.length>0&&<div style={{fontSize:13,color:K.t2,margin:"4px 0 8px"}}><b>Vos modules :</b> {m.modules.map(x=>`${x.titre} (${x.pct!=null?x.pct+" %":"fait"})`).join(" · ")}</div>}
+            <div style={{display:"flex",gap:7,flexWrap:"wrap",marginTop:6}}>
+              <Btn ch={<><i className="ti ti-message-circle"/>Écrire</>} on={()=>{sEcrire(m);sTexte("");}} v="g" sm/>
+              {m.mail&&<a href={`mailto:${m.mail}`} className="bt" style={{display:"inline-flex",alignItems:"center",gap:5,background:K.c2,border:`1px solid ${K.b1}`,borderRadius:9,padding:"6px 11px",color:K.t2,fontWeight:700,fontSize:12.5,textDecoration:"none"}}><i className="ti ti-mail"/>{mob?"E-mail":m.mail}</a>}
+            </div>
+          </div>}
+        </div>;})}
+    </div>
+    {ecrire&&<Sheet title={ecrire==="groupe"?`Message à tout le groupe (${G.length})`:`Message à ${ecrire.nom||ecrire.mail}`} onClose={()=>!envoi&&sEcrire(null)} w={460}>
+      <div style={{fontSize:13,color:K.t3,marginBottom:8,lineHeight:1.5}}>{ecrire==="groupe"?"Chaque apprenant reçoit le message dans sa messagerie Éco-Campus, avec une notification. Les réponses arrivent dans vos « Messages », une conversation par apprenant.":"Le message arrive dans sa messagerie Éco-Campus, avec une notification."}</div>
+      <textarea value={texte} onChange={e=>sTexte(e.target.value)} rows={5} maxLength={1500} placeholder={ecrire==="groupe"?"Ex. : Rappel, séance de révision jeudi à 18 h. Terminez le module 3 avant.":"Votre message…"} style={{width:"100%",background:K.c2,border:`1px solid ${K.b1}`,borderRadius:10,padding:"10px 12px",color:K.t1,fontSize:14.5,fontFamily:"'Outfit',sans-serif",resize:"vertical",marginBottom:10,boxSizing:"border-box"}}/>
+      <Btn ch={envoi?"Envoi…":"Envoyer"} dis={envoi||!texte.trim()} on={envoyer} full sx={{minHeight:44}}/>
+    </Sheet>}
   </div>;
 }
 
@@ -4690,6 +4766,7 @@ function AA({onOut}){
   return code;
 };
   const[lastFoCode,sLastFoCode]=useState({uid:"",code:""});
+  const[grpFo,sGrpFo]=useState(null); // formateur dont on gère le groupe
   const nFC=()=>{
   const chars="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
   let code="FO-";
@@ -5318,7 +5395,11 @@ function AA({onOut}){
           {formateurs.map(f=>{
             const fModIds=mods.filter(m=>m.createdBy===f.uid).map(m=>m.id);
             const fApprenants=users.filter(u=>u.role!=="formateur"&&u.mail!==ADM_EMAIL&&fModIds.some(id=>u.progress?.[id]||u.scores?.[id])).length;
-            return <div key={f.uid} style={{background:K.card,border:`1px solid ${K.b0}`,boxShadow:K.sh,borderRadius:16,padding:"13px 15px",display:"flex",alignItems:"center",gap:12}}>
+            const membres=users.filter(u=>u.groupeFormateur===f.uid&&u.uid!==f.uid);
+            const libres=users.filter(u=>u.role!=="formateur"&&u.mail!==ADM_EMAIL&&u.groupeFormateur!==f.uid).sort((a,b)=>(a.nom||"").localeCompare(b.nom||""));
+            const rattacher=async(id,oui)=>{try{await updateDoc(doc(db,"users",id),{groupeFormateur:oui?f.uid:deleteField()});}catch(e){alert(e.message);}};
+            return <div key={f.uid} style={{background:K.card,border:`1px solid ${K.b0}`,boxShadow:K.sh,borderRadius:16,padding:"13px 15px"}}>
+            <div style={{display:"flex",alignItems:"center",gap:12}}>
             <div style={{width:38,height:38,borderRadius:"50%",background:"linear-gradient(135deg,#7C3AED,#8B5CF6)",display:"flex",alignItems:"center",justifyContent:"center",color:"#fff",fontWeight:800,fontSize:14,flexShrink:0}}>{(f.nom||"F")[0].toUpperCase()}</div>
             <div style={{flex:1,minWidth:0}}>
               <div style={{fontWeight:700,fontSize:14,color:K.t1}}>{f.nom}</div>
@@ -5329,6 +5410,22 @@ function AA({onOut}){
               style={{background:K.erBg,border:`1px solid ${K.erBd}`,color:K.er,borderRadius:7,padding:"5px 8px",cursor:"pointer",flexShrink:0}}>
               <i className="ti ti-user-down" style={{fontSize:14}}/>
             </button>
+            </div>
+            {/* Groupe du formateur : apprenants qu'il suit (progression, messages) */}
+            <button onClick={()=>sGrpFo(grpFo===f.uid?null:f.uid)} className="bt" style={{marginTop:9,background:"#0E749014",border:"1px solid #0E749033",color:"#0E7490",borderRadius:9,padding:"6px 11px",fontWeight:800,fontSize:12.5,cursor:"pointer",fontFamily:"'Outfit',sans-serif",display:"inline-flex",alignItems:"center",gap:5}}>
+              <i className="ti ti-users-group" style={{fontSize:14}}/>Groupe : {membres.length} apprenant{membres.length>1?"s":""}<i className={`ti ti-chevron-${grpFo===f.uid?"up":"down"}`}/>
+            </button>
+            {grpFo===f.uid&&<div style={{marginTop:9,borderTop:`1px solid ${K.b0}`,paddingTop:9}}>
+              <div style={{fontSize:12.5,color:K.t3,marginBottom:8,lineHeight:1.5}}>Le formateur voit la progression de ces apprenants (nom, e-mail, parcours, scores) et peut leur écrire, un par un ou en groupe. Il ne voit ni leur téléphone ni leurs paiements.</div>
+              {membres.map(u=><div key={u.uid} style={{display:"flex",alignItems:"center",gap:8,padding:"5px 0",fontSize:13.5,color:K.t2}}>
+                <span style={{flex:1,minWidth:0,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}><b>{u.nom||u.mail}</b> <span style={{color:K.t3}}>{u.mail}</span></span>
+                <button onClick={()=>rattacher(u.uid,false)} className="bt" title="Retirer du groupe" style={{background:K.erBg,border:`1px solid ${K.erBd}`,color:K.er,borderRadius:7,padding:"3px 7px",cursor:"pointer"}}><i className="ti ti-x" style={{fontSize:13}}/></button>
+              </div>)}
+              <select value="" onChange={e=>{if(e.target.value)rattacher(e.target.value,true);}} style={{width:"100%",background:K.c2,border:`1px solid ${K.b1}`,borderRadius:8,padding:"8px 10px",color:K.t1,fontSize:13.5,fontFamily:"'Outfit',sans-serif",cursor:"pointer",marginTop:6}}>
+                <option value="">+ Ajouter un apprenant au groupe…</option>
+                {libres.map(u=><option key={u.uid} value={u.uid}>{u.nom||u.mail} ({u.mail}){u.groupeFormateur?" · déjà dans un autre groupe":""}</option>)}
+              </select>
+            </div>}
           </div>;})}
         </div>;
       })()}

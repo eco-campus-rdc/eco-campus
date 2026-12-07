@@ -36,9 +36,9 @@ export async function inscrireAnnuaire(db,{uid,nom,mail}){
 async function chercherCompte(db,m,staff){
   const fiche=await getDoc(doc(db,ANNUAIRE,m));
   if(fiche.exists())return{uid:fiche.data().uid,nom:fiche.data().nom||m};
-  if(staff){ // l'encadrement a accès à « users » : utile pour les comptes pas encore inscrits à l'annuaire
-    const snap=await getDocs(query(collection(db,"users"),where("mail","==",m)));
-    if(!snap.empty)return{uid:snap.docs[0].id,nom:snap.docs[0].data().nom||m};
+  if(staff){ // l'administrateur a accès à « users » : utile pour les comptes pas encore inscrits à l'annuaire (refusé aux formateurs)
+    try{const snap=await getDocs(query(collection(db,"users"),where("mail","==",m)));
+      if(!snap.empty)return{uid:snap.docs[0].id,nom:snap.docs[0].data().nom||m};}catch(e){/* lecture refusée : annuaire seulement */}
   }
   return null;
 }

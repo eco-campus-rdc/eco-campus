@@ -40,7 +40,8 @@ service cloud.firestore {
         && nouveau().get("codeValide", false) == false
         && nouveau().get("dateExpiration", null) == null
         && !("role" in nouveau())
-        && !("formateurCode" in nouveau());
+        && !("formateurCode" in nouveau())
+        && !("groupeFormateur" in nouveau());
     }
     // Préférences personnelles (page Paramètres)
     function preferencesValides() {
@@ -78,11 +79,11 @@ service cloud.firestore {
         && exp < jourIso(request.time + duration.value(bon.jours + 1, "d"));
     }
     match /users/{uid} {
-      allow read: if moi(uid) || estStaff();
+      // Un formateur ne lit ni ne modifie les fiches des autres : son groupe, ses statistiques et ses corrections
+      // passent par le serveur (api/formateur.js), qui ne renvoie que des données limitées.
+      allow read: if moi(uid) || estAdmin();
       allow create: if estAdmin() || (moi(uid) && inscriptionValide());
       allow update: if estAdmin()
-        // correction des évaluations par un formateur
-        || (estFormateur() && champsModifies().hasOnly(["progress", "scores"]))
         // modifications par l'utilisateur lui-même
         || (moi(uid)
             && champsModifies().hasOnly(["nom", "lastLogin", "onboardingDone", "progress", "scores", "abonnement", "demandeDate",
@@ -168,9 +169,8 @@ service cloud.firestore {
       allow read: if estAdmin()
         || (connecte() && (resource.data.get("apprenantUid", "") == request.auth.uid || resource.data.get("formateurUid", "") == request.auth.uid));
       allow create: if connecte() && nouveau().get("apprenantUid", "") == request.auth.uid && nouveau().get("graded", false) == false;
-      allow update: if estAdmin()
-        || (connecte() && resource.data.get("formateurUid", "") == request.auth.uid
-            && champsModifies().hasOnly(["graded", "notes", "totalPoints", "pct", "gradedAt"]));
+      // Correction : par le serveur (api/formateur.js), qui vérifie le module et le barème
+      allow update: if estAdmin();
       allow delete: if estAdmin();
     }
     match /psychoScores/{id} {
