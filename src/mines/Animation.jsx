@@ -1,6 +1,6 @@
 import React,{useEffect,useRef,useState}from"react";
 import{voixHDEnCours}from"../voix/lecteurHD";
-import{Perso,Bulle,PEAUX,ENCRE}from"../ethique/Caricature";
+import{Perso,Bulle,PEAUX,ENCRE,VieContext}from"../ethique/Caricature";
 import{avancer,parler,synthese,lireSon,ecrireSon,modeVoix,ecrireModeVoix,EVT_AUDIO}from"./voix";
 import{useEcranAllume,useAuRetour}from"../audio/veille";
 import{SCENES_COMMERCE}from"../commerce/Scenes";
@@ -18,10 +18,10 @@ import{SCENES_SYS1}from"../syscohada/Scenes";
 const clamp=x=>Math.max(0,Math.min(1,x));
 const L=(t,a,b)=>clamp((t-a)/(b-a));
 const eo=x=>1-Math.pow(1-x,3);
-const back=x=>{const c=1.7;return x<=0?0:x>=1?1:1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2);};
 const mix=(a,b,p)=>a+(b-a)*p;
 const mixCol=(a,b,p)=>{const h=s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16));const[x,y]=[h(a),h(b)];return`rgb(${x.map((v,i)=>Math.round(mix(v,y[i],p))).join(",")})`;};
-const Pop=({t,a,children,x=0,y=0})=>{const p=back(L(t,a,a+0.6));return p<=0?null:<g transform={`translate(${x} ${y}) scale(${p})`} opacity={clamp(p)}>{children}</g>;};
+// Apparition douce : fondu et léger glissement vers le haut (plus de rebond)
+const Pop=({t,a,children,x=0,y=0})=>{const p=eo(L(t,a,a+0.7));return p<=0?null:<g transform={`translate(${x} ${y+(1-p)*6})`} opacity={p}>{children}</g>;};
 const Fade=({t,a,b=a+0.5,children})=>{const o=L(t,a,b);return o<=0?null:<g opacity={o}>{children}</g>;};
 
 // ── Éléments de décor ──
@@ -63,7 +63,7 @@ export const SCENES_ANIMEES={
       <Fade t={t} a={4.2}><text x={165} y={195} textAnchor="middle" fontSize={9} fontWeight={900} fill="#fff">cobalt</text></Fade>
       <Fade t={t} a={5}><text x={262} y={190} textAnchor="middle" fontSize={9} fontWeight={900} fill="#fff">or</text></Fade>
       {t>=3&&t<7&&<circle cx={mix(50,265,loupe)} cy={160} r={22} fill="rgba(255,255,255,.18)" stroke="#fff" strokeWidth={2.5} strokeDasharray="5 3"/>}
-      <Perso x={mix(-25,62,marche)} y={102+Math.sin(t*9)*(marche<1?1.5:0)} s={.62} peau={1} haut="#0D9488" expr={t>6?"content":"inquiet"} bras={t>2&&t<6?"pointe":"bas"}/>
+      <Perso x={mix(-25,62,marche)} y={102+Math.sin(t*9)*(marche<1?1.5:0)} s={.62} peau={1} haut="#0D9488" expr={t>6?"content":"inquiet"} bras={t>2&&t<6?"pointe":"bas"} parle={t>=2.8&&t<5.6}/>
       {t>=2.8&&t<6&&<Bulle x={84} y={8} w={128} lignes={["À qui appartiennent","ces richesses ?"]} px={70} py={36} taille={10.5}/>}
       <Drapeau x={274} y={94} h={mix(32,0,drap)}/>
       {t>=6.6&&<Fade t={t} a={6.6}><rect x={88} y={112} width={150} height={26} rx={5} fill="#fff" stroke="#CE1021" strokeWidth={2} transform={`rotate(${-4*(1-eo(L(t,6.6,7.3)))} 163 125)`}/><text x={163} y={124} textAnchor="middle" fontSize={9.5} fontWeight={900} fill="#CE1021">PROPRIÉTÉ DE L'ÉTAT</text><text x={163} y={134} textAnchor="middle" fontSize={7.5} fontWeight={800} fill={ENCRE}>exclusive · inaliénable · imprescriptible</text></Fade>}
@@ -90,13 +90,13 @@ export const SCENES_ANIMEES={
       <rect width={320} height={200} fill="#FEF3C7"/><rect y={140} width={320} height={60} fill="#A16207"/><path d="M84,140 Q114,175 154,140 Z" fill="#78350F"/>
       <Panneau x={4} y={118} w={92} lignes={["ZONE D'EXPLOITATION","ARTISANALE (ZEA)"]} col="#FDE68A"/>
       <g transform={`translate(122 ${150})`}>
-        <Perso x={0} y={0} s={.6} peau={0} haut="#EA580C" expr="neutre" bras="bas"/>
+        <Perso x={0} y={0} s={.6} peau={0} haut="#EA580C" expr="neutre" bras="bas" parle={t>=6.8&&t<9.6}/>
         <g transform={`translate(12 -48) rotate(${t<10?-40+coup*35:-40})`}><rect x={-1.5} y={0} width={3} height={30} fill="#78350F"/><path d="M-9,30 Q0,25 9,30 L0,33 Z" fill="#6B7280"/></g>
         {t<10&&coup>0.8&&<g>{[0,1,2].map(i=><circle key={i} cx={22+i*5} cy={-6-i*4} r={2} fill="#92400E"/>)}</g>}
       </g>
       <Pop t={t} a={3} x={150} y={22}><rect x={0} y={0} width={124} height={40} rx={7} fill="#fff" stroke="#16A34A" strokeWidth={1.6}/><text x={62} y={15} textAnchor="middle" fontSize={9.5} fontWeight={900} fill="#16A34A">✓ Carte d'exploitant</text><text x={62} y={30} textAnchor="middle" fontSize={9.5} fontWeight={900} fill="#16A34A">✓ Coopérative agréée</text></Pop>
       <Perso x={enfant} y={152} s={.42} peau={2} haut="#7C3AED" expr={t>7?"inquiet":"content"} bras="bas" miroir={t>8.6}/>
-      {t>=6.4&&t<10.4&&<g transform={`translate(214 104) scale(${back(L(t,6.4,7))})`}><circle r={20} fill="#DC2626" stroke="#fff" strokeWidth={3}/><text y={2} textAnchor="middle" fontSize={6.8} fontWeight={900} fill="#fff">INTERDIT</text><text y={10} textAnchor="middle" fontSize={5.2} fontWeight={800} fill="#fff">aux enfants</text></g>}
+      {t>=6.4&&t<10.4&&<g transform={`translate(214 104) scale(${eo(L(t,6.4,7))})`}><circle r={20} fill="#DC2626" stroke="#fff" strokeWidth={3}/><text y={2} textAnchor="middle" fontSize={6.8} fontWeight={900} fill="#fff">INTERDIT</text><text y={10} textAnchor="middle" fontSize={5.2} fontWeight={800} fill="#fff">aux enfants</text></g>}
       {t>=6.8&&t<10&&<Bulle x={6} y={18} w={128} lignes={["Pas d'enfants","dans la mine !"]} px={120} py={88} taille={10.5}/>}
       {t>=10&&<><Batiment x={236} y={140} w={74} h={40} titre="COMPTOIR AGRÉÉ" col="#DBEAFE"/><g transform={`translate(${mix(144,236,sac)} ${132})`}><ellipse rx={11} ry={9} fill="#D6D3D1" stroke={ENCRE} strokeWidth={1.1}/><text y={3} textAnchor="middle" fontSize={7} fontWeight={900} fill={ENCRE}>Sn</text></g></>}
       <Pop t={t} a={12.6} x={232} y={36}><rect width={80} height={22} rx={11} fill="#0D9488"/><text x={40} y={15} textAnchor="middle" fontSize={9} fontWeight={900} fill="#fff">✓ TRAÇABILITÉ</text></Pop>
@@ -125,7 +125,7 @@ export const SCENES_ANIMEES={
       <path d={`M0,150 C60,140 110,165 170,150 S280,140 320,152 L320,172 C260,160 220,180 160,170 S60,160 0,170 Z`} fill={eau}/>
       {pol>0.4&&[0,1,2].map(i=><circle key={i} cx={90+i*40+((t*30)%40)} cy={160} r={3} fill="#292524" opacity={pol}/>)}
       {[220,250,280].map((x,i)=><Case_ key={x} x={x} y={130-i*4}/>)}
-      <Perso x={196} y={140} s={.5} peau={3} haut="#B91C1C" expr={t<7?"inquiet":"content"} bras={t<4?"pointe":"bas"} miroir foulard="#FDE047"/>
+      <Perso x={196} y={140} s={.5} peau={3} haut="#B91C1C" expr={t<7?"inquiet":"content"} bras={t<4?"pointe":"bas"} miroir foulard="#FDE047" parle={t>=1.6&&t<4.6}/>
       {t>=1.6&&t<5&&<Bulle x={150} y={10} w={120} lignes={["Et notre rivière ?","Et nos champs ?"]} px={198} py={78} taille={10}/>}
       {t<8.8&&<Pop t={t} a={4.4} x={112} y={44}><g><Document x={0} y={0} titre="EIES" r={-6}/><Document x={26} y={4} titre="PGES" r={6} col="#ECFCCB"/></g></Pop>}
       {t>=5.4&&t<8.4&&<Fade t={t} a={5.4}><rect x={44} y={78} width={120} height={18} rx={9} fill="#16A34A"/><text x={104} y={90} textAnchor="middle" fontSize={8.5} fontWeight={900} fill="#fff">✓ Certificat environnemental</text></Fade>}
@@ -150,7 +150,7 @@ export const SCENES_ANIMEES={
 export function CaricatureAnimee({K,col,scene,etapes=[],legende}){
   const S=SCENES_ANIMEES[scene]||SCENES_COMMERCE[scene]||SCENES_GESTION[scene]||SCENES_SYS1[scene]; // Code minier, documents commerciaux, administration des entreprises, SYSCOHADA N1
   const reduit=typeof window!=="undefined"&&window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const[t,sT]=useState(reduit&&S?S.duree:0),[lecture,sLecture]=useState(false),[lancee,sLancee]=useState(!!reduit);
+  const[t,sT]=useState(reduit&&S?S.duree:0),[h,sH]=useState(0),[lecture,sLecture]=useState(false),[lancee,sLancee]=useState(!!reduit);
   const[son,sSon]=useState(()=>!!synthese()&&lireSon());
   const[mode,sMode]=useState(modeVoix); // voix d'homme ou de femme (réglage partagé avec « Écouter les cours »)
   const dernier=useRef(null),tRef=useRef(t),dite=useRef(-1),parle=useRef(false),annuler=useRef(()=>{}),id=useRef(`anim-${Math.random()}`),sonRef=useRef(son);
@@ -171,7 +171,7 @@ export function CaricatureAnimee({K,col,scene,etapes=[],legende}){
     let id_;const pas=ts=>{if(dernier.current==null)dernier.current=ts;const dt=Math.min(.1,(ts-dernier.current)/1000);dernier.current=ts;
       const r=avancer({t:tRef.current,dt,duree:S.duree,bornes,dite:dite.current,parle:parle.current,son:sonRef.current});
       if(r.dire!=null)dire(r.dire);
-      tRef.current=r.t;sT(r.t);
+      tRef.current=r.t;sT(r.t);sH(x=>x+dt); // horloge de « vie » : avance aussi quand la scène attend la voix
       if(r.fin){sLecture(false);return;}
       id_=requestAnimationFrame(pas);};
     id_=requestAnimationFrame(pas);return()=>{cancelAnimationFrame(id_);dernier.current=null;};
@@ -188,7 +188,7 @@ export function CaricatureAnimee({K,col,scene,etapes=[],legende}){
   const bouton={display:"inline-flex",alignItems:"center",gap:6,border:"none",borderRadius:99,padding:"7px 13px",fontWeight:800,fontSize:13,cursor:"pointer",fontFamily:"'Outfit',sans-serif"};
   return <figure style={{margin:0}}>
     <div style={{position:"relative",maxWidth:560,margin:"0 auto"}}>
-      <svg viewBox="0 0 320 200" width="100%" role="img" aria-label={`Caricature animée : ${legende||scene}`} style={{display:"block",borderRadius:14,border:`2px solid ${ENCRE}`,fontFamily:"'Outfit',sans-serif",background:"#fff"}}>{S.dessin(t)}</svg>
+      <svg viewBox="0 0 320 200" width="100%" role="img" aria-label={`Caricature animée : ${legende||scene}`} style={{display:"block",borderRadius:14,border:`2px solid ${ENCRE}`,fontFamily:"'Outfit',sans-serif",background:"#fff"}}><VieContext.Provider value={lecture&&!reduit?{h}:null}>{S.dessin(t)}</VieContext.Provider></svg>
       {!lancee&&<button onClick={jouer} className="bt" aria-label="Lancer l'animation" style={{position:"absolute",inset:0,background:"rgba(15,23,42,.35)",border:"none",borderRadius:14,cursor:"pointer",display:"flex",alignItems:"center",justifyContent:"center"}}>
         <span style={{...bouton,background:"#fff",color:col||ENCRE,fontSize:15,padding:"11px 20px",boxShadow:"0 8px 24px rgba(0,0,0,.3)"}}><i className="ti ti-player-play" style={{fontSize:18}}/>Lancer l'animation</span></button>}
     </div>

@@ -8,6 +8,7 @@ import Objectifs,{ObjectifsModule}from"./Objectifs";
 import{useLecture,dureeMinLecture,FinLecon,allerFinLecon}from"./lecture";
 import Diaporama from"./Diaporama";
 import Jeux from"../anglais/Jeux";
+import Ressources from"../ressources/Ressources";
 import{essaisDe,resumeEssais}from"./essais";
 
 // ══════════════════ PAGE D'UN PARCOURS À MODULES (SYCEBNL, comptabilité bancaire…) ══════════════════
@@ -104,6 +105,7 @@ export default function ParcoursModules({cfg,K,mob,db,uid,scores={},progress={},
         <ObjectifsModule K={K} mod={mod}/>
         <div style={{marginBottom:14}}><LecteurAudio K={K} segments={segs} titre="Écouter le cours" bilingue={!!cfg.bilingue}/></div>
         {mod.blocs.map((b,i)=><Bloc key={i} K={K} b={b} col={mod.col}/>)}
+        <Ressources K={K} mob={mob} parcours={cfg.id} module={mod.id} col={mod.col}/>
         <FinLecon K={K} lecture={lect} col={mod.col} libelle={`Passer l'évaluation (${SEUIL_ELEMENT} % pour avancer)`} onEval={()=>sMode("qcm")}/>
       </>}
       {mode==="qcm"&&lect.lu&&apercu&&<div style={{fontSize:12.5,color:K.t3,marginBottom:10}}><i className="ti ti-eye" style={{marginRight:4}}/>Aperçu : votre score n'est pas enregistré dans un compte apprenant ; il reste affiché (meilleur score, module suivant) pendant cette visite.</div>}

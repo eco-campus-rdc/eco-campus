@@ -9,9 +9,9 @@ import{Perso,Bulle,ENCRE}from"../ethique/Caricature";
 const clamp=x=>Math.max(0,Math.min(1,x));
 const L=(t,a,b)=>clamp((t-a)/(b-a));
 const eo=x=>1-Math.pow(1-x,3);
-const back=x=>{const c=1.7;return x<=0?0:x>=1?1:1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2);};
 const mix=(a,b,p)=>a+(b-a)*p;
-const Pop=({t,a,children,x=0,y=0})=>{const p=back(L(t,a,a+0.6));return p<=0?null:<g transform={`translate(${x} ${y}) scale(${p})`} opacity={clamp(p)}>{children}</g>;};
+// Apparition douce : fondu et léger glissement vers le haut (plus de rebond)
+const Pop=({t,a,children,x=0,y=0})=>{const p=eo(L(t,a,a+0.7));return p<=0?null:<g transform={`translate(${x} ${y+(1-p)*6})`} opacity={p}>{children}</g>;};
 const Fade=({t,a,b=a+0.5,children})=>{const o=L(t,a,b);return o<=0?null:<g opacity={o}>{children}</g>;};
 const Fond=({ciel="#E0F2FE",sol="#D6D3D1",h=170})=><><rect width={320} height={200} fill={ciel}/><rect y={h} width={320} height={200-h} fill={sol}/></>;
 
@@ -62,7 +62,7 @@ export const SCENES_GESTION={
     const proc=["Acheter","Produire","Vendre","Encaisser"];
     return <>
       <Fond ciel="#EFF6FF" sol="#BFDBFE" h={182}/>
-      {deb&&<><Lisanga x={160} y={176} s={.62} expr="inquiet" bras="leve"/>{["FARINE","FOUR","CAISSE","PAIE"].map((m,i)=><Pop key={m} t={t} a={.3+i*.5} x={70+i*60} y={50+(i%2)*26}><g><rect x={-24} y={-9} width={48} height={18} rx={9} fill="#FEE2E2" stroke="#B91C1C"/><text x={0} y={3} textAnchor="middle" fontSize={7} fontWeight={900} fill="#B91C1C">{m}</text></g></Pop>)}
+      {deb&&<><Lisanga x={160} y={176} s={.62} expr="inquiet" bras="leve" parle={t>=2&&t<5}/>{["FARINE","FOUR","CAISSE","PAIE"].map((m,i)=><Pop key={m} t={t} a={.3+i*.5} x={70+i*60} y={50+(i%2)*26}><g><rect x={-24} y={-9} width={48} height={18} rx={9} fill="#FEE2E2" stroke="#B91C1C"/><text x={0} y={3} textAnchor="middle" fontSize={7} fontWeight={900} fill="#B91C1C">{m}</text></g></Pop>)}
         {t>=2&&<Bulle x={186} y={96} w={96} lignes={["Je fais tout,","je n'en peux plus !"]} px={176} py={108} taille={8.5}/>}</>}
       {!deb&&<>
         <Pop t={t} a={3.5} x={160} y={30}><Boite x={0} y={0} w={86} h={24} titre="Gérante" sous="Maman Lisanga" col="#CFFAFE"/></Pop>
@@ -80,7 +80,7 @@ export const SCENES_GESTION={
     return <>
       <Fond ciel="#F5F3FF" sol="#DDD6FE" h={176}/>
       <rect x={70} y={128} width={180} height={10} rx={3} fill="#92400E"/><rect x={80} y={138} width={160} height={36} fill="#B45309"/>
-      <Lisanga x={160} y={128} s={.5} expr={part?"content":dir?"severe":"neutre"} bras={dir?"pointe":part?"tend":"bas"}/>
+      <Lisanga x={160} y={128} s={.5} expr={part?"content":dir?"severe":"neutre"} bras={dir?"pointe":part?"tend":"bas"} parle={dir||part}/>
       <Kevin x={56} y={178} s={.5} expr={dir?"inquiet":"neutre"}/>
       <Mado x={266} y={178} s={.5} expr={part?"content":"neutre"} bras={part?"tend":"bas"} miroir/>
       {t<3.5&&<Pop t={t} a={.4} x={160} y={26}><g><rect x={-62} y={-14} width={124} height={28} rx={5} fill="#fff" stroke="#B91C1C" strokeWidth={1.5}/><text x={0} y={-2} textAnchor="middle" fontSize={8} fontWeight={900} fill="#B91C1C">Ventes du week-end</text><text x={0} y={9} textAnchor="middle" fontSize={9} fontWeight={900} fill="#B91C1C">− 15 %</text></g></Pop>}

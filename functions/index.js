@@ -7,6 +7,7 @@ const { onRequest } = require("firebase-functions/v2/https");
 const ROUTES = {
   attestation: () => require("./api/attestation"),
   courriels: () => require("./api/courriels"),
+  doublon: () => require("./api/doublon"),
   filleuls: () => require("./api/filleuls"),
   push: () => require("./api/push"),
   tableau: () => require("./api/tableau"),

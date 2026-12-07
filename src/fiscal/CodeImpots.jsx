@@ -22,6 +22,7 @@ import{SEUIL_ELEMENT,etatParcours}from"../attest/regles";
 import{CarteExamenFinal,ExamenFinal}from"../parcours/ExamenFinal";
 import Etape from"../parcours/Etape";
 import Diaporama from"../parcours/Diaporama";
+import Ressources from"../ressources/Ressources";
 
 // ══════════════════ CODE DES IMPÔTS RDC EXPLIQUÉ ══════════════════
 // 15 modules (src/fiscal/modules : Code des impôts mis à jour au 31 mars 2021, TVA pratique, import-export, paie, facture normalisée, IRPP et IS) : leçon structurée en blocs,
@@ -393,6 +394,7 @@ export default function CodeImpots({K,mob,db,uid,scores={},progress={},ok,onSub,
         <ObjectifsModule K={K} mod={mod}/>
         <div style={{marginBottom:14}}><LecteurAudio K={K} segments={segsLecon} titre="Écouter la leçon"/></div>
         {mod.blocs.map((b,i)=><Bloc key={i} K={K} b={b} col={mod.col}/>)}
+        <Ressources K={K} mob={mob} parcours="FISC" module={mod.id} col={mod.col}/>
         <FinLecon K={K} lecture={lect} col={mod.col} libelle="Passer le QCM du module" onEval={()=>sMode("qcm")}/>
       </>:!lect.lu?null:<Qcm key={mod.id} K={K} mod={mod} db={db} uid={uid} ancien={s} seuil={SEUIL_ELEMENT} onFin={(r,retour)=>{if(r)sLoc(l=>({...l,[cleScore(mod.id)]:r}));if(retour)sMode("lecon");}}/>}
       {mode==="qcm"&&s&&s.pct>=SEUIL_ELEMENT&&next&&<div style={{display:"flex",justifyContent:"center",margin:"0 0 14px"}}><Bouton K={K} ico="lock-open" ch={`Module suivant : ${next.id} · ${next.court}`} on={()=>aller(next)}/></div>}

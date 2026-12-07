@@ -11,6 +11,7 @@ import{SEUIL_ELEMENT,etatParcours}from"../attest/regles";
 import{CarteExamenFinal,ExamenFinal}from"../parcours/ExamenFinal";
 import Etape from"../parcours/Etape";
 import Diaporama from"../parcours/Diaporama";
+import Ressources from"../ressources/Ressources";
 
 // ══════════════════ FINANCE D'ENTREPRISE ══════════════════
 // 7 modules (src/finance/modules.js) : leçon en blocs avec narration audio, cas corrigés (src/finance/cas.js) et QCM.
@@ -104,6 +105,7 @@ export default function FinanceEntreprise({K,mob,db,uid,scores={},progress={},ok
         <ObjectifsModule K={K} mod={mod}/>
         <div style={{marginBottom:14}}><LecteurAudio K={K} segments={segs} titre="Écouter le cours"/></div>
         {mod.blocs.map((b,i)=><Bloc key={i} K={K} b={b} col={mod.col}/>)}
+        <Ressources K={K} mob={mob} parcours="FIN" module={mod.id} col={mod.col}/>
         <FinLecon K={K} lecture={lect} col={mod.col} libelle="Passer le QCM du module" onEval={()=>sMode("qcm")}/>
         <div style={{display:"flex",justifyContent:"center",margin:"-6px 0 18px"}}>
           <Bouton K={K} v="g" ico="calculator" ch="Faire les cas corrigés" on={()=>sMode("cas")} sx={{minWidth:220}}/>

@@ -6,6 +6,7 @@ import{SCENES_ANIMEES}from"../mines/Animation";
 import{SCENES_COMMERCE}from"../commerce/Scenes";
 import{SCENES_GESTION}from"../gestion/Scenes";
 import{SCENES_SYS1}from"../syscohada/Scenes";
+import{VieContext}from"../ethique/Perso";
 import{OBJECTIFS_MODULES}from"./objectifsModules";
 import{useEcranAllume,useAuRetour}from"../audio/veille";
 import{SCHEMAS}from"../fiscal/CodeImpots";
@@ -124,8 +125,18 @@ function Scene({d,k,joue,onArrivee}){
       if(n>=finEtape){arr.current&&arr.current();return;}id=requestAnimationFrame(pas);};
     id=requestAnimationFrame(pas);return()=>cancelAnimationFrame(id);
   },[joue,d.id,k,S,finEtape]);
+  // Horloge de « vie » des personnages (respiration, clignement, bouche) : elle tourne tant que la diapositive est jouée,
+  // y compris quand la scène attend la fin de la voix ; immobile si l'appareil demande moins d'animations
+  const[h,sH]=useState(0);
+  const reduit=typeof window!=="undefined"&&window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  useEffect(()=>{
+    if(!joue||reduit)return;
+    let id,der=null;
+    const pas=ts=>{if(der!=null)sH(x=>x+Math.min(.1,(ts-der)/1000));der=ts;id=requestAnimationFrame(pas);};
+    id=requestAnimationFrame(pas);return()=>cancelAnimationFrame(id);
+  },[joue,reduit]);
   if(!S)return null;
-  return <svg viewBox="0 0 320 200" role="img" aria-label={d.titre} style={{display:"block",width:"100%",height:"100%",maxHeight:"100%",fontFamily:"'Outfit',sans-serif"}}>{S.dessin(t)}</svg>;
+  return <svg viewBox="0 0 320 200" role="img" aria-label={d.titre} style={{display:"block",width:"100%",height:"100%",maxHeight:"100%",fontFamily:"'Outfit',sans-serif"}}><VieContext.Provider value={joue&&!reduit?{h}:null}>{S.dessin(t)}</VieContext.Provider></svg>;
 }
 
 // bilingue : textes mêlant français et anglais (parcours d'anglais), chaque passage est lu avec sa voix
@@ -136,7 +147,7 @@ export default function Diaporama({K,mob,mod,parcours,col,onFermer,onFin,onEval,
   const en=bilingue&&langue==="en";
   const modAff=useMemo(()=>en?moduleEnAnglais(mod):mod,[mod,en]);
   const diapos=useMemo(()=>construireDiapos(modAff,en?{parcours:"English · phrasal verbs",objectifs:(ANGLAIS[mod.id]||{}).objectifs||[],textes:TEXTES_EN}
-    :{parcours,objectifs:OBJECTIFS_MODULES[mod.id]||[]}).map(d=>d.type==="couverture"?{...d,resume:modAff.resume}:d),[modAff,mod.id,parcours,en]);
+    :{parcours,objectifs:OBJECTIFS_MODULES[mod.id]||mod.objectifs||[],textes:mod.textes}).map(d=>d.type==="couverture"?{...d,resume:modAff.resume}:d),[modAff,mod.id,parcours,en]);
   const[i,sI]=useState(0),[k,sK]=useState(0),[joue,sJoue]=useState(false),[lance,sLance]=useState(false);
   const[son,sSon]=useState(()=>!!synthese()&&lireSon()),[cc,sCc]=useState(true),[mode,sMode]=useState(modeVoix);
   const jeton=useRef(0),annuler=useRef(()=>{}),attente=useRef(null),debut=useRef(Date.now());
@@ -197,7 +208,7 @@ export default function Diaporama({K,mob,mod,parcours,col,onFermer,onFin,onEval,
   const rond={...btn,width:42,padding:0,background:"rgba(255,255,255,.12)",color:"#fff"};
   const nEt=d.etapes.length;
   const actions=<div style={{display:"flex",justifyContent:"center",gap:10,flexWrap:"wrap",marginTop:mob?8:14}}>
-    {onEval&&<button onClick={()=>{taire();onEval();}} className="bt" style={{...btn,background:c,color:"#fff",padding:"10px 18px",fontSize:15}}><i className="ti ti-checklist" style={{fontSize:18}}/>Passer à l'évaluation</button>}
+    {onEval&&<button onClick={()=>{taire();onEval();}} className="bt" style={{...btn,background:c,color:"#fff",padding:"10px 18px",fontSize:15}}><i className="ti ti-checklist" style={{fontSize:18}}/>{(mod.textes&&mod.textes.evaluer)||"Passer à l'évaluation"}</button>}
     <button onClick={()=>aller(0)} className="bt" style={{...btn,background:"#F1F5F9",color:ENCRE,padding:"10px 16px"}}><i className="ti ti-rotate-clockwise"/>Revoir</button>
     <button onClick={fermer} className="bt" style={{...btn,background:"#F1F5F9",color:ENCRE,padding:"10px 16px"}}><i className="ti ti-door-exit"/>Quitter</button>
   </div>;
@@ -206,7 +217,7 @@ export default function Diaporama({K,mob,mod,parcours,col,onFermer,onFin,onEval,
     <div style={{display:"flex",alignItems:"center",gap:10,padding:mob?"8px 10px":"10px 18px",background:c,color:"#fff"}}>
       <i className="ti ti-presentation" style={{fontSize:20}}/>
       <div style={{flex:1,minWidth:0}}>
-        <div style={{fontSize:mob?11:12,fontWeight:800,letterSpacing:.8,textTransform:"uppercase",opacity:.85,whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>{en?"English · phrasal verbs":parcours} | Module {mod.id}</div>
+        <div style={{fontSize:mob?11:12,fontWeight:800,letterSpacing:.8,textTransform:"uppercase",opacity:.85,whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>{en?"English · phrasal verbs":parcours} | {mod.textes&&mod.textes.module?`${mod.textes.module} ${String(mod.id).replace(/^[A-Z]+/,"")}`:`Module ${mod.id}`}</div>
         <div style={{fontWeight:800,fontSize:mob?14:16,whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>{modAff.titre}</div>
       </div>
       <span style={{fontWeight:800,fontSize:13,background:"rgba(255,255,255,.18)",borderRadius:99,padding:"5px 11px",whiteSpace:"nowrap"}}>{i+1} / {diapos.length}</span>

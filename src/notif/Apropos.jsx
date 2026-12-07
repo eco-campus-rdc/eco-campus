@@ -42,7 +42,7 @@ export default function Apropos({K,mob,onGo,services}){
       <div style={{display:"flex",gap:8,flexWrap:"wrap",marginTop:6}}>
         {onGo&&<button onClick={()=>onGo("sugg")} className="bt" style={{display:"inline-flex",alignItems:"center",gap:6,padding:"9px 14px",borderRadius:11,background:`linear-gradient(135deg,${K.emD},${K.em})`,border:"none",color:"#fff",fontWeight:800,fontSize:13.5,cursor:"pointer",fontFamily:"'Outfit',sans-serif"}}><i className="ti ti-bulb"/>Envoyer une suggestion</button>}
         <a href={`mailto:${CONTACT_EMAIL}`} style={{display:"inline-flex",alignItems:"center",gap:6,padding:"9px 14px",borderRadius:11,background:K.c2,border:`1px solid ${K.b1}`,color:K.t1,fontWeight:700,fontSize:13.5,textDecoration:"none"}}><i className="ti ti-mail"/>{CONTACT_EMAIL}</a>
-        <a href="https://wa.me/243979075970" target="_blank" rel="noreferrer" style={{display:"inline-flex",alignItems:"center",gap:6,padding:"9px 14px",borderRadius:11,background:K.c2,border:`1px solid ${K.b1}`,color:K.t1,fontWeight:700,fontSize:13.5,textDecoration:"none"}}><i className="ti ti-brand-whatsapp" style={{color:"#25D366"}}/>+243 979 075 970</a>
+        <a href="https://wa.me/243894405989" target="_blank" rel="noreferrer" style={{display:"inline-flex",alignItems:"center",gap:6,padding:"9px 14px",borderRadius:11,background:K.c2,border:`1px solid ${K.b1}`,color:K.t1,fontWeight:700,fontSize:13.5,textDecoration:"none"}}><i className="ti ti-brand-whatsapp" style={{color:"#25D366"}}/>+243 894 405 989</a>
       </div>
     </Bloc>
     <Bloc ico="shield-lock" col="#4A5B78" titre="Vos données">

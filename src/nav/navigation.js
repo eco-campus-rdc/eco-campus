@@ -31,7 +31,7 @@ export const GROUPES_ADMIN = [
   { k: "val", ico: "checklist", label: "À valider", vues: [["val", "checklist", "Contenus à valider"]] },
   { k: "app", ico: "users", label: "Apprenants", vues: [
     ["d", "clock", "Demandes d'accès"], ["a", "circle-check", "Actifs"], ["e", "clock-off", "Expirés"],
-    ["t", "users", "Tous les inscrits"], ["pl", "calendar-check", "Présentiel"],
+    ["t", "users", "Tous les inscrits"], ["dbl", "users-group", "Comptes en double"], ["pl", "calendar-check", "Présentiel"],
   ] },
   { k: "fo", ico: "school", label: "Formateurs", vues: [["fo", "school", "Formateurs"]] },
   { k: "cont", ico: "books", label: "Contenus", vues: [

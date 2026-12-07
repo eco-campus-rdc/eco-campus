@@ -49,7 +49,7 @@ export default function VerifAttestation({ K, db, numero, logo, onFermer }) {
               {ligne("Volume horaire", `${a.heures} h (indicatif)`)}
               {ligne("Période", `du ${dateFr(a.debut)} au ${dateFr(a.fin)}`)}
               {ligne("Délivrée le", dateFr(a.date))}
-              {ligne("Signataire", `${(a.signataire && a.signataire.nom) || ""}, ${(a.signataire && a.signataire.fonction) || ""}`)}
+              {ligne("Signataire", "La Direction pédagogique d'Éco-Campus RDC")}
               {etat === "revoquee" && a.revoqueLe && ligne("Révoquée le", dateFr(a.revoqueLe))}
             </>}
           </div>

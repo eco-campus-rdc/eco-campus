@@ -4,6 +4,8 @@ import*as ZAO from"./zao";
 import{verifier,corrigeComplet}from"./moteur";
 import{COMPTES}from"../ef/guide";
 import Objectifs from"../parcours/Objectifs";
+import Diaporama from"../parcours/Diaporama";
+import{METHODE_N2,corrigeCommente,PARCOURS_N2,COULEUR_N2}from"./diaposN2";
 
 // ══════════════════ ATELIER « TENUE COMPTABLE » : du journal aux états financiers ══════════════════
 // L'apprenant passe chaque écriture ; l'application vérifie (comptes par racine, montants au franc près,
@@ -57,6 +59,9 @@ export default function AtelierJournal({K,mob,db,me,onBack,onEtats}){
   const ouvrir=k=>{sI(k);sVue("op");window.scrollTo?.({top:0,behavior:"smooth"});};
   const maj=(n,p)=>sEtat(e=>({...e,[n]:{...(e[n]||{}),...p}}));
   const reprendre=ops.findIndex(o=>etat[o.n]?.statut!=="ok"&&etat[o.n]?.statut!=="corrige");
+  // Diaporama commenté ouvert (méthode d'une phase ou corrigé d'une opération)
+  const[diapo,sDiapo]=useState(null);
+  const ecran=diapo&&<Diaporama K={K} mob={mob} mod={diapo.mod} parcours={PARCOURS_N2} col={COULEUR_N2} onFermer={()=>sDiapo(null)} onEval={()=>{sDiapo(null);diapo.ensuite&&diapo.ensuite();}}/>;
 
   const entete=<div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:8,flexWrap:"wrap",marginBottom:12}}>
     <Bt K={K} v="g" sm ico="arrow-left" ch={vue==="sommaire"?"Atelier États financiers":"Sommaire"} on={()=>vue==="sommaire"?onBack&&onBack():sVue("sommaire")}/>
@@ -77,10 +82,11 @@ export default function AtelierJournal({K,mob,db,me,onBack,onEtats}){
     {onEtats&&<div style={{marginTop:12}}><Bt K={K} ico="report-money" ch="Monter les états financiers de ZAO IMMO" on={onEtats}/></div>}
   </Carte></div>;
 
-  if(vue==="op"){const o=ops[i];return <OpVue key={o.n} K={K} mob={mob} o={o} total={total} e={etat[o.n]||{}} maj={p=>maj(o.n,p)} entete={entete}
-    prec={i>0?()=>ouvrir(i-1):null} suiv={i<total-1?()=>ouvrir(i+1):()=>sVue("balance")} dernier={i===total-1}/>;}
+  if(vue==="op"){const o=ops[i],suiv=i<total-1?()=>ouvrir(i+1):()=>sVue("balance");return <>{ecran}<OpVue key={o.n} K={K} mob={mob} o={o} total={total} e={etat[o.n]||{}} maj={p=>maj(o.n,p)} entete={entete}
+    prec={i>0?()=>ouvrir(i-1):null} suiv={suiv} dernier={i===total-1} onDiapo={()=>sDiapo({mod:corrigeCommente(o),ensuite:suiv})}/></>;}
 
   return <div style={{animation:"fadeIn .3s ease"}}>
+    {ecran}
     {entete}
     <div style={{background:`linear-gradient(135deg,${K.emD},${K.em} 60%,#0D7A6B)`,borderRadius:20,padding:mob?"18px 16px":"24px 26px",color:"#fff",marginBottom:14,position:"relative",overflow:"hidden"}}>
       <i className="ti ti-notebook" style={{position:"absolute",right:-8,bottom:-20,fontSize:140,opacity:.1}}/>
@@ -91,6 +97,16 @@ export default function AtelierJournal({K,mob,db,me,onBack,onEtats}){
       <div style={{fontSize:12.5,opacity:.9}}>{nFait} / {total} opérations traitées · {nOk} réussies sans le corrigé</div>
     </div>
     <Objectifs K={K} id="SYS-N2"/>
+    <Carte K={K}>
+      <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:4}}><i className="ti ti-presentation" style={{fontSize:19,color:K.em}}/><span style={{fontWeight:800,fontSize:15,color:K.t1}}>La méthode en diaporama commenté</span></div>
+      <div style={{fontSize:13,color:K.t3,lineHeight:1.5,marginBottom:10}}>Quatre diaporamas courts à voir avant la saisie (les règles et des exemples, sans les réponses de ZAO), puis un cinquième pour monter les états financiers. Le corrigé commenté de chaque opération s'ouvre ensuite avec son corrigé.</div>
+      <div style={{display:"grid",gridTemplateColumns:mob?"1fr":"1fr 1fr",gap:8}}>
+        {METHODE_N2.map((m,k)=><button key={m.id} onClick={()=>sDiapo({mod:m,ensuite:m.id==="ZM5"?()=>sVue("balance"):()=>ouvrir(reprendre<0?0:reprendre)})} className="bt hv" style={{textAlign:"left",display:"flex",gap:10,alignItems:"center",background:K.c2,border:`1px solid ${K.b0}`,borderRadius:12,padding:"10px 12px",cursor:"pointer",fontFamily:"'Outfit',sans-serif"}}>
+          <span style={{width:34,height:34,borderRadius:10,background:COULEUR_N2,color:"#fff",display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0}}><i className={`ti ti-${m.ico}`} style={{fontSize:18}}/></span>
+          <span style={{minWidth:0}}><span style={{display:"block",fontSize:11.5,fontWeight:800,color:"#92400E"}}>Phase {k+1} · Diaporama</span><span style={{display:"block",fontSize:13.5,fontWeight:700,color:K.t1,lineHeight:1.35}}>{m.titre}</span></span>
+        </button>)}
+      </div>
+    </Carte>
     <div style={{display:"flex",gap:8,flexWrap:"wrap",marginBottom:14}}>
       <Bt K={K} ico="player-play" ch={nFait?"Continuer":"Commencer"} on={()=>ouvrir(reprendre<0?0:reprendre)}/>
       <Bt K={K} v="g" ico="table" ch="Bilan d'ouverture" on={()=>sVue("ouverture")}/>
@@ -110,7 +126,7 @@ export default function AtelierJournal({K,mob,db,me,onBack,onEtats}){
   </div>;
 }
 
-function OpVue({K,mob,o,total,e,maj,entete,prec,suiv,dernier}){
+function OpVue({K,mob,o,total,e,maj,entete,prec,suiv,dernier,onDiapo}){
   const[lignes,sLignes]=useState(()=>e.lignes?.length?e.lignes:[vide(),vide()]);
   const[res,sRes]=useState(null),[aide,sAide]=useState(false),[voir,sVoir]=useState(e.statut==="corrige"||e.statut==="ok");
   const setL=(k,p)=>sLignes(L=>L.map((l,j)=>j===k?{...l,...p}:l));
@@ -175,7 +191,10 @@ function OpVue({K,mob,o,total,e,maj,entete,prec,suiv,dernier}){
       </div>}
     </Carte>
     {voir&&<Carte K={K} sx={{borderLeft:`4px solid ${K.em}`}}>
-      <div style={{fontWeight:800,fontSize:14.5,color:K.t1,marginBottom:8}}><i className="ti ti-book-2" style={{color:K.em}}/> Corrigé</div>
+      <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:8,flexWrap:"wrap",marginBottom:8}}>
+        <div style={{fontWeight:800,fontSize:14.5,color:K.t1}}><i className="ti ti-book-2" style={{color:K.em}}/> Corrigé</div>
+        {onDiapo&&<Bt K={K} sm ico="presentation" ch="Corrigé commenté" on={onDiapo}/>}
+      </div>
       <Table K={K} lignes={o.lignes} lib={!mob}/>
       <div style={{fontSize:13.5,color:K.t2,lineHeight:1.6,marginTop:10}}>{o.expl}</div>
     </Carte>}
