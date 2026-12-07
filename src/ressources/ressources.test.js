@@ -33,3 +33,8 @@ test("catalogue : chaque modèle indique ses modules, ouvrables directement", ()
   const tva = TOUTES_RESSOURCES.find(r => /TVA/.test(r.titre));
   expect(emplacementsDe(tva)).toEqual([expect.objectContaining({ parcours: "FISC", module: "F12", court: "Fiscalité RDC", vue: "fisc", cle: "FISC-F12" })]);
 });
+
+test("documents commerciaux : réception (DC3) et rapprochement à trois voies (DC6)", () => {
+  expect(ressourcesDe("COMM", "DC3").map(r => r.fichier)).toEqual(["eco-campus-DC3-bon-livraison-reception.xlsx"]);
+  expect(ressourcesDe("COMM", "DC6")[0].fichier).toBe("eco-campus-DC6-rapprochement-trois-voies.xlsx");
+});

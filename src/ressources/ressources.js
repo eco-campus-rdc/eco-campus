@@ -27,6 +27,10 @@ const R = {
     texte: "Registre des factures d'achat : identifiants du DEF, TVA recalculée par groupe (16 %, 5 %, 1 %), contrôles (NIF, mentions, QR code) et TVA déductible retenue ; check-list d'émission." },
   import: { fichier: "eco-campus-F10-cout-importation.xlsx", titre: "Coût d'une importation",
     texte: "Valeur CIF, droits d'entrée, TVA à l'importation, frais et coût de revient ; crédit de TVA remboursable de l'exportateur ; check-list du dossier, du code SH à l'apurement." },
+  reception: { fichier: "eco-campus-DC3-bon-livraison-reception.xlsx", titre: "Réception d'une livraison",
+    texte: "Bon de commande, bon de livraison et quantités comptées : manquants, articles abîmés, reliquat, réserves rédigées à recopier sur le BL, valeur entrée en stock et écriture en 408 à la clôture ; check-list de réception." },
+  troisvoies: { fichier: "eco-campus-DC6-rapprochement-trois-voies.xlsx", titre: "Rapprochement à trois voies",
+    texte: "Commande, réception et facture ligne par ligne : écarts de quantité et de prix, facture authentifiée, séparation des tâches et verdict « Bon à payer » ou « Bloquée » ; écritures de la facture, de l'avoir et du règlement." },
 };
 
 export const RESSOURCES = {
@@ -41,8 +45,10 @@ export const RESSOURCES = {
   "FISC:F10": [R.import],
   "FIN:FE4": [R.emprunt],
   "COMM:DC2": [R.facture],
+  "COMM:DC3": [R.reception],
   "COMM:DC4": [R.facture, R.facno],
   "COMM:DC5": [R.facture],
+  "COMM:DC6": [R.troisvoies, R.facno],
   "GEST:AE7": [R.budget, R.treso],
 };
 
