@@ -14,7 +14,7 @@ const SEUIL_MOYENNE = 80;
 // Signature au nom de l'organisme, sans nom de personne (les attestations déjà délivrées gardent leur fiche, mais le PDF
 // et la page de vérification n'affichent plus de nom : voir src/attest/pdf.js et VerifAttestation.jsx)
 const SIGNATAIRE = { nom: "", fonction: "La Direction pédagogique" };
-const ORGANISME = "Éco-Campus RDC — Access Plus Consulting";
+const ORGANISME = "Éco-Campus RDC";
 
 // Leçons du Code des impôts (doit rester aligné sur src/fiscal/modules — vérifié par regles.test.js)
 const FISC = [
