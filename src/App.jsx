@@ -35,6 +35,7 @@ import Observateurs,{useObservateurs}from"./admin/Observateurs";
 import Doublons from"./admin/Doublons";
 import{groupesDoublons}from"./admin/comptesDoubles";
 import Difficultes from"./admin/Difficultes";
+import Psychotechnique from"./admin/Psychotechnique";
 import RelancesEmail from"./admin/RelancesEmail";
 import AdminEssai,{useConfigEssai}from"./essai/AdminEssai";
 import{BandeauEssai,FinEssai,CarteParrainage}from"./essai/BandeauEssai";
@@ -4749,6 +4750,7 @@ function AA({onOut}){
     return unsub;
   },[]);
   const allPsychoScores=usePsychoScoresAll();
+  const exclusPsy=useMemo(()=>users.filter(u=>u.mail===ADM_EMAIL).map(u=>u.uid),[users]);
   const allDocsAdmin=useAllDocs();
   const[pdfs,sPdfs]=useState({});
   useEffect(()=>{const loadPdfs=async()=>{const snap=await getDocs(collection(db,"pdfs"));const p={};snap.forEach(d=>p[d.id]=d.data());sPdfs(p);};loadPdfs();},[]);
@@ -5586,6 +5588,7 @@ function AA({onOut}){
         })()}
       </>:<AdminThread apprenantUid={activeThread} apprenantMail={users.find(u=>u.uid===activeThread)?.mail} onBack={()=>sActiveThread(null)}/>}
     </div>}
+    {tab==="psy"&&<Psychotechnique K={K} mob={mob} scores={allPsychoScores} exclus={exclusPsy}/>}
     {tab==="au"&&<div style={{animation:"fadeIn .35s ease"}}>
       <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:14,flexWrap:"wrap",gap:8}}>
         <div style={{fontFamily:"'Fraunces',serif",fontWeight:700,fontSize:21,letterSpacing:"-.3px",lineHeight:1.2,color:K.t1,display:"flex",alignItems:"center",gap:7}}>
