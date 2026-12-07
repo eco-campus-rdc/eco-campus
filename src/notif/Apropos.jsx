@@ -34,7 +34,7 @@ export default function Apropos({K,mob,onGo,services}){
       <P>Les contenus ont une vocation pédagogique et ne remplacent pas un conseil professionnel.</P>
     </Bloc>
     {services&&onGo&&<Bloc ico="building" col="#1D4ED8" titre="Services aux entreprises">
-      <P>Access Plus Consulting accompagne aussi les entreprises : assistance comptable, assistance fiscale et formation sur mesure de leurs équipes.</P>
+      <P>Éco-Campus accompagne aussi les entreprises : assistance comptable, assistance fiscale et formation sur mesure de leurs équipes.</P>
       <button onClick={()=>onGo("services")} className="bt" style={{display:"inline-flex",alignItems:"center",gap:6,padding:"9px 14px",borderRadius:11,background:K.c2,border:`1px solid ${K.b1}`,color:K.t1,fontWeight:800,fontSize:13.5,cursor:"pointer",fontFamily:"'Outfit',sans-serif"}}><i className="ti ti-arrow-right" style={{fontSize:15}}/>Découvrir nos services</button>
     </Bloc>}
     <Bloc ico="lifebuoy" col="#C98A1B" titre="Contact et aide">
