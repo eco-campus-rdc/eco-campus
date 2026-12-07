@@ -13,6 +13,7 @@ import{SCHEMAS}from"../fiscal/CodeImpots";
 import{Fiche}from"../anglais/Lecon";
 import{moduleEnAnglais,ANGLAIS,TEXTES_EN}from"../anglais/english";
 import{parlerAnglais,parlerBilingue}from"../mines/voix";
+import{lirePosition,ecrirePosition}from"./reprise";
 
 // ══════════════════ DIAPORAMA COMMENTÉ D'UN MODULE ══════════════════
 // Plein écran : les diapositives défilent seules, commentées à voix haute (même voix que les caricatures animées),
@@ -140,7 +141,7 @@ function Scene({d,k,joue,onArrivee}){
 }
 
 // bilingue : textes mêlant français et anglais (parcours d'anglais), chaque passage est lu avec sa voix
-export default function Diaporama({K,mob,mod,parcours,col,onFermer,onFin,onEval,bilingue}){
+export default function Diaporama({K,mob,mod,cle,parcours,col,onFermer,onFin,onEval,bilingue}){
   const c=col||mod.col||K.em;
   // Parcours d'anglais : explications en français ou tout en anglais (immersion), choix mémorisé sur l'appareil
   const[langue,sLangue]=useState(()=>{if(!bilingue)return"fr";try{return localStorage.getItem("ec_diapo_langue")==="en"?"en":"fr";}catch(e){return"fr";}});
@@ -148,7 +149,9 @@ export default function Diaporama({K,mob,mod,parcours,col,onFermer,onFin,onEval,
   const modAff=useMemo(()=>en?moduleEnAnglais(mod):mod,[mod,en]);
   const diapos=useMemo(()=>construireDiapos(modAff,en?{parcours:"English · phrasal verbs",objectifs:(ANGLAIS[mod.id]||{}).objectifs||[],textes:TEXTES_EN}
     :{parcours,objectifs:OBJECTIFS_MODULES[mod.id]||mod.objectifs||[],textes:mod.textes}).map(d=>d.type==="couverture"?{...d,resume:modAff.resume}:d),[modAff,mod.id,parcours,en]);
-  const[i,sI]=useState(0),[k,sK]=useState(0),[joue,sJoue]=useState(false),[lance,sLance]=useState(false);
+  // Reprise : on repart de la dernière diapositive vue de ce module (gardée sur l'appareil), jamais de la dernière
+  const[depart]=useState(()=>{const n=cle?lirePosition(cle):0;return n>0&&n<diapos.length-1?n:0;});
+  const[i,sI]=useState(depart),[k,sK]=useState(0),[joue,sJoue]=useState(false),[lance,sLance]=useState(false);
   const[son,sSon]=useState(()=>!!synthese()&&lireSon()),[cc,sCc]=useState(true),[mode,sMode]=useState(modeVoix);
   const jeton=useRef(0),annuler=useRef(()=>{}),attente=useRef(null),debut=useRef(Date.now());
   const idAudio=useRef(`diapo-${Math.random()}`),voixFinie=useRef(false),animFinie=useRef(true);
@@ -160,6 +163,7 @@ export default function Diaporama({K,mob,mod,parcours,col,onFermer,onFin,onEval,
   useAuRetour(()=>{if(joue&&!voixHDEnCours()){taire();jeton.current++;sJoue(false);}});
   useEffect(()=>{const autre=ev=>{if(ev.detail!==idAudio.current){taire();sJoue(false);}};
     window.addEventListener(EVT_AUDIO,autre);return()=>{window.removeEventListener(EVT_AUDIO,autre);taire();};},[taire]);
+  useEffect(()=>{if(cle)ecrirePosition(cle,i,diapos.length);},[cle,i,diapos.length]);
   // Fin du module atteinte
   useEffect(()=>{if(derniere&&onFin)onFin(Math.round((Date.now()-debut.current)/1000));},[derniere]);
 
@@ -243,7 +247,8 @@ export default function Diaporama({K,mob,mod,parcours,col,onFermer,onFin,onEval,
           <button onClick={()=>{sJoue(false);sLance(true);suivant();}} className="bt" aria-label="Étape suivante" style={{...btn,width:36,minHeight:36,padding:0,background:c,color:"#fff"}}><i className="ti ti-chevron-right" style={{fontSize:18}}/></button>
         </div>}
         {!lance&&<button onClick={lancer} className="bt" aria-label="Lancer le diaporama" style={{position:"absolute",inset:0,background:"rgba(15,23,42,.28)",border:"none",cursor:"pointer",display:"flex",alignItems:"center",justifyContent:"center"}}>
-          <span style={{...btn,background:c,color:"#fff",fontSize:16,padding:"13px 24px",boxShadow:"0 10px 30px rgba(0,0,0,.35)"}}><i className="ti ti-player-play" style={{fontSize:20}}/>Lancer le diaporama{son?" commenté":""}</span></button>}
+          <span style={{...btn,background:c,color:"#fff",fontSize:16,padding:"13px 24px",boxShadow:"0 10px 30px rgba(0,0,0,.35)"}}><i className="ti ti-player-play" style={{fontSize:20}}/>{depart>0&&i===depart?`Reprendre à la diapositive ${depart+1}`:`Lancer le diaporama${son?" commenté":""}`}</span></button>}
+        {!lance&&depart>0&&i===depart&&<button onClick={()=>{aller(0);lancer();}} className="bt" style={{...btn,position:"absolute",left:"50%",bottom:14,transform:"translateX(-50%)",background:"rgba(255,255,255,.92)",color:c,fontSize:13.5,padding:"8px 15px"}}><i className="ti ti-rotate" style={{fontSize:16}}/>Depuis le début</button>}
       </div>
     </div>
 

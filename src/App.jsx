@@ -37,6 +37,7 @@ import{groupesDoublons}from"./admin/comptesDoubles";
 import Difficultes from"./admin/Difficultes";
 import Psychotechnique from"./admin/Psychotechnique";
 import Participation from"./admin/Participation";
+import{champsRemiseAZero,nettoyerAppareil}from"./parcours/reprise";
 import RelancesEmail from"./admin/RelancesEmail";
 import AdminEssai,{useConfigEssai}from"./essai/AdminEssai";
 import{BandeauEssai,FinEssai,CarteParrainage}from"./essai/BandeauEssai";
@@ -3070,7 +3071,7 @@ function UA({uid,onOut}){
     {vue==="pres"&&<PresPage ok={ok} onSub={()=>sSub(true)} pres={allPres.filter(estPublie)}/>
     }{vue==="stages"&&<StagePage stages={allStages} plats={allPlats} ok={ok}/>
     }{vue==="services"&&<ServicesPage user={uData}/>}
-    {vue==="form"&&<MesFormations K={K} mob={mob} user={uData} mods={aMods} ok={ok} onGo={sV} onExam={sExam} onSub={()=>sSub(true)}/>}
+    {vue==="form"&&<MesFormations K={K} mob={mob} user={uData} mods={aMods} ok={ok} onGo={sV} onExam={sExam} onSub={()=>sSub(true)} onRaz={async id=>{const ch=champsRemiseAZero(id,uData);if(ch.length)await updateDoc(doc(db,"users",uid),Object.fromEntries(ch.map(c=>[c,deleteField()])));nettoyerAppareil(id,uid);}}/>}
     {vue==="mods"&&<SyscohadaN1 K={K} mob={mob} db={db} uid={uid} scores={sc} progress={pr} ok={ok} onSub={()=>sSub(true)} onGo={sV} onExo={k=>{sExoCpt(k);sV("cpt");window.scrollTo({top:0});}}
       apres={aMods.length>0&&<div style={{marginTop:18}}><ModulesCours mods={aMods} pr={pr} sc={sc} ok={ok} vids={vids} onOpen={ouvrirModule} uid={uid} onSub={()=>sSub(true)} complement/></div>}/>}
     {vue==="res"&&<MesResultats pr={pr} sc={sc} gp={gp} nd={nd} nTot={nTotN1} ok={ok} abonne={abonne} mods={aMods} u={uData} uid={uid} onSub={()=>sSub(true)} onGo={sV} verif={verifMail}/>}

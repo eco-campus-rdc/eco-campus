@@ -10,6 +10,7 @@ import Diaporama from"./Diaporama";
 import Jeux from"../anglais/Jeux";
 import Ressources from"../ressources/Ressources";
 import{essaisDe,resumeEssais}from"./essais";
+import{lireOuverture}from"./reprise";
 
 // ══════════════════ PAGE D'UN PARCOURS À MODULES (SYCEBNL, comptabilité bancaire…) ══════════════════
 // Chemin vertical : modules ouverts dans l'ordre (le suivant à SEUIL_ELEMENT %, acquis conservés), leçon en blocs, schémas,
@@ -72,6 +73,8 @@ export default function ParcoursModules({cfg,K,mob,db,uid,scores={},progress={},
   // pour afficher la pastille, « Meilleur score » et le bouton « Module suivant » comme chez l'apprenant.
   const garderMeilleur=(cle,r)=>{if(r)sLoc(l=>{const a=l[cle]||scores[cle];return a&&a.pct>r.pct?l:{...l,[cle]:{...r,date:new Date().toISOString()}};});};
   const ouvrir=m=>{if(!abonne(m)){onSub&&onSub();return;}if(!ouvertParcours(m))return;sOpen(m.id);sMode("lecon");};
+  // Venu de « Mes formations » (Continuer / Reprendre) : ouverture directe du module à faire, s'il est accessible
+  useEffect(()=>{const c=lireOuverture();const m=c&&MODS.find(x=>cfg.cle(x.id)===c);if(m&&abonne(m)&&ouvertParcours(m)){sOpen(m.id);sMode("lecon");}},[]); // une seule fois, à l'arrivée sur la page
   const retour=<button onClick={()=>{sOpen(null);sMode("lecon");}} className="bt" style={{background:"none",border:"none",color:K.t2,fontSize:14,fontWeight:700,cursor:"pointer",display:"flex",alignItems:"center",gap:5,marginBottom:10,fontFamily:"'Outfit',sans-serif",padding:0}}>
     <i className="ti ti-arrow-left" style={{fontSize:16}}/>{cfg.nom}</button>;
 
@@ -99,7 +102,7 @@ export default function ParcoursModules({cfg,K,mob,db,uid,scores={},progress={},
           {essais(cfg.cle(mod.id)).length>0&&<span style={{background:"rgba(255,255,255,.16)",borderRadius:99,padding:"7px 12px",fontWeight:800,fontSize:13,display:"flex",alignItems:"center",gap:5}}><i className="ti ti-history" style={{fontSize:14}}/>{essais(cfg.cle(mod.id)).length} tentative{essais(cfg.cle(mod.id)).length>1?"s":""}</span>}
         </div>
       </div>
-      {diapo&&<Diaporama K={K} mob={mob} mod={mod} parcours={cfg.hero.kicker} col={mod.col} bilingue={!!cfg.bilingue} onFermer={()=>sDiapo(false)}
+      {diapo&&<Diaporama K={K} mob={mob} mod={mod} cle={cfg.cle(mod.id)} parcours={cfg.hero.kicker} col={mod.col} bilingue={!!cfg.bilingue} onFermer={()=>sDiapo(false)}
         onFin={sec=>{if(sec>=minLecture)lect.valider();}} onEval={()=>{sDiapo(false);if(lect.lu||apercu)sMode("qcm");}}/>}
       {mode==="lecon"&&<>
         <ObjectifsModule K={K} mod={mod}/>

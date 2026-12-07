@@ -3,6 +3,7 @@ import{GrilleTuiles,AVEC_DIAPORAMA}from"./Tuiles";
 import{PARCOURS,EXAMENS,SEUIL_ELEMENT,SEUIL_MOYENNE,etatParcours,evaluer}from"../attest/regles";
 import{LIB_ACCES}from"../acces/plateforme";
 import Objectifs from"./Objectifs";
+import{demanderOuverture,parcoursCommence}from"./reprise";
 
 // ══════════════════ MES FORMATIONS : LES PARCOURS CERTIFIANTS ══════════════════
 // Une carte par parcours (même présentation pour tous) : niveau, durée, progression et bouton « prochaine étape »
@@ -54,21 +55,30 @@ const sansNumero = t => String(t || "").replace(/^[A-Z]+\d+\s·\s/, "");
 export function prochaineEtape(id, et, ev) {
   const x = EXAMENS[id];
   if (ev.reussite) return { lib: "Obtenir mon certificat", ico: "certificate", go: "res" };
-  if (et.final != null && et.final >= SEUIL_ELEMENT) return { lib: `Améliorer mes notes (moyenne ${ev.moyenne} % pour ${SEUIL_MOYENNE} %)`, ico: "trending-up", go: vueElement(id, (ev.elements.find(e => e.evalue && e.pct != null && !e.final && e.pct < 95) || {}).cle) };
+  if (et.final != null && et.final >= SEUIL_ELEMENT) { const a = ev.elements.find(e => e.evalue && e.pct != null && !e.final && e.pct < 95) || {}; return { lib: `Améliorer mes notes (moyenne ${ev.moyenne} % pour ${SEUIL_MOYENNE} %)`, ico: "trending-up", go: vueElement(id, a.cle), cle: a.cle }; }
   if (et.finalOuvert) return { lib: et.final != null ? "Repasser l'examen final" : "Passer l'examen final", ico: "certificate", go: "exam", v: x.vue };
   const e = et.elements.find(e => !e.reussi && e.ouvert);
-  if (e) return { lib: `${e.pct != null || e.fait ? "Reprendre" : et.nReussis ? "Continuer" : "Commencer"} : ${sansNumero(e.titre)}`, ico: e.pct != null ? "refresh" : "player-play", go: vueElement(id, e.cle) };
+  if (e) return { lib: `${e.pct != null || e.fait ? "Reprendre" : et.nReussis ? "Continuer" : "Commencer"} : ${sansNumero(e.titre)}`, ico: e.pct != null ? "refresh" : "player-play", go: vueElement(id, e.cle), cle: e.cle };
   if (et.tousReussis) return { lib: `Moyenne ${et.moyenne} % : portez-la à ${SEUIL_MOYENNE} % pour l'examen`, ico: "trending-up", go: vueElement(id, et.elements[0] && et.elements[0].cle) };
   return { lib: "Voir le parcours", ico: "arrow-right", go: x.vue };
 }
 
-export default function MesFormations({ K, mob, user, mods, ok, onGo, onExam, onSub }) {
+export default function MesFormations({ K, mob, user, mods, ok, onGo, onExam, onSub, onRaz }) {
+  // Recommencer un parcours à zéro : confirmation dans la carte, puis effacement (src/parcours/reprise.js)
+  const [raz, sRaz] = useState(null), [razEnCours, sRazEnCours] = useState(false), [razMsg, sRazMsg] = useState(null);
+  const confirmerRaz = async id => {
+    if (!onRaz) return;
+    sRazEnCours(true);
+    try { await onRaz(id); sRazMsg({ id, ok: true }); } catch (e) { sRazMsg({ id, ok: false }); }
+    sRazEnCours(false); sRaz(null);
+  };
   const lignes = useMemo(() => FORMATIONS.map(f => {
     const p = PARCOURS.find(x => x.id === f.id), et = etatParcours(f.id, mods, user), ev = evaluer(f.id, mods, user);
     return { f, p, et, ev, etape: prochaineEtape(f.id, et, ev) };
   }), [mods, user]);
   const agir = (id, s) => {
     if (s.go === "exam") { if (onExam && (id === "SYS-N1" || id === "SYS-N2")) onExam(id); else onGo(s.v); return; }
+    demanderOuverture(s.cle); // la page du parcours ouvre directement ce module
     onGo(s.go);
   };
   const carte = { background: K.card, border: `1px solid ${K.b0}`, boxShadow: K.sh, borderRadius: 16 };
@@ -80,7 +90,7 @@ export default function MesFormations({ K, mob, user, mods, ok, onGo, onExam, on
     return { k: f.id, ico: f.ico, col: f.col, titre: p.court, sous: `${n} ${f.id === "SYS-N2" ? "exercices" : "modules"} · ${ev.heures} h`, pct: Math.round(fait / (n + 1) * 100),
       etat: ev.reussite ? "reussi" : !ok && !f.libre ? "verrou" : !ok && f.libre ? "libre" : null, libre: f.nLibres > 1 ? `${f.nLibres} modules gratuits` : "1er module gratuit", diaporama: AVEC_DIAPORAMA.includes(f.id) };
   });
-  const ouvrirTuile = t => { if (t.etat === "verrou") { onSub && onSub(); return; } onGo(EXAMENS[t.k].vue); };
+  const ouvrirTuile = t => { if (t.etat === "verrou") { onSub && onSub(); return; } const l = lignes.find(x => x.f.id === t.k); if (l && l.etape.go === EXAMENS[t.k].vue) demanderOuverture(l.etape.cle); onGo(EXAMENS[t.k].vue); };
   const bascule = <div role="group" aria-label="Affichage des formations" style={{ display: "flex", justifyContent: "flex-end", gap: 6, marginBottom: 10 }}>
     {[[true, "layout-grid", "Tuiles"], [false, "list-details", "Détails"]].map(([v, ic, l]) => <button key={l} onClick={() => choisir(v)} aria-pressed={enTuiles === v} className="bt"
       style={{ display: "inline-flex", alignItems: "center", gap: 5, borderRadius: 99, padding: "6px 12px", fontSize: 12.5, fontWeight: 800, cursor: "pointer", fontFamily: "'Outfit',sans-serif",
@@ -132,6 +142,16 @@ export default function MesFormations({ K, mob, user, mods, ok, onGo, onExam, on
           <button onClick={() => verrou ? onSub && onSub() : agir(f.id, etape)} className="bt" style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 7, minHeight: 42, borderRadius: 11, fontWeight: 800, fontSize: 13.5, cursor: "pointer", fontFamily: "'Outfit',sans-serif", textAlign: "center", lineHeight: 1.3, padding: "8px 12px",
             ...(verrou ? { background: K.c2, color: K.t1, border: `1px solid ${K.b1}` } : { background: `linear-gradient(135deg,${f.col},${f.col}CC)`, color: "#fff", border: "none" }) }}>
             <i className={`ti ti-${verrou ? "lock" : etape.ico}`} style={{ fontSize: 16, flexShrink: 0 }} /><span>{verrou ? LIB_ACCES : etape.lib}</span></button>
+          {razMsg && razMsg.id === f.id && <div role="status" style={{ fontSize: 12.5, fontWeight: 700, color: razMsg.ok ? K.em : K.er }}>{razMsg.ok ? "Parcours remis à zéro : vous repartez du premier module." : "La remise à zéro n'a pas abouti. Vérifiez votre connexion et réessayez."}</div>}
+          {onRaz && !verrou && parcoursCommence(f.id, user) && (raz !== f.id
+            ? <button onClick={() => { sRaz(f.id); sRazMsg(null); }} className="bt" style={{ alignSelf: "center", background: "none", border: "none", color: K.t3, fontSize: 12.5, fontWeight: 700, cursor: "pointer", fontFamily: "'Outfit',sans-serif", display: "inline-flex", alignItems: "center", gap: 5, padding: "4px 6px" }}><i className="ti ti-rotate" style={{ fontSize: 14 }} />Recommencer ce parcours à zéro</button>
+            : <div style={{ background: K.waBg, border: `1px solid ${K.waBd}`, borderRadius: 11, padding: "10px 12px", fontSize: 13, color: K.t1, lineHeight: 1.5 }}>
+              <b>Recommencer « {p.court} » à zéro ?</b> Vos notes et votre progression dans ce parcours seront effacées, et les modules se rouvriront un par un depuis le premier. {ev.reussite ? "Votre certificat déjà délivré reste valable. " : ""}L'historique de vos tentatives et les délais de l'examen final sont conservés.
+              <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 9 }}>
+                <button onClick={() => confirmerRaz(f.id)} disabled={razEnCours} className="bt" style={{ background: K.er, color: "#fff", border: "none", borderRadius: 9, padding: "8px 13px", fontWeight: 800, fontSize: 13, cursor: razEnCours ? "default" : "pointer", opacity: razEnCours ? .6 : 1, fontFamily: "'Outfit',sans-serif" }}>{razEnCours ? "Effacement…" : "Oui, tout recommencer"}</button>
+                <button onClick={() => sRaz(null)} disabled={razEnCours} className="bt" style={{ background: K.card, color: K.t1, border: `1px solid ${K.b1}`, borderRadius: 9, padding: "8px 13px", fontWeight: 700, fontSize: 13, cursor: "pointer", fontFamily: "'Outfit',sans-serif" }}>Annuler</button>
+              </div>
+            </div>)}
         </div>;
       })}
     </div>}
