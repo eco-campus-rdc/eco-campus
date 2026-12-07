@@ -78,7 +78,8 @@ import{GrilleTuiles,tuilesAdmin}from"./parcours/Tuiles";
 import Objectifs,{ObjectifsModule}from"./parcours/Objectifs";
 import{useLecture,dureeMinLecture,FinLecon}from"./parcours/lecture";
 import{objectifsModule,OBJECTIFS_MODULES}from"./parcours/objectifsModules";
-import{GROUPES_APPRENANT,GROUPES_ADMIN,groupeDe,normaliserVue,badgeGroupe,VUES_ADMIN}from"./nav/navigation";
+import{GROUPES_APPRENANT,GROUPES_ADMIN,GROUPES_FORMATEUR,VUES_FORMATEUR,groupeDe,normaliserVue,badgeGroupe,VUES_ADMIN}from"./nav/navigation";
+import CatalogueRessources from"./ressources/Catalogue";
 import{MODULES_FISC}from"./fiscal/modules";
 import{MODULES_FIN}from"./finance/modules";
 import{MODULES_SYC}from"./sycebnl/modules";
@@ -1664,41 +1665,19 @@ function FA({uid,onOut}){
   };
 
   const nUngraded=myOpenAnswersFA.filter(a=>!a.graded).length;
-  const NAV=[
-    {k:"home",ico:"home-2",label:"Tableau de bord"},
-    {k:"groupe",ico:"users-group",label:"Mon groupe"},
-    {k:"mods",ico:"book-2",label:"Mes modules"},
-    {k:"vids",ico:"video",label:"Mes vidéos"},
-    {k:"pres",ico:"presentation",label:"Mes slides"},
-    {k:"docs",ico:"files",label:"Documents"},
-    {k:"corr",ico:"checkbox",label:"Corrections",badge:nUngraded},
-    {k:"fmsg",ico:"message-circle",label:"Messages",badge:unreadMsgFA},
-    {k:"stats",ico:"chart-bar",label:"Statistiques"},
-    {k:"ef",ico:"report-money",label:"États financiers"},
-    {k:"fisc",ico:"receipt-tax",label:"Code des impôts"},
-    {k:"fin",ico:"chart-pie",label:"Finance"},
-    {k:"syc",ico:"building-community",label:"SYCEBNL"},
-    {k:"banq",ico:"building-bank",label:"Banque"},
-    {k:"eduf",ico:"pig-money",label:"Éducation financière"},
-    {k:"dtrav",ico:"scale",label:"Droit du travail"},
-    {k:"ethique",ico:"compass",label:"Éthique"},
-    {k:"mines",ico:"pick",label:"Code minier"},
-    {k:"dcom",ico:"file-invoice",label:"Documents commerciaux"},
-    {k:"gest",ico:"building-store",label:"Administration des entreprises"},
-    {k:"angl",ico:"language",label:"Anglais · phrasal verbs"},
-    {k:"ifrs",ico:"world",label:"IFRS"},
-    {k:"sysn1",ico:"book-2",label:"SYSCOHADA N1"},
-    {k:"parcs",ico:"trees",label:"Parcs de la RDC"},
-    {k:"sugg",ico:"bulb",label:"Suggestions"},
-    {k:"apropos",ico:"info-circle",label:"À propos"},
-  ];
+  // Menu en rubriques (src/nav/navigation.js › GROUPES_FORMATEUR), sous-rubriques sous la barre
+  const badgesFA={corr:nUngraded,fmsg:unreadMsgFA};
+  const FA_TABS=GROUPES_FORMATEUR.map(g=>({k:g.k,ico:g.ico,label:g.court||g.label,badge:badgeGroupe(g,badgesFA)}));
+  const gFA=groupeDe(GROUPES_FORMATEUR,vue)?.k||"home";
+  const allerGroupeFA=k=>sV(GROUPES_FORMATEUR.find(g=>g.k===k).vues[0][0]);
   const ALLER_FA={msg:"fmsg",videos:"vids"};
-  const allerFA=v=>sV(NAV.some(n=>n.k===v)||v==="param"?v:ALLER_FA[v]||"home");
+  const allerFA=v=>sV(VUES_FORMATEUR.includes(v)?v:ALLER_FA[v]||"home");
 
   const W=ch=><div style={{minHeight:"100vh",background:K.bg,fontFamily:"'Outfit',sans-serif"}}>
     <style>{mCss(K)}</style>
     <AutoLogoutBanner warning={faWarn} mob={mob}/>
-    <StaffNav role="formateur" nom={fData.nom} onOut={onOut} tabs={NAV} active={vue} onTab={sV} onProfil={()=>sV("param")} extra={<Cloche K={K} db={db} uid={uid} role="formateur" user={fData} mob={mob} onGo={allerFA}/>}/>
+    <StaffNav role="formateur" nom={fData.nom} onOut={onOut} tabs={FA_TABS} active={gFA} onTab={allerGroupeFA} onProfil={()=>sV("param")} extra={<Cloche K={K} db={db} uid={uid} role="formateur" user={fData} mob={mob} onGo={allerFA}/>}/>
+    {vue!=="home"&&groupeDe(GROUPES_FORMATEUR,vue)&&<SousNav groupes={GROUPES_FORMATEUR} vue={vue} onGo={sV} badges={badgesFA} c1={ROLE_COL.formateur[0]} c2={ROLE_COL.formateur[1]}/>}
     <main style={{maxWidth:1060,margin:"0 auto",padding:mob?"18px 14px 80px":"24px 24px 40px"}}>
       {msg.m&&<div style={{background:msg.t==="o"?K.emBg:K.erBg,border:`1px solid ${msg.t==="o"?K.emBd:K.erBd}`,borderRadius:9,padding:"9px 14px",marginBottom:12,fontSize:14,color:msg.t==="o"?K.em:K.er,display:"flex",gap:7}}><i className={`ti ti-${msg.t==="o"?"check":"alert-triangle"}`} style={{fontSize:14}}/>{msg.m}</div>}
       {ch}
@@ -1715,23 +1694,26 @@ function FA({uid,onOut}){
     <div className="gq" style={{marginBottom:24}}>
       {[
         {ico:"users-group",col:"#0E7490",label:"Mon groupe",desc:esp.groupe.length?`${esp.groupe.length} apprenant${esp.groupe.length>1?"s":""} : progression et message au groupe`:"Apprenants rattachés par l'administration",on:()=>sV("groupe")},
-        {ico:"book-upload",col:"#7C3AED",label:"Créer un module",desc:"Contenu, QCM et exercice corrigé",on:()=>sV("mods")},
-        {ico:"video-plus",col:"#2563EB",label:"Ajouter une vidéo",desc:"Lien YouTube ou URL directe",on:()=>sV("vids")},
-        {ico:"presentation",col:"#D97706",label:"Mes slides",desc:`${myPres.length} présentation${myPres.length>1?"s":""}`,on:()=>sV("pres")},
         {ico:"checkbox",col:"#DC2626",label:"Corrections",desc:nUngraded?`${nUngraded} copie${nUngraded>1?"s":""} à corriger`:"Aucune copie en attente",badge:nUngraded,on:()=>sV("corr")},
         {ico:"message-circle",col:"#0D7A6B",label:"Messages",desc:unreadMsgFA?`${unreadMsgFA} non lu${unreadMsgFA>1?"s":""}`:"Échanges avec vos apprenants",badge:unreadMsgFA,on:()=>sV("fmsg")},
-        {ico:"report-money",col:"#1D4ED8",label:"États financiers",desc:"Atelier SYSCOHADA et suivi des dossiers",on:()=>sV("ef")},
-        {ico:"receipt-tax",col:"#A3122A",label:"Code des impôts",desc:"15 modules : fiscalité, TVA, paie, facture normalisée, IRPP et IS 2026",on:()=>sV("fisc")},
-        {ico:"chart-pie",col:"#B7791F",label:"Finance d'entreprise",desc:"7 modules, 16 cas corrigés et cours audio",on:()=>sV("fin")},
-        {ico:"building-community",col:"#0F766E",label:"SYCEBNL",desc:"8 modules EBNL, examen final et certificat",on:()=>sV("syc")},
-        {ico:"pig-money",col:"#15803D",label:"Éducation financière",desc:"8 modules grand public et 3 simulateurs",on:()=>sV("eduf")},
-        {ico:"scale",col:"#7C3AED",label:"Droit du travail",desc:"6 modules, simulateur de préavis, examen final",on:()=>sV("dtrav")},
-        {ico:"compass",col:"#B91C1C",label:"Éthique",desc:"8 modules en 4 niveaux, caricatures, examen final",on:()=>sV("ethique")},
-        {ico:"pick",col:"#92400E",label:"Code minier",desc:"6 modules, caricatures animées, examen final",on:()=>sV("mines")},
-        {ico:"file-invoice",col:"#C2410C",label:"Documents commerciaux",desc:"6 modules, caricatures animées, examen final",on:()=>sV("dcom")},
-        {ico:"building-store",col:"#0E7490",label:"Administration des entreprises",desc:"7 modules, caricatures animées, examen final",on:()=>sV("gest")},
-        {ico:"language",col:"#EA580C",label:"Anglais · phrasal verbs",desc:"6 modules illustrés, prononciation, évaluations en jeux",on:()=>sV("angl")},
-        {ico:"world",col:"#0F766E",label:"IFRS",desc:"8 modules, simulateurs, arbres de décision, flashcards",on:()=>sV("ifrs")},
+        {ico:"book-upload",col:"#7C3AED",label:"Créer un module",desc:"Contenu, QCM ou questions ouvertes",on:()=>sV("mods")},
+        {ico:"video-plus",col:"#2563EB",label:"Ajouter une vidéo",desc:"Lien YouTube ou URL directe",on:()=>sV("vids")},
+        {ico:"presentation",col:"#D97706",label:"Mes slides",desc:`${myPres.length} présentation${myPres.length>1?"s":""}`,on:()=>sV("pres")},
+      ].map((t,i)=><ActionTile key={t.label} {...t} i={i}/>)}
+    </div>
+
+    <div className="h-sec" style={{color:K.t1,marginBottom:4}}>Les parcours certifiants</div>
+    <div style={{fontSize:13,color:K.t3,marginBottom:12,lineHeight:1.5}}>Aperçu complet pour préparer vos séances : leçons, diaporamas commentés en voix HD, QCM et examens finaux.</div>
+    <div style={{marginBottom:24}}><GrilleTuiles K={K} mob={mob} tuiles={tuilesAdmin(GROUPES_FORMATEUR.find(g=>g.k==="parc").vues,FORMATIONS)} onClic={t=>sV(t.k)}/></div>
+
+    <div className="h-sec" style={{color:K.t1,marginBottom:12}}>Ressources pour vos séances</div>
+    <div className="gq" style={{marginBottom:24}}>
+      {[
+        {ico:"report-money",col:"#1D4ED8",label:"Atelier États financiers",desc:"Bilan, compte de résultat, TFT et notes annexes, avec cas pratiques",on:()=>sV("ef")},
+        {ico:"books",col:"#0A2A5C",label:"Guide des comptes",desc:"Les 9 classes du plan SYSCOHADA et l'exercice « Quel compte ? »",on:()=>sV("cpt")},
+        {ico:"file-spreadsheet",col:"#16A34A",label:"Modèles Excel",desc:"Paie, TVA, IS, amortissements, trésorerie, factures… à télécharger",on:()=>sV("modeles")},
+        {ico:"headphones",col:"#C2410C",label:"Écouter les cours",desc:"Les leçons en voix HD, à écouter ou faire écouter en séance",on:()=>sV("audio")},
+        {ico:"brain",col:"#7C3AED",label:"Tests psychotechniques",desc:"Logique, suites et schémas, puzzle de la carte de la RDC",on:()=>sV("psycho")},
       ].map((t,i)=><ActionTile key={t.label} {...t} i={i}/>)}
     </div>
 
@@ -1797,6 +1779,11 @@ function FA({uid,onOut}){
   if(vue==="ifrs")return W(<Ifrs K={K} mob={mob} apercu/>);
   if(vue==="sysn1")return W(<SyscohadaN1 K={K} mob={mob} apercu/>);
   if(vue==="parcs")return W(<ParcsRdc K={K} mob={mob} apercu/>);
+  if(vue==="sysn2")return W(<EtatsFinanciers key="sysn2" db={db} K={K} mob={mob} me={{uid,nom:fData.nom,mail:fData.mail,role:"formateur"}} journal0/>);
+  if(vue==="cpt")return W(<EtatsFinanciers key="cpt" db={db} K={K} mob={mob} me={{uid,nom:fData.nom,mail:fData.mail,role:"formateur"}} guide0/>);
+  if(vue==="modeles")return W(<CatalogueRessources K={K} mob={mob}/>);
+  if(vue==="audio")return W(<EcouterCours K={K} mob={mob} mods={mods.filter(m=>m.on!==false)} pres={allPres.filter(estPublie)} ok/>);
+  if(vue==="psycho")return W(<PsychoPage uid={uid} u={fData}/>);
   if(vue==="sugg")return W(<Suggestions K={K} mob={mob} db={db} me={{uid,nom:fData.nom,mail:fData.mail,role:"formateur"}}/>);
   if(vue==="apropos")return W(<Apropos K={K} mob={mob} onGo={sV}/>);
 
@@ -4750,7 +4737,7 @@ function AA({onOut}){
     return unsub;
   },[]);
   const allPsychoScores=usePsychoScoresAll();
-  const exclusPsy=useMemo(()=>users.filter(u=>u.mail===ADM_EMAIL).map(u=>u.uid),[users]);
+  const exclusPsy=useMemo(()=>users.filter(u=>u.mail===ADM_EMAIL||u.role==="formateur").map(u=>u.uid),[users]); // tests d'essai de l'encadrement
   const allDocsAdmin=useAllDocs();
   const[pdfs,sPdfs]=useState({});
   useEffect(()=>{const loadPdfs=async()=>{const snap=await getDocs(collection(db,"pdfs"));const p={};snap.forEach(d=>p[d.id]=d.data());sPdfs(p);};loadPdfs();},[]);

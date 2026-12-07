@@ -53,9 +53,31 @@ export const GROUPES_ADMIN = [
 ];
 export const HORS_MENU_ADMIN = ["param"];
 
+// Formateur : mêmes rubriques et sous-rubriques que l'administrateur (« Parcours » : aperçu des parcours certifiants)
+export const GROUPES_FORMATEUR = [
+  { k: "home", ico: "home-2", label: "Accueil", vues: [["home", "home-2", "Tableau de bord"]] },
+  { k: "suivi", ico: "users-group", label: "Suivi", vues: [["groupe", "users-group", "Mon groupe"], ["corr", "checkbox", "Corrections"], ["stats", "chart-bar", "Statistiques"]] },
+  { k: "contenus", ico: "books", label: "Mes contenus", court: "Contenus", vues: [
+    ["mods", "book-2", "Mes modules"], ["vids", "video", "Mes vidéos"], ["pres", "presentation", "Mes slides"], ["docs", "files", "Documents"],
+  ] },
+  { k: "parc", ico: "route", label: "Parcours", vues: [
+    ["sysn1", "book-2", "SYSCOHADA · Niveau 1"], ["sysn2", "notebook", "SYSCOHADA · Niveau 2"], ["dcom", "file-invoice", "Documents commerciaux"],
+    ["fisc", "receipt-tax", "Code des impôts"], ["fin", "chart-pie", "Finance d'entreprise"], ["syc", "building-community", "SYCEBNL"],
+    ["banq", "building-bank", "Comptabilité bancaire"], ["dtrav", "scale", "Droit du travail"], ["ethique", "compass", "Éthique"], ["mines", "pick", "Code minier"],
+    ["ifrs", "world", "IFRS"], ["gest", "building-store", "Administration des entreprises"], ["eduf", "pig-money", "Éducation financière"], ["angl", "language", "Anglais · phrasal verbs"],
+  ] },
+  { k: "ress", ico: "tools", label: "Ressources", vues: [
+    ["ef", "report-money", "Atelier États financiers"], ["cpt", "books", "Guide des comptes"], ["modeles", "file-spreadsheet", "Modèles Excel"],
+    ["audio", "headphones", "Écouter les cours"], ["psycho", "brain", "Tests psychotechniques"], ["parcs", "trees", "Parcs de la RDC"],
+  ] },
+  { k: "ech", ico: "message-circle", label: "Échanges", vues: [["fmsg", "message-circle", "Messages"], ["sugg", "bulb", "Suggestions"]] },
+];
+export const HORS_MENU_FORMATEUR = ["param", "apropos"];
+
 export const vuesDe = groupes => groupes.flatMap(g => g.vues.map(v => v[0]));
 export const VUES_APPRENANT = [...vuesDe(GROUPES_APPRENANT), ...HORS_MENU_APPRENANT];
 export const VUES_ADMIN = [...vuesDe(GROUPES_ADMIN), ...HORS_MENU_ADMIN];
+export const VUES_FORMATEUR = [...vuesDe(GROUPES_FORMATEUR), ...HORS_MENU_FORMATEUR];
 
 // Vue demandée (adresse, notification, bannière) → vue existante, l'accueil à défaut
 export const normaliserVue = (v, valides = VUES_APPRENANT, alias = ALIAS_APPRENANT) => {

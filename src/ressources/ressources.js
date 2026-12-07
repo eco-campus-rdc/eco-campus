@@ -47,3 +47,5 @@ export const RESSOURCES = {
 export const TOUTES_RESSOURCES = Object.values(R);
 export const urlRessource = r => `/ressources/${r.fichier}`;
 export const ressourcesDe = (parcours, module) => RESSOURCES[`${parcours}:${module}`] || [];
+// Modules où chaque modèle est proposé : { fichier → ["FISC F12", …] } (catalogue complet de l'espace formateur)
+export const modulesDeRessource = r => Object.keys(RESSOURCES).filter(k => RESSOURCES[k].includes(r)).map(k => k.replace(":", " "));

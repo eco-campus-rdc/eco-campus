@@ -1,4 +1,4 @@
-import { GROUPES_APPRENANT, GROUPES_ADMIN, VUES_APPRENANT, VUES_ADMIN, vuesDe, normaliserVue, groupeDe, badgeGroupe } from "./navigation";
+import { GROUPES_APPRENANT, GROUPES_ADMIN, GROUPES_FORMATEUR, VUES_APPRENANT, VUES_ADMIN, VUES_FORMATEUR, vuesDe, normaliserVue, groupeDe, badgeGroupe } from "./navigation";
 
 test("aucun écran n'apparaît dans deux rubriques", () => {
   for (const G of [GROUPES_APPRENANT, GROUPES_ADMIN]) {
@@ -34,4 +34,13 @@ test("adresses : alias, vues inconnues et rubriques", () => {
   expect(groupeDe(GROUPES_ADMIN, "dm").k).toBe("ech");
   expect(groupeDe(GROUPES_APPRENANT, "param")).toBe(null);
   expect(badgeGroupe(groupeDe(GROUPES_ADMIN, "d"), { d: 3, a: 0 })).toBe(3);
+});
+
+test("formateur : chaque écran une seule fois, rien de l'ancien menu perdu", () => {
+  expect(new Set(VUES_FORMATEUR).size).toBe(VUES_FORMATEUR.length);
+  ["home", "groupe", "mods", "vids", "pres", "docs", "corr", "fmsg", "stats", "ef", "fisc", "fin", "syc", "banq", "eduf", "dtrav", "ethique", "mines", "dcom", "gest", "angl", "ifrs", "sysn1", "parcs", "sugg", "apropos", "param"]
+    .forEach(v => expect(VUES_FORMATEUR).toContain(v));
+  // ajouts : niveau 2, guide des comptes, modèles Excel, cours audio, tests psychotechniques
+  ["sysn2", "cpt", "modeles", "audio", "psycho"].forEach(v => expect(VUES_FORMATEUR).toContain(v));
+  expect(GROUPES_FORMATEUR.find(g => g.k === "parc").vues.map(v => v[0])).toEqual(GROUPES_ADMIN.find(g => g.k === "parc").vues.map(v => v[0]).filter(k => !["ef", "parcs"].includes(k)));
 });
