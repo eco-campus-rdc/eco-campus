@@ -54,7 +54,8 @@ export async function telechargerAttestation(a) {
   d.text(`N° ${a.numero}`, C, 45, { align: "center" });
 
   d.setFontSize(12.5); d.setTextColor(80, 80, 80);
-  d.text(`${a.organisme || "Éco-Campus RDC"} atteste que`, C, 56, { align: "center" });
+  // Toujours « Éco-Campus RDC » : les attestations déjà délivrées portent encore l'ancien organisme dans leur fiche.
+  d.text("Éco-Campus RDC atteste que", C, 56, { align: "center" });
   d.setFont("times", "bolditalic"); d.setFontSize(25); d.setTextColor(20, 20, 20);
   d.text(a.nom || "—", C, 70, { align: "center" });
   d.setFont("helvetica", "normal"); d.setFontSize(12); d.setTextColor(80, 80, 80);
