@@ -1154,9 +1154,9 @@ function ThemePicker({open,onClose}){
 
 // ── AUTH ──────────────────────────────────────────────────────────────────────
 // ── LANDING PAGE ─────────────────────────────────────────────────────────────
-function LandingPage({onLogin}){
+function LandingPage({onLogin,onInscrire}){
   const K=useK();const{mob}=useW();const{tid}=useContext(Ctx);
-  return <Landing K={K} mob={mob} onLogin={onLogin} logo={LOGO} logoClair={LOGO_CLAIR} sombre={["dark","blue","green","purple"].includes(tid)}/>;
+  return <Landing K={K} mob={mob} onLogin={onLogin} onInscrire={onInscrire} logo={LOGO} logoClair={LOGO_CLAIR} sombre={["dark","blue","green","purple"].includes(tid)}/>;
 }
 
 // ── ONBOARDING ────────────────────────────────────────────────────────────────
@@ -2648,9 +2648,9 @@ async function appelDoublon(corps){
 async function chercherDoublon(nom,mail){const r=await appelDoublon({nom,mail});return r.ok&&Array.isArray(r.comptes)?r.comptes:[];}
 const envoyerLienDoublon=(nom,mail,lien)=>appelDoublon({nom,mail,lien});
 
-function Auth({onL}){
+function Auth({onL,init="l"}){
   const K=useK();const{mob}=useW();
-  const[tab,sT]=useState("l"),[err,sE]=useState(""),[ok,sO]=useState(""),[busy,sB]=useState(false),[step,sS]=useState(1);
+  const[tab,sT]=useState(init),[err,sE]=useState(""),[ok,sO]=useState(""),[busy,sB]=useState(false),[step,sS]=useState(1);
   const[consent,sConsent]=useState(false),[showPrivacy,sShowPrivacy]=useState(false),[needConsent,sNeedConsent]=useState(false);
   const[socialPret,sSocialPret]=useState(false);
   const[existe,sExiste]=useState(""); // e-mail déjà inscrit : proposer la connexion ou la réinitialisation du mot de passe
@@ -4449,7 +4449,7 @@ function ServicesPage({user}){
     sSending(false);
   };
 
-  const WA_NUM="+243979075970";
+  const WA_NUM="+243894405989";
   const EMAIL=CONTACT_EMAIL;
 
   return <div style={{animation:"up .3s ease",maxWidth:900,margin:"0 auto"}}>
@@ -5831,8 +5831,8 @@ export default function App(){
     </button>}
     <InstallPrompt/>
     {loading&&<Spin/>}
-    {!loading&&!who&&!showAuth&&<LandingPage onLogin={()=>sShowAuth(true)}/>}
-    {!loading&&!who&&showAuth&&<Auth onL={(role,user)=>{const r=role==="__admin__"?{role:"admin",user}:role?.startsWith("__formateur__:")?{role:"formateur",uid:role.split(":")[1],user}:{role:"user",uid:user.uid,user};sW(r);sShowAuth(false);}}/>}
+    {!loading&&!who&&!showAuth&&<LandingPage onLogin={()=>sShowAuth("l")} onInscrire={()=>sShowAuth("r")}/>}
+    {!loading&&!who&&showAuth&&<Auth init={showAuth==="r"?"r":"l"} onL={(role,user)=>{const r=role==="__admin__"?{role:"admin",user}:role?.startsWith("__formateur__:")?{role:"formateur",uid:role.split(":")[1],user}:{role:"user",uid:user.uid,user};sW(r);sShowAuth(false);}}/>}
     {!loading&&who?.role==="admin"&&<ErrorBoundary><AA onOut={async()=>{await signOut(auth);sW(null);}}/></ErrorBoundary>}
     {!loading&&who?.role==="formateur"&&<ErrorBoundary><FA uid={who.uid} onOut={async()=>{await signOut(auth);sW(null);}}/></ErrorBoundary>}
     {!loading&&who?.role==="user"&&<ErrorBoundary><UA uid={who.uid} onOut={async()=>{await signOut(auth);sW(null);}}/></ErrorBoundary>}
