@@ -9,6 +9,7 @@ const ROUTES = {
   courriels: () => require("./api/courriels"),
   doublon: () => require("./api/doublon"),
   filleuls: () => require("./api/filleuls"),
+  formateur: () => require("./api/formateur"),
   push: () => require("./api/push"),
   tableau: () => require("./api/tableau"),
   verifmail: () => require("./api/verifmail"),

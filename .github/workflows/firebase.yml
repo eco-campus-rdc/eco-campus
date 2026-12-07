@@ -53,6 +53,12 @@ jobs:
         if: env.CLE != ''
         run: npx --yes firebase-tools@14 deploy --only hosting,functions --project access-plus-consulting --non-interactive --force
 
+      # Règles de sécurité Firestore (firestore.rules) : publiées à chaque mise en ligne. Étape séparée : un échec
+      # (droit manquant) n'empêche pas la mise en ligne du site, mais apparaît en rouge dans le journal.
+      - name: Publier les règles Firestore
+        if: env.CLE != ''
+        run: npx --yes firebase-tools@14 deploy --only firestore:rules --project access-plus-consulting --non-interactive --force
+
       # Images de build des fonctions (Artifact Registry) : supprimées au bout d'un jour, pour éviter des frais de stockage.
       - name: Nettoyage automatique des images de build
         if: env.CLE != ''
