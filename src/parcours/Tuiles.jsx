@@ -1,4 +1,5 @@
 import React from"react";
+import{TOUTES_RESSOURCES}from"../ressources/ressources";
 import{EXAMENS,elementsParcours}from"../attest/regles";
 
 // ══════════════════ LES PARCOURS EN TUILES ══════════════════
@@ -8,7 +9,7 @@ import{EXAMENS,elementsParcours}from"../attest/regles";
 
 // Parcours qui proposent le diaporama commenté (cfg.diaporama, vérifié par src/parcours/tuiles.test.js)
 export const AVEC_DIAPORAMA=["COMM","GEST","MINES","ETHIQ","DTRAV","IFRS","EDUF","SYS-N1","ANG","BANQUE","SYCEBNL","FIN","FISC"];
-const AUTRES={ef:{col:"#0A2A5C",sous:"Atelier pratique"},parcs:{col:"#15803D",sous:"Ressource découverte"}};
+const AUTRES={ef:{col:"#0A2A5C",sous:"Atelier pratique"},modeles:{col:"#16A34A",sous:`${TOUTES_RESSOURCES.length} fichiers à télécharger`},parcs:{col:"#15803D",sous:"Ressource découverte"}};
 
 // Parcours certifiant ouvert par un écran (vue) : son identifiant (EXAMENS[id].vue) ; côté administrateur, les deux
 // niveaux SYSCOHADA ont leur propre écran d'aperçu (sysn1 : modules du N1 ; sysn2 : monographie ZAO et Guide des comptes)

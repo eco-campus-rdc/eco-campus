@@ -22,3 +22,14 @@ test("chaque clé désigne un module existant", () => {
   expect(ressourcesDe("FISC", "F12")[0].fichier).toMatch(/TVA/);
   expect(ressourcesDe("FISC", "F1")).toEqual([]);
 });
+
+test("catalogue : chaque modèle indique ses modules, ouvrables directement", () => {
+  const { TOUTES_RESSOURCES, emplacementsDe } = require("./ressources");
+  TOUTES_RESSOURCES.forEach(r => {
+    const L = emplacementsDe(r);
+    expect(L.length).toBeGreaterThan(0);
+    L.forEach(x => { expect(x.vue).toBeTruthy(); expect(x.cle).toBeTruthy(); expect(x.titre).not.toBe(""); });
+  });
+  const tva = TOUTES_RESSOURCES.find(r => /TVA/.test(r.titre));
+  expect(emplacementsDe(tva)).toEqual([expect.objectContaining({ parcours: "FISC", module: "F12", court: "Fiscalité RDC", vue: "fisc", cle: "FISC-F12" })]);
+});

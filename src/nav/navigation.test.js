@@ -42,5 +42,10 @@ test("formateur : chaque écran une seule fois, rien de l'ancien menu perdu", ()
     .forEach(v => expect(VUES_FORMATEUR).toContain(v));
   // ajouts : niveau 2, guide des comptes, modèles Excel, cours audio, tests psychotechniques
   ["sysn2", "cpt", "modeles", "audio", "psycho"].forEach(v => expect(VUES_FORMATEUR).toContain(v));
-  expect(GROUPES_FORMATEUR.find(g => g.k === "parc").vues.map(v => v[0])).toEqual(GROUPES_ADMIN.find(g => g.k === "parc").vues.map(v => v[0]).filter(k => !["ef", "parcs"].includes(k)));
+  expect(GROUPES_FORMATEUR.find(g => g.k === "parc").vues.map(v => v[0])).toEqual(GROUPES_ADMIN.find(g => g.k === "parc").vues.map(v => v[0]).filter(k => !["ef", "modeles", "parcs"].includes(k)));
+});
+
+test("Modèles Excel : dans les ressources de l'apprenant et dans les parcours de l'administrateur", () => {
+  expect(groupeDe(GROUPES_APPRENANT, "modeles").k).toBe("apprendre");
+  expect(VUES_ADMIN).toContain("modeles");
 });

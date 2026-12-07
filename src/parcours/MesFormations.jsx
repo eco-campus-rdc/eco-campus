@@ -44,6 +44,7 @@ export const FORMATIONS = [
 export const OUTILS = [
   { vue: "ef", ico: "report-money", titre: "Atelier États financiers", d: "Bilan, compte de résultat, TFT et notes annexes à partir d'une balance." },
   { vue: "cpt", ico: "books", titre: "Guide des comptes", d: "Contenu et fonctionnement des comptes SYSCOHADA révisé, exercice « Quel compte ? »." },
+  { vue: "modeles", ico: "file-spreadsheet", titre: "Modèles Excel", d: "Paie, TVA, IS, amortissements, trésorerie, factures… prêts à l'emploi, avec mode d'emploi." },
   { vue: "audio", ico: "headphones", titre: "Écouter les cours", d: "Toutes les leçons en audio, à écouter partout." },
 ];
 
@@ -157,7 +158,7 @@ export default function MesFormations({ K, mob, user, mods, ok, onGo, onExam, on
     </div>}
 
     <div style={{ display: "flex", alignItems: "center", gap: 8, margin: "22px 0 10px" }}><i className="ti ti-tools" style={{ fontSize: 19, color: K.t2 }} /><span style={{ fontWeight: 800, fontSize: 16, color: K.t1 }}>Outils pratiques</span><span style={{ fontSize: 12.5, color: K.t3 }}>sans certificat</span></div>
-    <div style={{ display: "grid", gridTemplateColumns: mob ? "1fr" : "repeat(3,minmax(0,1fr))", gap: 10 }}>
+    <div style={{ display: "grid", gridTemplateColumns: mob ? "1fr" : "repeat(2,minmax(0,1fr))", gap: 10 }}>
       {OUTILS.map(o => <div key={o.vue} onClick={() => onGo(o.vue)} className="hv" style={{ ...carte, padding: "12px 14px", cursor: "pointer", display: "flex", gap: 10, alignItems: "flex-start" }}>
         <i className={`ti ti-${o.ico}`} style={{ fontSize: 20, color: K.em, marginTop: 1 }} />
         <div><div style={{ fontWeight: 800, fontSize: 14, color: K.t1 }}>{o.titre}</div><div style={{ fontSize: 12.5, color: K.t3, lineHeight: 1.45, marginTop: 2 }}>{o.d}</div></div>
