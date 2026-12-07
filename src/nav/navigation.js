@@ -49,7 +49,7 @@ export const GROUPES_ADMIN = [
   ] },
   { k: "com", ico: "speakerphone", label: "Communication", vues: [["an", "speakerphone", "Annonces"], ["nt", "bell", "Notifications et bannière"]] },
   { k: "acc", ico: "ticket", label: "Accès et attestations", court: "Accès", vues: [["ac", "ticket", "Tarifs et codes offerts"], ["att", "certificate", "Attestations"], ["obs", "eye", "Accès lecture au tableau de bord"], ["essai", "gift", "Essai et parrainage"]] },
-  { k: "pil", ico: "chart-bar", label: "Pilotage", vues: [["s", "chart-bar", "Statistiques"], ["au", "shield-check", "Audit"]] },
+  { k: "pil", ico: "chart-bar", label: "Pilotage", vues: [["s", "chart-bar", "Statistiques"], ["psy", "brain", "Tests psychotechniques"], ["au", "shield-check", "Audit"]] },
 ];
 export const HORS_MENU_ADMIN = ["param"];
 
