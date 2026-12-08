@@ -60,3 +60,5 @@ Aucune publication sans l'accord explicite de Gédéon (post par post ou lot val
 - **Approuvé par Meta le 8 déc. à 17 h 08 UTC** (mail « Votre publicité a été approuvée »).
   Remarque : `promotion_status` de l'API Page restait « inactive » à 17 h 32 UTC ; ce champ ne reflète pas fiablement la diffusion,
   se fier aux mails Meta et à l'Espace Pubs (l'app n'a pas ads_read).
+- 8 déc. 19 h 30 UTC : portée affichée encore 0 mais solde dû qui monte (0,66 → 0,69 $) : le boost dépense, statistiques en retard.
+  Gédéon a ajouté **15 $ de fonds prépayés** (Visa ···· 4582, accepté) pour éviter les refus de carte au seuil de 2 $.
