@@ -119,6 +119,8 @@ def modele_reception():
         libelle(c.cell(r, 1), l, g, res_fill if g else total_fill)
         calcul(c.cell(r, 5), f, fmt, True, res_fill if g else total_fill)
         c.merge_cells(start_row=r, start_column=5, end_row=r, end_column=6)
+    note(c, f"A{t + 6}", "Suite de l'exemple : Nsimba Bureautique a remplacé les 2 cartons mouillés quelques jours plus tard (bon de réception complémentaire "
+                         "BR-2026-062). Les 50 cartons sont donc reçus conformes, et la facture NB-2026-0412 porte bien sur 50 cartons (modèle DC6).")
     k = t + 7
     section(c, f"A{k}", "À la clôture de l'exercice : facture pas encore reçue ?")
     libelle(c.cell(k + 1, 1), "Facture du fournisseur reçue à la date de clôture ?", True)
@@ -156,7 +158,7 @@ def modele_reception():
         "Le statut de chaque ligne : conforme, réserves à écrire, livraison partielle, excédent à refuser ou à faire régulariser.",
         "En bas : la synthèse de la réception et, si la facture n'est pas arrivée à la clôture, l'écriture d'inventaire en 408.",
         "Onglet « Check-list réception » : les dix gestes d'une bonne réception.",
-        "Exemple du module DC3 : 50 cartons de papier livrés par Nsimba Bureautique, dont 2 mouillés ; une livraison partielle de classeurs ; un stylo manquant.",
+        "Exemple du module DC3 : 50 cartons de papier livrés par Nsimba Bureautique, dont 2 mouillés (remplacés ensuite : bon de réception complémentaire BR-2026-062) ; une livraison partielle de classeurs ; une boîte de stylos manquante.",
     ], ["Acte uniforme OHADA portant sur le droit commercial général : obligation de livraison du vendeur, prise de livraison et contrôle par l'acheteur.",
         "Acte uniforme OHADA relatif aux contrats de transport de marchandises par route (2003) : lettre de voiture et réserves au transporteur.",
         "SYSCOHADA révisé (AUDCIF) : compte 408 Fournisseurs, factures non parvenues ; le vendeur constate en 418 ce qu'il a livré sans l'avoir facturé.",
@@ -178,6 +180,8 @@ def modele_trois_voies():
     libelle(c["A6"], "Taux de TVA", True)
     saisie(c["B6"], 0.16, "0%")
     note(c, "D5", "Tolérance : écart de prix accepté sans blocage (0 % : le prix facturé doit être celui du bon de commande).")
+    note(c, "D7", "Exemple : le bon de réception BR-2026-061 comptait 48 cartons conformes (2 mouillés, modèle DC3) ; les 2 cartons remplacés sont entrés "
+                  "par le BR-2026-062. La quantité reçue conforme à saisir est le total des bons de réception : 50.")
     note(c, "D6", "Le signataire du bon à payer doit être différent de la personne qui a commandé et de celle qui a réceptionné (séparation des tâches).")
     ligne_entetes(c, 9, ["Fournisseur", "N° facture", "N° bon de commande", "N° bon de réception", "Désignation", "Qté commandée",
                          "Prix unitaire HT convenu (BC)", "Qté reçue conforme (BR)", "Qté facturée", "Prix unitaire HT facturé",
@@ -185,7 +189,7 @@ def modele_trois_voies():
                          "Montant facturé HT", "Montant justifié HT", "Écart HT", "Verdict", "TVA à payer", "TTC à payer"])
     c.row_dimensions[9].height = 44
     ex = [
-        ("Nsimba Bureautique", "NB-2026-0412", "BC-2026-118", "BR-2026-061", "Papier A4 80 g, carton de 5 ramettes", 50, 57000, 50, 50, 57000, "Oui", "Gérant K.", "Tshala M.", "Comptable B."),
+        ("Nsimba Bureautique", "NB-2026-0412", "BC-2026-118", "BR-2026-061 et 062", "Papier A4 80 g, carton de 5 ramettes", 50, 57000, 50, 50, 57000, "Oui", "Gérant K.", "Tshala M.", "Comptable B."),
         ("Nsimba Bureautique", "NB-2026-0415", "BC-2026-118", "BR-2026-061", "Classeur à levier, dos de 8 cm", 100, 4500, 60, 100, 4500, "Oui", "Gérant K.", "Tshala M.", "Comptable B."),
         ("Nsimba Bureautique", "NB-2026-0415", "BC-2026-118", "BR-2026-061", "Stylos bille bleus, boîte de 50", 20, 12000, 20, 20, 13500, "Oui", "Gérant K.", "Tshala M.", "Comptable B."),
         ("Encre Express", "EE-0089", None, None, "Cartouches d'encre (commande de « l'ancien gérant »)", None, None, None, 30, 50000, "Pas encore", None, None, None),
@@ -296,7 +300,7 @@ def modele_trois_voies():
         "En bas : montant facturé, justifié, écarts à réclamer et montant TTC des lignes bonnes à payer.",
         "Onglet « Écritures » : saisissez le prix brut, la remise, l'escompte et le rabais de l'avoir : les écritures du vendeur et de l'acheteur se calculent, "
         "avec le contrôle des totaux.",
-        "Exemples du module DC6 : la facture NB-2026-0412 (3 000 000 FC bruts, remise 5 %, escompte 2 %, TTC 3 239 880 FC, règlement 3 123 880 FC après l'avoir) ; "
+        "Exemples du module DC6 : la facture NB-2026-0412 (3 000 000 FC bruts, remise 5 %, escompte 2 %, TTC 3 239 880 FC, règlement 3 123 880 FC après l'avoir), facturée pour 50 cartons une fois les 2 cartons mouillés remplacés (BR-2026-061 et 062) ; "
         "la facture de cartouches sans bon de commande ni bon de réception, à bloquer.",
     ], ["SYSCOHADA révisé (AUDCIF) : comptes 401, 411, 4431, 4452, 521, 601, 6019, 673, 701, 7019 et 773 ; pièces justificatives conservées dix ans (art. 24).",
         "Contrôle interne : rapprochement à trois voies et séparation des tâches (commande, réception, bon à payer, paiement).",
