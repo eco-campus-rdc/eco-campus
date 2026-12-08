@@ -55,3 +55,8 @@ Aucune publication sans l'accord explicite de Gédéon (post par post ou lot val
 - ID 1396850606853991_122099930559575634 — https://www.facebook.com/122098883799575634/posts/122099930559575634
 - À booster par Gédéon : bouton S'inscrire, RDC 18–45 ans, 5 jours à 3 $/jour, catégorie Emploi désactivée.
 - Ancien boost de la publication du 4 déc. : inactif depuis le 8 déc. 05 h 41 UTC (≈ 6 $, > 14 700 impressions).
+- **Boost créé par Gédéon le 8 déc. (≈ 16 h 49 UTC)** : objectif « visites du site », bouton S'inscrire → ecocampus-rdc.com,
+  RDC 18 ans et +, 3 $/jour × 5 jours = 15 USD, fin le 13 déc., Visa ···· 4582. Campagne 120252656907210561.
+- **Approuvé par Meta le 8 déc. à 17 h 08 UTC** (mail « Votre publicité a été approuvée »).
+  Remarque : `promotion_status` de l'API Page restait « inactive » à 17 h 32 UTC ; ce champ ne reflète pas fiablement la diffusion,
+  se fier aux mails Meta et à l'Espace Pubs (l'app n'a pas ads_read).
