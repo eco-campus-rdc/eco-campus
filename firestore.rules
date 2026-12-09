@@ -41,7 +41,9 @@ service cloud.firestore {
         && nouveau().get("dateExpiration", null) == null
         && !("role" in nouveau())
         && !("formateurCode" in nouveau())
-        && !("groupeFormateur" in nouveau());
+        && !("groupeFormateur" in nouveau())
+        // origine du lien d'arrivée (src/inscriptions/origine.js) : courte étiquette en minuscules
+        && (!("origine" in nouveau()) || (nouveau().origine is string && nouveau().origine.matches('^[a-z0-9-]{2,30}$')));
     }
     // Préférences personnelles (page Paramètres)
     function preferencesValides() {
