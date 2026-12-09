@@ -49,3 +49,18 @@ Aucune publication sans l'accord explicite de Gédéon (post par post ou lot val
    Préparer la série de la semaine (lundi comptabilité/finance, mercredi droit/fiscalité, vendredi extrait vidéo
    d'un diaporama, dimanche anglais/compétences), la faire valider, puis publier ou programmer
    (`POST /{page-id}/photos` avec `published=false` + `scheduled_publish_time`).
+
+## 8 décembre 2026 : publication « Semaine découverte » (visuel)
+- Accord explicite de Gédéon le 8 déc. Publiée à 15 h 51 UTC (16 h 51 à Kinshasa), photo + texte (`post-decouverte-texte.md`).
+- ID 1396850606853991_122099930559575634 — https://www.facebook.com/122098883799575634/posts/122099930559575634
+- À booster par Gédéon : bouton S'inscrire, RDC 18–45 ans, 5 jours à 3 $/jour, catégorie Emploi désactivée.
+- Ancien boost de la publication du 4 déc. : inactif depuis le 8 déc. 05 h 41 UTC (≈ 6 $, > 14 700 impressions).
+- **Boost créé par Gédéon le 8 déc. (≈ 16 h 49 UTC)** : objectif « visites du site », bouton S'inscrire → ecocampus-rdc.com,
+  RDC 18 ans et +, 3 $/jour × 5 jours = 15 USD, fin le 13 déc., Visa ···· 4582. Campagne 120252656907210561.
+- **Approuvé par Meta le 8 déc. à 17 h 08 UTC** (mail « Votre publicité a été approuvée »).
+  Remarque : `promotion_status` de l'API Page restait « inactive » à 17 h 32 UTC ; ce champ ne reflète pas fiablement la diffusion,
+  se fier aux mails Meta et à l'Espace Pubs (l'app n'a pas ads_read).
+- 8 déc. 19 h 30 UTC : portée affichée encore 0 mais solde dû qui monte (0,66 → 0,69 $) : le boost dépense, statistiques en retard.
+  Gédéon a ajouté **15 $ de fonds prépayés** (Visa ···· 4582, accepté) pour éviter les refus de carte au seuil de 2 $.
+- **9 déc. 08 h UTC — le boost diffuse** : publication boostée 4 597 vues, 16 clics dont 11 clics sur le lien (0 la veille à 19 h UTC).
+  Page : 11 368 vues le 8 déc. (6 778 le 7), 108 interactions, 5 nouveaux abonnés le 8 déc. Aucun refus de paiement ni rejet depuis l'approbation.
