@@ -281,6 +281,9 @@ service cloud.firestore {
       allow delete: if estAdmin() || (connecte() && resource.data.uid == request.auth.uid);
     }
 
+    // ── Journal des encaissements (Pilotage › Recettes) : administrateur seulement ──
+    match /paiements/{id} { allow read, write: if estAdmin(); }
+
     // ── Codes d'accès offerts ───────────────────────────────────────────────────
     // Créés par l'administrateur ; connaître le code permet de le lire et de le réclamer une seule fois.
     match /bons/{code} {
