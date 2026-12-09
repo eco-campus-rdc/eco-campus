@@ -62,3 +62,5 @@ Aucune publication sans l'accord explicite de Gédéon (post par post ou lot val
   se fier aux mails Meta et à l'Espace Pubs (l'app n'a pas ads_read).
 - 8 déc. 19 h 30 UTC : portée affichée encore 0 mais solde dû qui monte (0,66 → 0,69 $) : le boost dépense, statistiques en retard.
   Gédéon a ajouté **15 $ de fonds prépayés** (Visa ···· 4582, accepté) pour éviter les refus de carte au seuil de 2 $.
+- **9 déc. 08 h UTC — le boost diffuse** : publication boostée 4 597 vues, 16 clics dont 11 clics sur le lien (0 la veille à 19 h UTC).
+  Page : 11 368 vues le 8 déc. (6 778 le 7), 108 interactions, 5 nouveaux abonnés le 8 déc. Aucun refus de paiement ni rejet depuis l'approbation.
