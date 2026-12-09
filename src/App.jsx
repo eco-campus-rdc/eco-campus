@@ -47,6 +47,8 @@ import CodePret from"./acces/CodePret";
 import{etatEssai,parrainDepuisUrl}from"./essai/essai";
 import{retenirOrigine,origineRetenue,oublierOrigine,libelleOrigine}from"./inscriptions/origine";
 import NouveauxInscrits from"./admin/NouveauxInscrits";
+import Recettes from"./recettes/Recettes";
+import{nouveauPaiement,operateurDuNumero,OPERATEURS_TOUS}from"./recettes/recettes";
 import PuzzleCarte from"./psycho/PuzzleCarte";
 import OuSeTrouve from"./psycho/OuSeTrouve";
 import{PSY_VISUELS,CATS_VISUELLES,decrire}from"./psycho/visuels";
@@ -4798,16 +4800,26 @@ function AA({onOut}){
     sMsg({t:"o",m:"Contenu rejeté."});setTimeout(()=>sMsg({t:"",m:""}),3000);
   };
   // Valider : le code est créé puis envoyé aussitôt (e-mail + message) ; l'apprenant l'active d'un geste depuis son accueil
+  // Montant encaissé saisi dans la fenêtre « Valider » : une ligne au journal des recettes (paiements/) ; 0 ou vide = accès offert
+  const[enc,sEnc]=useState({montant:"",op:""});
+  useEffect(()=>{if(!vm)return;const u=users.find(x=>x.uid===vm)||{},o=u.abonnement==="demande"?offresA.find(x=>x.id===u.demandeOffre):null;sEnc({montant:o?String(o.prix):"",op:operateurDuNumero(u.demandeTel)||""});},[vm]);
+  const encaisser=async(uid,did,fin)=>{
+    const m=parseFloat(String(enc.montant).replace(",","."));if(!(m>0))return;
+    try{await addDoc(collection(db,"paiements"),nouveauPaiement({u:{...(users.find(x=>x.uid===uid)||{}),uid},dureeId:did,montant:m,operateur:enc.op||null,fin}));}
+    catch(e){sMsg({t:"e",m:"⚠️ Accès validé, mais l'encaissement n'a pas été enregistré : ajoutez-le dans Pilotage › Recettes."});}
+  };
   const genC=async(uid,did)=>{
     sSav(true);const d=DUR.find(x=>x.id===did);const code=nC(),exp=dE(d.j);
     await saveUserData(uid,{activationCode:code,codeValide:false,dureeId:did,dateExpiration:exp,codeGenereLe:new Date().toISOString(),codeEnvoyeLe:null,codeEmailOk:null,codeMsgId:null});
+    await encaisser(uid,did,exp);
     const u=users.find(x=>x.uid===uid)||{uid};
     await mL({...u,uid,activationCode:code,dureeId:did,dateExpiration:exp,codeValide:false});
     sSav(false);sVm(null);sCm({uid,code,d,envoye:true});
   };
-  const actD=async(uid,did)=>{
-    sSav(true);const d=DUR.find(x=>x.id===did)||DUR[4];const code=nC();
-    await saveUserData(uid,{activationCode:code,codeValide:true,dureeId:did||"v",dateExpiration:dE(d.j),abonnement:"actif"});
+  const actD=async(uid,did,avecEncaissement)=>{
+    sSav(true);const d=DUR.find(x=>x.id===did)||DUR[4];const code=nC(),exp=dE(d.j);
+    await saveUserData(uid,{activationCode:code,codeValide:true,dureeId:did||"v",dateExpiration:exp,abonnement:"actif"});
+    if(avecEncaissement)await encaisser(uid,did||"v",exp);
     notifier({dest:uid,type:"code",titre:"Votre accès est activé 🎉",texte:`Durée : ${d.l||"—"}. Tous les modules, QCM et ateliers sont maintenant disponibles.`,vue:"home",auteurNom:"Éco-Campus RDC"});
     sSav(false);sVm(null);sMsg({t:"o",m:`✓ ${users.find(u=>u.uid===uid)?.nom} activé.`});setTimeout(()=>sMsg({t:"",m:""}),3000);
   };
@@ -5583,6 +5595,7 @@ function AA({onOut}){
         })()}
       </>:<AdminThread apprenantUid={activeThread} apprenantMail={users.find(u=>u.uid===activeThread)?.mail} onBack={()=>sActiveThread(null)}/>}
     </div>}
+    {tab==="rec"&&<Recettes K={K} mob={mob} db={db} users={users} offres={offresA} exclus={EXCLUS_STATS}/>}
     {tab==="psy"&&<Psychotechnique K={K} mob={mob} scores={allPsychoScores} exclus={exclusPsy}/>}
     {tab==="au"&&<div style={{animation:"fadeIn .35s ease"}}>
       <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:14,flexWrap:"wrap",gap:8}}>
@@ -5823,7 +5836,7 @@ function AA({onOut}){
       </div>;
     })()}
     </div>
-    {vm&&(()=>{const uV=users.find(u=>u.uid===vm)||{},oV=uV.abonnement==="demande"?offresA.find(x=>x.id===uV.demandeOffre):null;return <Sheet title="Valider — Choisir la durée" onClose={()=>sVm(null)}><div style={{color:K.t3,fontSize:14,marginBottom:oV?6:12}}>Paiement confirmé pour <b style={{color:K.t1}}>{uV.nom}</b>.</div>{oV&&<div style={{background:K.waBg,border:`1px solid ${K.waBd}`,borderRadius:10,padding:"8px 11px",fontSize:13,color:K.t2,marginBottom:12,lineHeight:1.55}}>Offre demandée : <b style={{color:K.t1}}>{oV.l} ({oV.duree}) · {fUSD(oV.prix)}</b>{uV.demandeRef&&<><br/>Référence : <b style={{fontFamily:"'JetBrains Mono',monospace",color:K.t1}}>{uV.demandeRef}</b>{uV.demandeTel?` · ${uV.demandeTel}`:""}</>}<br/>Vérifiez la réception du paiement avant de valider.</div>}<div style={{display:"flex",flexDirection:"column",gap:6,marginBottom:12}}>{DUR.map(d=><div key={d.id} onClick={()=>genC(vm,d.id)} className="bt" style={{background:oV&&oV.dureeId===d.id?K.emBg:K.c2,border:`${oV&&oV.dureeId===d.id?2:1}px solid ${oV&&oV.dureeId===d.id?K.em:K.b0}`,borderRadius:9,padding:"10px 12px",cursor:"pointer",minHeight:50}} onMouseEnter={e=>{e.currentTarget.style.borderColor=K.emBd;e.currentTarget.style.background=K.emBg;}} onMouseLeave={e=>{e.currentTarget.style.borderColor=K.b0;e.currentTarget.style.background=K.c2;}}><div style={{display:"flex",justifyContent:"space-between",alignItems:"center"}}><div style={{color:K.t1,fontWeight:700,fontSize:14}}>{d.l}{oV&&oV.dureeId===d.id&&<span style={{color:K.em,fontSize:12.5,fontWeight:800}}> · demandée</span>}</div><Tg c={K.em} bg={K.emBg} bd={K.emBd} ch={d.j===36500?"∞":d.j+"j"}/></div></div>)}</div><div style={{display:"flex",justifyContent:"space-between",alignItems:"center"}}><div style={{color:K.t3,fontSize:13}}>Ou activer directement :</div><Btn ch={`⚡ ${(DUR.find(d=>d.id===(oV?.dureeId||"3m"))||{}).l}`} on={()=>actD(vm,oV?.dureeId||"3m")} v="s" sm/></div></Sheet>;})()}
+    {vm&&(()=>{const uV=users.find(u=>u.uid===vm)||{},oV=uV.abonnement==="demande"?offresA.find(x=>x.id===uV.demandeOffre):null;return <Sheet title="Valider — Choisir la durée" onClose={()=>sVm(null)}><div style={{color:K.t3,fontSize:14,marginBottom:oV?6:12}}>Paiement confirmé pour <b style={{color:K.t1}}>{uV.nom}</b>.</div>{oV&&<div style={{background:K.waBg,border:`1px solid ${K.waBd}`,borderRadius:10,padding:"8px 11px",fontSize:13,color:K.t2,marginBottom:12,lineHeight:1.55}}>Offre demandée : <b style={{color:K.t1}}>{oV.l} ({oV.duree}) · {fUSD(oV.prix)}</b>{uV.demandeRef&&<><br/>Référence : <b style={{fontFamily:"'JetBrains Mono',monospace",color:K.t1}}>{uV.demandeRef}</b>{uV.demandeTel?` · ${uV.demandeTel}`:""}</>}<br/>Vérifiez la réception du paiement avant de valider.</div>}<div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8,marginBottom:4}}><div><div style={{color:K.t1,fontSize:12.5,fontWeight:700,marginBottom:4}}>Montant encaissé ($)</div><input inputMode="decimal" value={enc.montant} onChange={e=>sEnc({...enc,montant:e.target.value})} placeholder="0 = offert" style={{width:"100%",padding:"9px 11px",background:K.c2,border:`1px solid ${K.b0}`,borderRadius:10,color:K.t1,fontSize:14,boxSizing:"border-box",fontFamily:"'Outfit',sans-serif"}}/></div><div><div style={{color:K.t1,fontSize:12.5,fontWeight:700,marginBottom:4}}>Reçu via</div><select value={enc.op} onChange={e=>sEnc({...enc,op:e.target.value})} style={{width:"100%",padding:"9px 11px",background:K.c2,border:`1px solid ${K.b0}`,borderRadius:10,color:K.t1,fontSize:14,boxSizing:"border-box",fontFamily:"'Outfit',sans-serif"}}><option value="">Non précisé</option>{OPERATEURS_TOUS.map(o=><option key={o.k} value={o.k}>{o.l}</option>)}</select></div></div><div style={{color:K.t3,fontSize:12,marginBottom:12,lineHeight:1.45}}>{parseFloat(String(enc.montant).replace(",","."))>0?"Enregistré au journal des recettes (Pilotage › Recettes) à la validation.":"Aucun montant : accès offert, rien n'est enregistré en recette."}</div><div style={{display:"flex",flexDirection:"column",gap:6,marginBottom:12}}>{DUR.map(d=><div key={d.id} onClick={()=>genC(vm,d.id)} className="bt" style={{background:oV&&oV.dureeId===d.id?K.emBg:K.c2,border:`${oV&&oV.dureeId===d.id?2:1}px solid ${oV&&oV.dureeId===d.id?K.em:K.b0}`,borderRadius:9,padding:"10px 12px",cursor:"pointer",minHeight:50}} onMouseEnter={e=>{e.currentTarget.style.borderColor=K.emBd;e.currentTarget.style.background=K.emBg;}} onMouseLeave={e=>{e.currentTarget.style.borderColor=K.b0;e.currentTarget.style.background=K.c2;}}><div style={{display:"flex",justifyContent:"space-between",alignItems:"center"}}><div style={{color:K.t1,fontWeight:700,fontSize:14}}>{d.l}{oV&&oV.dureeId===d.id&&<span style={{color:K.em,fontSize:12.5,fontWeight:800}}> · demandée</span>}</div><Tg c={K.em} bg={K.emBg} bd={K.emBd} ch={d.j===36500?"∞":d.j+"j"}/></div></div>)}</div><div style={{display:"flex",justifyContent:"space-between",alignItems:"center"}}><div style={{color:K.t3,fontSize:13}}>Ou activer directement :</div><Btn ch={`⚡ ${(DUR.find(d=>d.id===(oV?.dureeId||"3m"))||{}).l}`} on={()=>actD(vm,oV?.dureeId||"3m",true)} v="s" sm/></div></Sheet>;})()}
     {rm&&(()=>{const uR=users.find(u=>u.uid===rm)||{},oR=offresA.find(x=>x.id===uR.demandeOffre);
       return <Sheet title="Répondre à l'apprenant" onClose={()=>sRm(null)} w={520}><RepondreApprenant K={K} u={uR} offre={uR.abonnement==="demande"&&oR?{l:oR.l,prix:oR.prix}:null} onFermer={()=>sRm(null)}
         onEnvoyer={async(texte,{email})=>{await sendMessage({apprenantUid:uR.uid,apprenantNom:uR.nom||"",from:"admin",fromNom:"Éco-Campus RDC",fromRole:"admin",texte});
