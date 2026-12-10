@@ -30,6 +30,8 @@ const scene=s=>SCENES_ANIMEES[s]||SCENES_COMMERCE[s]||SCENES_GESTION[s]||SCENES_
 function Contenu({K,d,k,col,mob,actions}){
   const fs=mob?15:18;
   const actif=j=>j===k,vu=j=>j<=k;
+  // data-actif : passage en cours de lecture, amené à l'écran par le défilement automatique (voir suivreLecture)
+  const A=b=>b?{"data-actif":""}:{};
   const apparition={animation:"fadeIn .45s ease"};
   if(d.type==="couverture")return <div style={{display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",textAlign:"center",height:"100%",gap:14,padding:10}}>
     <div style={{width:mob?70:96,height:mob?70:96,borderRadius:24,background:`${col}18`,display:"flex",alignItems:"center",justifyContent:"center"}}><i className={`ti ti-${d.ico||"presentation"}`} style={{fontSize:mob?40:56,color:col}}/></div>
@@ -43,20 +45,20 @@ function Contenu({K,d,k,col,mob,actions}){
     {actions}
   </div>;
   if(d.type==="essentiel"||d.type==="liste")return <div style={{display:"flex",flexDirection:"column",gap:mob?9:12}}>
-    {d.etapes.map((e,j)=>vu(j)&&<div key={j} style={{...apparition,display:"flex",gap:12,alignItems:"flex-start",background:actif(j)?(d.ton==="alerte"?"#FEF2F2":`${col}12`):"#F8FAFC",border:`1.5px solid ${actif(j)?(d.ton==="alerte"?"#FCA5A5":`${col}66`):"#E2E8F0"}`,borderRadius:14,padding:mob?"10px 12px":"13px 16px",transition:"background .3s"}}>
+    {d.etapes.map((e,j)=>vu(j)&&<div key={j} {...A(actif(j))} style={{...apparition,display:"flex",gap:12,alignItems:"flex-start",background:actif(j)?(d.ton==="alerte"?"#FEF2F2":`${col}12`):"#F8FAFC",border:`1.5px solid ${actif(j)?(d.ton==="alerte"?"#FCA5A5":`${col}66`):"#E2E8F0"}`,borderRadius:14,padding:mob?"10px 12px":"13px 16px",transition:"background .3s"}}>
       <span style={{flexShrink:0,width:mob?26:30,height:mob?26:30,borderRadius:"50%",background:d.ton==="alerte"?"#DC2626":col,color:"#fff",fontWeight:900,fontSize:mob?13:15,display:"flex",alignItems:"center",justifyContent:"center"}}>{d.ton==="alerte"?"!":j+1}</span>
       <div style={{fontSize:fs,color:ENCRE,lineHeight:1.55}}>{gras(e.texte)}</div>
     </div>)}
   </div>;
   if(d.type==="cartes")return <div style={{display:"grid",gridTemplateColumns:`repeat(auto-fill,minmax(${mob?140:210}px,1fr))`,gap:mob?9:12}}>
-    {d.etapes.map((e,j)=>vu(j)&&<div key={j} style={{...apparition,background:actif(j)?`${col}12`:"#F8FAFC",border:`1.5px solid ${actif(j)?col:"#E2E8F0"}`,borderRadius:14,padding:mob?"10px 11px":"14px 15px"}}>
+    {d.etapes.map((e,j)=>vu(j)&&<div key={j} {...A(actif(j))} style={{...apparition,background:actif(j)?`${col}12`:"#F8FAFC",border:`1.5px solid ${actif(j)?col:"#E2E8F0"}`,borderRadius:14,padding:mob?"10px 11px":"14px 15px"}}>
       <i className={`ti ti-${e.carte.ico||"point"}`} style={{fontSize:mob?22:28,color:col}}/>
       <div style={{fontWeight:800,fontSize:mob?14.5:17,color:ENCRE,margin:"5px 0 3px"}}>{e.carte.t}</div>
       <div style={{fontSize:mob?13:15,color:"#475569",lineHeight:1.5}}>{e.carte.d}</div>
     </div>)}
   </div>;
   if(d.type==="flux")return <div style={{display:"flex",flexDirection:"column",gap:mob?7:9}}>
-    {d.etapes.map((e,j)=>vu(j)&&<div key={j} style={{...apparition,display:"flex",gap:12,alignItems:"center"}}>
+    {d.etapes.map((e,j)=>vu(j)&&<div key={j} {...A(actif(j))} style={{...apparition,display:"flex",gap:12,alignItems:"center"}}>
       <span style={{flexShrink:0,minWidth:mob?34:42,height:mob?34:42,borderRadius:12,background:actif(j)?col:`${col}22`,color:actif(j)?"#fff":col,fontWeight:900,fontSize:mob?14:17,display:"flex",alignItems:"center",justifyContent:"center",padding:"0 6px"}}>{e.etape.op||j+1}</span>
       <div style={{flex:1,background:actif(j)?`${col}12`:"#F8FAFC",border:`1.5px solid ${actif(j)?`${col}66`:"#E2E8F0"}`,borderRadius:12,padding:mob?"8px 11px":"10px 14px"}}>
         <b style={{fontSize:mob?14.5:17,color:ENCRE}}>{e.etape.l}</b> <span style={{fontSize:mob?13.5:16,color:"#475569"}}>— {e.etape.d}</span>
@@ -65,10 +67,10 @@ function Contenu({K,d,k,col,mob,actions}){
   </div>;
   if(d.type==="tableau")return <div style={{overflowX:"auto"}}><table style={{width:"100%",borderCollapse:"collapse",fontSize:mob?12.5:15}}>
     <thead><tr>{d.entetes.map((h,j)=><th key={j} style={{background:col,color:"#fff",padding:mob?"7px 8px":"10px 12px",textAlign:"left",fontWeight:800}}>{h}</th>)}</tr></thead>
-    <tbody>{d.lignes.map((l,j)=>j<k&&<tr key={j} style={{...apparition,background:j===k-1?`${col}14`:j%2?"#F8FAFC":"#fff"}}>{l.map((c,m)=><td key={m} style={{padding:mob?"7px 8px":"9px 12px",borderBottom:"1px solid #E2E8F0",color:ENCRE,fontWeight:m?400:700,verticalAlign:"top",lineHeight:1.45}}>{gras(c)}</td>)}</tr>)}</tbody>
+    <tbody>{d.lignes.map((l,j)=>j<k&&<tr key={j} {...A(j===k-1)} style={{...apparition,background:j===k-1?`${col}14`:j%2?"#F8FAFC":"#fff"}}>{l.map((c,m)=><td key={m} style={{padding:mob?"7px 8px":"9px 12px",borderBottom:"1px solid #E2E8F0",color:ENCRE,fontWeight:m?400:700,verticalAlign:"top",lineHeight:1.45}}>{gras(c)}</td>)}</tr>)}</tbody>
   </table></div>;
   if(d.type==="journal")return <div style={{display:"flex",flexDirection:"column",gap:mob?9:12}}>
-    {d.ecritures.map((e,j)=>vu(j)&&<div key={j} style={{...apparition,border:`1.5px solid ${actif(j)?col:"#E2E8F0"}`,borderRadius:12,overflow:"hidden"}}>
+    {d.ecritures.map((e,j)=>vu(j)&&<div key={j} {...A(actif(j))} style={{...apparition,border:`1.5px solid ${actif(j)?col:"#E2E8F0"}`,borderRadius:12,overflow:"hidden"}}>
       <div style={{background:actif(j)?`${col}14`:"#F8FAFC",padding:mob?"7px 10px":"9px 13px",fontWeight:800,fontSize:mob?13:15,color:ENCRE}}>{e.date?`${e.date} · `:""}{e.libelle}</div>
       <table style={{width:"100%",borderCollapse:"collapse",fontSize:mob?12:14.5,fontVariantNumeric:"tabular-nums"}}><tbody>{e.lignes.map((l,m)=><tr key={m}>
         <td style={{padding:mob?"4px 8px":"5px 12px",width:mob?44:60,color:"#64748B",fontWeight:700}}>{l.c}</td>
@@ -79,15 +81,15 @@ function Contenu({K,d,k,col,mob,actions}){
   </div>;
   if(d.type==="fiches"){const f=(d.etapes[k]||d.etapes[0]).fiche;return <div key={f.v} style={{animation:"fadeIn .45s ease",maxWidth:820,margin:"0 auto"}}><Fiche K={K} f={f} col={col} grand={!mob}/></div>;}
   if(d.type==="exemple")return <div style={{display:"flex",flexDirection:"column",gap:mob?9:12}}>
-    {d.enonce&&<div style={{background:k===0?`${col}12`:"#F8FAFC",border:`1.5px solid ${k===0?`${col}66`:"#E2E8F0"}`,borderRadius:14,padding:mob?"10px 12px":"13px 16px",fontSize:mob?14:17,color:ENCRE,lineHeight:1.55}}>{gras(d.enonce)}</div>}
+    {d.enonce&&<div {...A(k===0)} style={{background:k===0?`${col}12`:"#F8FAFC",border:`1.5px solid ${k===0?`${col}66`:"#E2E8F0"}`,borderRadius:14,padding:mob?"10px 12px":"13px 16px",fontSize:mob?14:17,color:ENCRE,lineHeight:1.55}}>{gras(d.enonce)}</div>}
     <div style={{borderRadius:12,overflow:"hidden",border:"1.5px solid #E2E8F0"}}>{d.lignes.map(([l,v,st],j)=>{const e=d.etapes[k]||{};if(!(e.ligne>=j))return null;const r=st==="resultat",cur=e.partie==="ligne"&&e.ligne===j;
-      return <div key={j} style={{...{animation:"fadeIn .45s ease"},display:"flex",justifyContent:"space-between",gap:10,padding:mob?"8px 10px":"10px 14px",fontSize:mob?13.5:16,background:r?col:cur?`${col}14`:st==="total"?"#F1F5F9":"#fff",color:r?"#fff":ENCRE,fontWeight:st||cur?800:500,borderTop:j?"1px solid #E2E8F0":"none"}}>
+      return <div key={j} {...A(e.partie!=="conclusion"&&e.ligne===j)} style={{...{animation:"fadeIn .45s ease"},display:"flex",justifyContent:"space-between",gap:10,padding:mob?"8px 10px":"10px 14px",fontSize:mob?13.5:16,background:r?col:cur?`${col}14`:st==="total"?"#F1F5F9":"#fff",color:r?"#fff":ENCRE,fontWeight:st||cur?800:500,borderTop:j?"1px solid #E2E8F0":"none"}}>
         <span>{gras(l)}</span><span style={{whiteSpace:"nowrap",fontVariantNumeric:"tabular-nums",color:r?"#fff":v<0?"#B91C1C":ENCRE}}>{v<0?"− ":""}{fc(Math.abs(v))} FC</span></div>;})}</div>
-    {(d.etapes[k]||{}).partie==="conclusion"&&<div style={{animation:"fadeIn .45s ease",background:"#ECFDF5",border:"1.5px solid #6EE7B7",borderRadius:14,padding:mob?"10px 12px":"13px 16px",fontSize:mob?14:17,color:ENCRE,lineHeight:1.55}}>{gras(d.conclusion)}</div>}
+    {(d.etapes[k]||{}).partie==="conclusion"&&<div data-actif="" style={{animation:"fadeIn .45s ease",background:"#ECFDF5",border:"1.5px solid #6EE7B7",borderRadius:14,padding:mob?"10px 12px":"13px 16px",fontSize:mob?14:17,color:ENCRE,lineHeight:1.55}}>{gras(d.conclusion)}</div>}
   </div>;
   if(d.type==="arbre")return <div style={{display:"flex",flexDirection:"column",gap:mob?8:11}}>
     <div style={{alignSelf:"center",background:col,color:"#fff",borderRadius:99,padding:mob?"8px 16px":"10px 22px",fontWeight:800,fontSize:mob?15:19}}>{d.question}</div>
-    {d.branches.map((x,j)=>j<k&&<div key={j} style={{animation:"fadeIn .45s ease",display:"grid",gridTemplateColumns:mob?"1fr":"1.2fr auto 1fr",gap:mob?4:12,alignItems:"center",background:j===k-1?`${col}12`:"#F8FAFC",border:`1.5px solid ${j===k-1?`${col}66`:"#E2E8F0"}`,borderRadius:14,padding:mob?"9px 11px":"12px 16px"}}>
+    {d.branches.map((x,j)=>j<k&&<div key={j} {...A(j===k-1)} style={{animation:"fadeIn .45s ease",display:"grid",gridTemplateColumns:mob?"1fr":"1.2fr auto 1fr",gap:mob?4:12,alignItems:"center",background:j===k-1?`${col}12`:"#F8FAFC",border:`1.5px solid ${j===k-1?`${col}66`:"#E2E8F0"}`,borderRadius:14,padding:mob?"9px 11px":"12px 16px"}}>
       <div style={{fontSize:mob?13.5:16,color:ENCRE}}><b>Si</b> {gras(x.si)}</div>
       <i className="ti ti-arrow-right" style={{color:col,fontSize:20,display:mob?"none":"block"}}/>
       <div><div style={{fontWeight:800,fontSize:mob?14.5:17,color:col}}>{x.alors}</div><div style={{fontSize:mob?13:15,color:"#475569",lineHeight:1.45}}>{gras(x.d)}</div></div>
@@ -190,6 +192,25 @@ export default function Diaporama({K,mob,mod,cle,parcours,col,onFermer,onFin,onE
     else{attente.current=setTimeout(()=>{if(j===jeton.current){voixFinie.current=true;avancerSiPret.current();}},dureeSecours(e.dit+(e.en?` ${e.en}`:""))*1000);}
     return()=>{annuler.current();clearTimeout(attente.current);};
   },[joue,i,k,son]);
+  // Défilement automatique : le passage lu est amené à l'écran (au-dessus des flèches d'étape) sans que l'apprenant
+  // ait à faire défiler. S'il remonte lui-même relire un passage précédent, on le laisse faire : le suivi reprend dès
+  // qu'il revient au passage en cours, qu'il touche une flèche d'étape ou que la diapositive change.
+  const zone=useRef(null),libre=useRef(false),geste=useRef(0);
+  const placeActif=()=>{const z=zone.current,el=z&&z.querySelector("[data-actif]");if(!el)return null;
+    const zr=z.getBoundingClientRect(),er=el.getBoundingClientRect(),haut=zr.top+8,bas=zr.bottom-(d.etapes.length>1?60:10);
+    return{z,el,er,haut,bas,visible:er.top>=haut-2&&er.bottom<=bas+2};};
+  useEffect(()=>{libre.current=false;if(zone.current)zone.current.scrollTop=0;},[i]);
+  useEffect(()=>{
+    const suivre=()=>{if(libre.current)return;const p=placeActif();if(!p||p.visible)return;
+      // trop haut pour tenir entre le haut et les flèches : on aligne son début en haut de la zone
+      const delta=p.er.height>p.bas-p.haut||p.er.top<p.haut?p.er.top-p.haut:p.er.bottom-p.bas;
+      p.z.scrollBy({top:delta,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});};
+    const r=requestAnimationFrame(suivre),t=setTimeout(suivre,500);
+    return()=>{cancelAnimationFrame(r);clearTimeout(t);};
+  },[i,k]);
+  // Seuls les gestes de l'apprenant (doigt, molette, barre de défilement) comptent, pas le défilement automatique
+  const gesteApprenant=()=>{geste.current=Date.now();};
+  const auDefilement=()=>{if(Date.now()-geste.current>1200)return;geste.current=Date.now();const p=placeActif();if(p)libre.current=!p.visible;};
   const arriveeAnim=useCallback(()=>{animFinie.current=true;avancerSiPret.current();},[]);
 
   const lancer=()=>{sLance(true);if(derniere){aller(0);}sJoue(true);};
@@ -237,14 +258,14 @@ export default function Diaporama({K,mob,mod,cle,parcours,col,onFermer,onFin,onE
           <div style={{flex:1,fontFamily:"'Fraunces',serif",fontWeight:800,fontSize:mob?17:23,color:ENCRE,lineHeight:1.2}}>{d.titre}</div>
           {nEt>1&&<span style={{fontSize:12.5,fontWeight:800,color:c,background:`${c}14`,borderRadius:99,padding:"4px 10px",whiteSpace:"nowrap"}}>{k+1} : {nEt}</span>}
         </div>}
-        <div data-type={d.type} style={{flex:1,minHeight:0,overflowY:"auto",padding:d.type==="animation"?(mob?"4px 8px 8px":"4px 24px 14px"):mob?"6px 12px 14px":"8px 24px 20px"}}>
+        <div ref={zone} onScroll={auDefilement} onTouchStart={gesteApprenant} onTouchMove={gesteApprenant} onWheel={gesteApprenant} onPointerDown={gesteApprenant} data-type={d.type} style={{flex:1,minHeight:0,overflowY:"auto",overscrollBehavior:"contain",padding:d.type==="animation"?(mob?"4px 8px 8px":"4px 24px 14px"):mob?`6px 12px ${nEt>1?58:14}px`:`8px 24px ${nEt>1?62:20}px`}}>
           {d.type==="animation"?<div style={{height:"100%",minHeight:mob?180:0,display:"flex",alignItems:"center",justifyContent:"center"}}><div style={{width:"100%",maxWidth:760,aspectRatio:"16 / 10",maxHeight:"100%",border:`2px solid ${ENCRE}`,borderRadius:14,overflow:"hidden"}}><Scene d={d} k={k} joue={joue} onArrivee={arriveeAnim}/></div></div>
             :<Contenu K={K} d={d} k={k} col={c} mob={mob} actions={actions}/>}
         </div>
         {/* Flèches d'étape à l'intérieur de la diapositive */}
         {nEt>1&&<div style={{position:"absolute",right:mob?8:14,bottom:mob?8:12,display:"flex",gap:6}}>
-          <button onClick={()=>{sJoue(false);precedent();}} className="bt" disabled={i===0&&k===0} aria-label="Étape précédente" style={{...btn,width:36,minHeight:36,padding:0,background:"#F1F5F9",color:ENCRE,opacity:i===0&&k===0?.4:1}}><i className="ti ti-chevron-left" style={{fontSize:18}}/></button>
-          <button onClick={()=>{sJoue(false);sLance(true);suivant();}} className="bt" aria-label="Étape suivante" style={{...btn,width:36,minHeight:36,padding:0,background:c,color:"#fff"}}><i className="ti ti-chevron-right" style={{fontSize:18}}/></button>
+          <button onClick={()=>{libre.current=false;sJoue(false);precedent();}} className="bt" disabled={i===0&&k===0} aria-label="Étape précédente" style={{...btn,width:36,minHeight:36,padding:0,background:"#F1F5F9",color:ENCRE,opacity:i===0&&k===0?.4:1}}><i className="ti ti-chevron-left" style={{fontSize:18}}/></button>
+          <button onClick={()=>{libre.current=false;sJoue(false);sLance(true);suivant();}} className="bt" aria-label="Étape suivante" style={{...btn,width:36,minHeight:36,padding:0,background:c,color:"#fff"}}><i className="ti ti-chevron-right" style={{fontSize:18}}/></button>
         </div>}
         {!lance&&<button onClick={lancer} className="bt" aria-label="Lancer le diaporama" style={{position:"absolute",inset:0,background:"rgba(15,23,42,.28)",border:"none",cursor:"pointer",display:"flex",alignItems:"center",justifyContent:"center"}}>
           <span style={{...btn,background:c,color:"#fff",fontSize:16,padding:"13px 24px",boxShadow:"0 10px 30px rgba(0,0,0,.35)"}}><i className="ti ti-player-play" style={{fontSize:20}}/>{depart>0&&i===depart?`Reprendre à la diapositive ${depart+1}`:`Lancer le diaporama${son?" commenté":""}`}</span></button>}
