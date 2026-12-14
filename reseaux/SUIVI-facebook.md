@@ -64,3 +64,60 @@ Aucune publication sans l'accord explicite de Gédéon (post par post ou lot val
   Gédéon a ajouté **15 $ de fonds prépayés** (Visa ···· 4582, accepté) pour éviter les refus de carte au seuil de 2 $.
 - **9 déc. 08 h UTC — le boost diffuse** : publication boostée 4 597 vues, 16 clics dont 11 clics sur le lien (0 la veille à 19 h UTC).
   Page : 11 368 vues le 8 déc. (6 778 le 7), 108 interactions, 5 nouveaux abonnés le 8 déc. Aucun refus de paiement ni rejet depuis l'approbation.
+
+## 14 décembre 2026 : bilan de la Semaine découverte et du boost
+Sources : Graph API (`/insights`, jeton de Page dérivé de FB_PAGE_TOKEN, non affiché), reçus Meta (Gmail, 8–14 déc.).
+Inscriptions et abonnements : Firestore non lisible depuis la session, chiffres à compléter par Gédéon (Pilotage › Statistiques).
+
+**Publication boostée** (1396850606853991_122099930559575634, publiée le 8 déc. 15 h 51 UTC)
+
+| Indicateur | Valeur |
+|---|---|
+| Vues (post_media_view) | 48 200 |
+| Clics totaux | 211 |
+| dont clics sur le lien (S'inscrire → ecocampus-rdc.com) | 164 |
+| Réactions | 5 J'aime |
+
+**Page, 7–13 déc.**
+
+| | 7 | 8 | 9 | 10 | 11 | 12 | 13 | Total |
+|---|---|---|---|---|---|---|---|---|
+| Vues (page_media_view) | 6 778 | 11 368 | 13 787 | **27 380** | 8 089 | 6 242 | 6 003 | 79 647 |
+| Interactions | 140 | 108 | 118 | 56 | 45 | 53 | 52 | 572 |
+| Nouveaux abonnés | 1 | 5 | 0 | 0 | 0 | 1 | 0 | 7 |
+
+Abonnés : 3 → **9**. Publications non boostées de la semaine : 9 à 32 vues chacune (calendrier fiscal 9, vidéo TVA 32).
+
+**Dépense réelle (reçus Meta, solde prépayé de 15 $ ajouté le 8 déc. 19 h 30 UTC)**
+
+| Reçu | Semaine découverte | Ancienne pub (post « en ligne ») | Total |
+|---|---|---|---|
+| 8 déc. 23 h 30 | 0,59 $ | 1,41 $ | 2,00 $ |
+| 9 déc. 12 h 44 / 12 h 46 / 23 h 50 | 0,97 $ | 1,05 $ | 2,02 $ |
+| 10 déc. 08 h 37 / 08 h 39 | 2,57 $ | 0,52 $ | 3,09 $ |
+| 11 déc. (période 10 déc.) | 3,32 $ | — | 3,32 $ |
+| 12 déc. (période 11 déc.) | 3,60 $ | — | 3,60 $ |
+| 13 déc. (période 12 déc.) | 0,97 $ | — | 0,97 $ |
+| **Total** | **12,02 $** | **2,98 $** | **15,00 $** |
+
+- Aucun mail de refus ni de rejet ; pas encore de reçu pour le 13 déc. (dernier jour) au 14 déc. 08 h UTC.
+- Le solde prépayé de 15 $ a été entièrement consommé, dont **≈ 3 $ par l'ancienne campagne** (post du 4 déc.),
+  restée active jusqu'au 10 déc. La baisse du 12 déc. (0,97 $) correspond à l'épuisement du solde : le boost a
+  probablement été bridé les deux derniers jours.
+
+**Coûts unitaires (Semaine découverte)**
+- Coût par clic sur le lien : 12,02 / 164 ≈ **0,073 $** (≈ 0,057 $ par clic, tous clics confondus).
+- Coût pour 1 000 vues : 12,02 / 48,2 ≈ **0,25 $**.
+- Coût par inscrit Facebook et conversions « 1 mois offert » : **à calculer** dès réception des chiffres
+  (Pilotage › Statistiques › Nouveaux inscrits, origine Facebook, 8–13 déc. ; base : 159 inscrits le 9 déc. au matin).
+
+**Recommandations pour le prochain boost**
+1. Avant de lancer : vérifier dans l'Espace Pubs qu'**aucune autre campagne** n'est active (≈ 20 % du budget perdu cette fois).
+2. Approvisionner le solde prépayé du **budget total + 1 $** pour éviter l'arrêt en fin de période.
+3. Garder l'objectif « visites du site » + bouton S'inscrire : le coût au clic (0,07 $) est bon pour la RDC.
+4. Lien suivi `https://ecocampus-rdc.com/?src=facebook` dans le bouton, pour mesurer l'origine des inscrits.
+5. Cibler plus étroit (professionnels comptabilité/finance, 22–45 ans, Kinshasa + Lubumbashi + Goma) : le volume de clics
+   est là, il faut maintenant améliorer la conversion en inscrits.
+6. Le pic du 10 déc. (27 380 vues) montre que Meta concentre la diffusion en milieu de campagne : prévoir 5 jours minimum.
+7. La portée organique reste quasi nulle (< 35 vues/post) : alterner une publication boostée par semaine avec les posts
+   gratuits, qui servent surtout à nourrir la Page pour les visiteurs venus de la pub.
