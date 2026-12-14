@@ -361,6 +361,43 @@ export const OBJECTIFS_MODULES = {
     "Raisonner sur le consentement éclairé, le travail des enfants et les générations futures.",
   ],
 
+  // ── Fraude et corruption (après l'Éthique) ──
+  FC1: [
+    "Distinguer la fraude, qui trompe, de la corruption, qui échange un avantage contre l'usage d'une fonction.",
+    "Nommer six pratiques punies par le Code pénal : corruption active et passive, sollicitation, concussion, détournement, trafic d'influence.",
+    "Décrire la mécanique commune : un pouvoir, une demande ou une offre, un avantage indu, un acte et une victime.",
+  ],
+  FC2: [
+    "Situer les infractions de probité dans le Code pénal congolais, articles 145 à 150 g.",
+    "Citer les sept actes de l'article 147 bis et les peines de la corruption simple et aggravée.",
+    "Expliquer la confiscation, la protection des témoins et les engagements internationaux de la RDC.",
+  ],
+  FC3: [
+    "Reconnaître la mendicité corruptive : une demande d'argent pour un service déjà dû.",
+    "Qualifier la demande selon son auteur : sollicitation de l'agent public ou corruption dans le secteur privé.",
+    "Répondre poliment, sans payer ni se mettre en danger, et signaler au bon endroit.",
+  ],
+  FC4: [
+    "Identifier les postes et les processus les plus exposés à la corruption.",
+    "Repérer les signaux d'alerte chez une personne, un fournisseur ou un dossier.",
+    "Construire une cartographie simple des risques avec une matrice probabilité et impact.",
+  ],
+  FC5: [
+    "Expliquer le triangle de la fraude : pression, opportunité et rationalisation.",
+    "Reconnaître les grands schémas de fraude en entreprise et les contrôles qui les arrêtent.",
+    "Citer les infractions des dirigeants en droit OHADA : comptes inexacts, dividendes fictifs, abus de biens sociaux.",
+  ],
+  FC6: [
+    "Décrire les trois étapes du blanchiment : placement, empilement et intégration.",
+    "Présenter les points clés de la loi n° 22/068 de 2022 et le rôle de la CENAREF.",
+    "Repérer une opération suspecte et savoir quand une déclaration de soupçon s'impose.",
+  ],
+  FC7: [
+    "Proposer des contrôles internes qui ferment les occasions de fraude et de corruption.",
+    "Situer les institutions congolaises de contrôle et de lutte contre la corruption.",
+    "Signaler un fait avec méthode : des faits datés, le bon canal et sa propre protection.",
+  ],
+
   // ── SYSCOHADA révisé · Niveau 1 ──
   S1: [
     "Situer l'OHADA, l'AUDCIF de 2017 et les deux systèmes comptables (normal et minimal de trésorerie).",

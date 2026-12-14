@@ -10,7 +10,7 @@ export const GROUPES_APPRENANT = [
   { k: "parcours", ico: "certificate", label: "Mes formations", court: "Formations", vues: [
     ["form", "layout-grid", "Vue d'ensemble"], ["mods", "book-2", "SYSCOHADA · Niveau 1"], ["dcom", "file-invoice", "Documents commerciaux"], ["jrn", "notebook", "SYSCOHADA · Niveau 2"],
     ["fisc", "receipt-tax", "Fiscalité RDC"], ["fin", "chart-pie", "Finance d'entreprise"], ["banq", "building-bank", "Comptabilité bancaire"],
-    ["syc", "building-community", "SYCEBNL"], ["dtrav", "scale", "Droit du travail"], ["ethique", "compass", "Éthique"], ["mines", "pick", "Code minier"], ["ifrs", "world", "IFRS"], ["gest", "building-store", "Administration des entreprises"], ["eduf", "pig-money", "Éducation financière"], ["angl", "language", "Anglais · phrasal verbs"],
+    ["syc", "building-community", "SYCEBNL"], ["dtrav", "scale", "Droit du travail"], ["ethique", "compass", "Éthique"], ["fraude", "shield-x", "Fraude et corruption"], ["mines", "pick", "Code minier"], ["ifrs", "world", "IFRS"], ["gest", "building-store", "Administration des entreprises"], ["eduf", "pig-money", "Éducation financière"], ["angl", "language", "Anglais · phrasal verbs"],
   ] },
   { k: "apprendre", ico: "tools", label: "Ressources", vues: [
     ["ef", "report-money", "Atelier États financiers"], ["cpt", "books", "Guide des comptes"], ["modeles", "file-spreadsheet", "Modèles Excel"], ["audio", "headphones", "Écouter les cours"],
@@ -41,7 +41,7 @@ export const GROUPES_ADMIN = [
   { k: "parc", ico: "route", label: "Parcours métier", court: "Parcours", vues: [
     ["sysn1", "book-2", "SYSCOHADA · Niveau 1"], ["sysn2", "notebook", "SYSCOHADA · Niveau 2"],
     ["ef", "report-money", "États financiers"], ["modeles", "file-spreadsheet", "Modèles Excel"], ["dcom", "file-invoice", "Documents commerciaux"], ["fisc", "receipt-tax", "Code des impôts"], ["fin", "chart-pie", "Finance d'entreprise"],
-    ["syc", "building-community", "SYCEBNL"], ["banq", "building-bank", "Comptabilité bancaire"], ["dtrav", "scale", "Droit du travail"], ["ethique", "compass", "Éthique"], ["mines", "pick", "Code minier"], ["ifrs", "world", "IFRS"], ["gest", "building-store", "Administration des entreprises"], ["eduf", "pig-money", "Éducation financière"], ["angl", "language", "Anglais · phrasal verbs"],
+    ["syc", "building-community", "SYCEBNL"], ["banq", "building-bank", "Comptabilité bancaire"], ["dtrav", "scale", "Droit du travail"], ["ethique", "compass", "Éthique"], ["fraude", "shield-x", "Fraude et corruption"], ["mines", "pick", "Code minier"], ["ifrs", "world", "IFRS"], ["gest", "building-store", "Administration des entreprises"], ["eduf", "pig-money", "Éducation financière"], ["angl", "language", "Anglais · phrasal verbs"],
     ["parcs", "trees", "Parcs de la RDC"],
   ] },
   { k: "ech", ico: "message-circle", label: "Échanges", vues: [
@@ -63,7 +63,7 @@ export const GROUPES_FORMATEUR = [
   { k: "parc", ico: "route", label: "Parcours", vues: [
     ["sysn1", "book-2", "SYSCOHADA · Niveau 1"], ["sysn2", "notebook", "SYSCOHADA · Niveau 2"], ["dcom", "file-invoice", "Documents commerciaux"],
     ["fisc", "receipt-tax", "Code des impôts"], ["fin", "chart-pie", "Finance d'entreprise"], ["syc", "building-community", "SYCEBNL"],
-    ["banq", "building-bank", "Comptabilité bancaire"], ["dtrav", "scale", "Droit du travail"], ["ethique", "compass", "Éthique"], ["mines", "pick", "Code minier"],
+    ["banq", "building-bank", "Comptabilité bancaire"], ["dtrav", "scale", "Droit du travail"], ["ethique", "compass", "Éthique"], ["fraude", "shield-x", "Fraude et corruption"], ["mines", "pick", "Code minier"],
     ["ifrs", "world", "IFRS"], ["gest", "building-store", "Administration des entreprises"], ["eduf", "pig-money", "Éducation financière"], ["angl", "language", "Anglais · phrasal verbs"],
   ] },
   { k: "ress", ico: "tools", label: "Ressources", vues: [

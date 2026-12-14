@@ -108,6 +108,18 @@ export const OBJECTIFS = {
       "Raisonner sur les dilemmes du numérique, de la santé et de l'environnement.",
     ],
   },
+  FRAUDE: {
+    general: "Reconnaître la fraude et les différentes formes de corruption, savoir ce que la loi congolaise en dit, refuser sans se mettre en danger et contribuer à les prévenir dans son service ou son entreprise.",
+    competences: [
+      "Distinguer fraude, corruption active et passive, sollicitation, concussion, détournement et trafic d'influence.",
+      "Situer chaque infraction dans le Code pénal congolais (articles 145 à 150 g) et en indiquer la peine principale.",
+      "Reconnaître la mendicité corruptive, au guichet comme dans une entreprise privée, et y répondre sans se mettre en danger.",
+      "Identifier les postes et les processus les plus exposés et repérer les signaux d'alerte.",
+      "Expliquer le triangle de la fraude et repérer les fraudes comptables, dont les comptes inexacts et l'abus de biens sociaux.",
+      "Décrire les étapes du blanchiment et les obligations de vigilance et de déclaration de la loi de 2022.",
+      "Proposer des contrôles internes simples et signaler un fait de corruption par le bon canal, avec des preuves.",
+    ],
+  },
   MINES: {
     general: "Comprendre le Code minier congolais révisé en 2018 et l'utiliser pour défendre ses droits, conseiller une entreprise ou contrôler l'usage des revenus miniers.",
     competences: [

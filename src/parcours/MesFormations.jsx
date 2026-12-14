@@ -32,6 +32,8 @@ export const FORMATIONS = [
     resume: "Le Code du travail et la réforme de 2016 : contrats, essai, discipline, maternité, temps de travail, congés, préavis, licenciement et recours." },
   { id: "ETHIQ", ico: "compass", col: "#B91C1C", niveau: "Tous publics", libre: "ET1",
     resume: "Quatre niveaux, de la vie quotidienne au bien commun : méthode, grandes théories, corruption et conflits d'intérêts, éthique du comptable, lancement d'alerte, redevabilité, numérique et environnement, avec caricatures et cas pratiques." },
+  { id: "FRAUDE", ico: "shield-x", col: "#9A3412", niveau: "Tous publics", libre: "FC1",
+    resume: "Quatre niveaux, après l'Éthique : fraude, corruption, concussion et trafic d'influence selon le Code pénal, la mendicité corruptive au guichet comme au supermarché, postes exposés, fraude en entreprise, blanchiment et signalement, avec caricatures et cas pratiques." },
   { id: "MINES", ico: "pick", col: "#92400E", niveau: "Tous publics", libre: "MI1",
     resume: "Le Code minier révisé en 2018 : propriété du sous-sol, permis et parts de l'État, artisanal et traçabilité, redevance et superprofits, communautés, environnement et transparence, avec caricatures animées." },
   { id: "GEST", ico: "building-store", col: "#0E7490", niveau: "Tous publics", libre: "AE1",
