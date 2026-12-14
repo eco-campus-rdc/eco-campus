@@ -75,6 +75,14 @@ const ETH = [
   ["ET7", "Éthique publique et redevabilité"], ["ET8", "Dilemmes de notre temps : numérique, santé, environnement"],
 ];
 const cleEth = id => `ET-${id}`;
+// Modules Fraude et corruption, 4 niveaux, après l'Éthique (aligné sur src/fraude/modules — vérifié par les tests)
+const FC = [
+  ["FC1", "Fraude et corruption : de quoi parle-t-on ?"], ["FC2", "Ce que dit la loi : le Code pénal et les conventions"],
+  ["FC3", "La mendicité corruptive : quand on vous tend la main"], ["FC4", "L'exposition à la corruption : postes, processus et signaux d'alerte"],
+  ["FC5", "La fraude en entreprise : du triangle de la fraude aux comptes inexacts"], ["FC6", "Corruption et blanchiment : suivre l'argent"],
+  ["FC7", "Prévenir et signaler : contrôle interne, institutions et alerte"],
+];
+const cleFc = id => `FC-${id}`;
 // Modules du Code minier (loi n° 007/2002 modifiée par la loi n° 18/001 de 2018 ; aligné sur src/mines/modules — vérifié par les tests)
 const MIN = [
   ["MI1", "Le cadre : à qui appartiennent les mines ?"], ["MI2", "Les droits miniers : du permis de recherches au permis d'exploitation"],
@@ -139,6 +147,7 @@ const EXAMENS = {
   EDUF: { cle: "EF-FINAL", nbQ: 30, heures: 1, vue: "eduf", progressif: true },
   DTRAV: { cle: "DT-FINAL", nbQ: 30, heures: 1, vue: "dtrav", progressif: true },
   ETHIQ: { cle: "ET-FINAL", nbQ: 30, heures: 1, vue: "ethique", progressif: true },
+  FRAUDE: { cle: "FC-FINAL", nbQ: 30, heures: 1, vue: "fraude", progressif: true },
   MINES: { cle: "MI-FINAL", nbQ: 30, heures: 1, vue: "mines", progressif: true },
   IFRS: { cle: "IF-FINAL", nbQ: 30, heures: 1, vue: "ifrs", progressif: true },
   COMM: { cle: "DC-FINAL", nbQ: 30, heures: 1, vue: "dcom", progressif: true },
@@ -165,6 +174,8 @@ const PARCOURS = [
     description: "Les 6 modules de droit du travail congolais (cadre et réforme de 2016, contrat et période d'essai, exécution, maladie et maternité, temps de travail, salaire et congés, préavis et fin du contrat, conciliation, tribunal et syndicats), avec un simulateur de préavis, et l'examen final de 30 questions, coefficient 2." },
   { id: "ETHIQ", titre: "Questions et dilemmes éthiques — de la vie quotidienne au bien commun", court: "Éthique", certificat: true,
     description: "Les 8 modules d'éthique en 4 niveaux (facile : bases et méthode ; moyen : théories, argent et conflits d'intérêts ; difficile : éthique du comptable, confidentialité et lancement d'alerte ; très avancé : éthique publique et redevabilité, dilemmes du numérique, de la santé et de l'environnement), avec caricatures et cas pratiques, et l'examen final de 30 questions, coefficient 2." },
+  { id: "FRAUDE", titre: "Fraude et corruption — comprendre, reconnaître, refuser", court: "Fraude et corruption", certificat: true,
+    description: "Les 7 modules sur la fraude et la corruption en 4 niveaux (facile : les mots justes ; moyen : le Code pénal et les conventions, la mendicité corruptive ; difficile : postes exposés et signaux d'alerte, fraude en entreprise et comptes inexacts ; très avancé : blanchiment, prévention, institutions et signalement), avec caricatures et cas pratiques, et l'examen final de 30 questions, coefficient 2." },
   { id: "MINES", titre: "Le Code minier expliqué — loi n° 007/2002 révisée en 2018", court: "Code minier", certificat: true,
     description: "Les 6 modules du Code minier congolais (propriété du sous-sol et acteurs, droits miniers et parts de l'État, exploitation artisanale et traçabilité, redevance, impôts et superprofits, communautés, environnement et droits humains, transparence et contenu local), avec caricatures animées, un simulateur de redevance et l'examen final de 30 questions, coefficient 2." },
   { id: "IFRS", titre: "Les IFRS expliquées — normes internationales, orientées banque", court: "IFRS", certificat: true,
@@ -205,6 +216,7 @@ function elementsBase(id, modules) {
   if (id === "GEST") return GES.map(([f, t]) => ({ cle: cleAe(f), titre: `${f} · ${t}`, heures: 1.5, evalue: true }));
   if (id === "COMM") return DOC.map(([f, t]) => ({ cle: cleDc(f), titre: `${f} · ${t}`, heures: 1.5, evalue: true }));
   if (id === "MINES") return MIN.map(([f, t]) => ({ cle: cleMin(f), titre: `${f} · ${t}`, heures: 1.5, evalue: true }));
+  if (id === "FRAUDE") return FC.map(([f, t]) => ({ cle: cleFc(f), titre: `${f} · ${t}`, heures: 1, evalue: true }));
   if (id === "ETHIQ") return ETH.map(([f, t]) => ({ cle: cleEth(f), titre: `${f} · ${t}`, heures: 1, evalue: true }));
   if (id === "EDUF") return EF.map(([f, t]) => ({ cle: cleEf(f), titre: `${f} · ${t}`, heures: 1, evalue: true }));
   if (id === "SYCEBNL") return SYC.map(([f, t]) => ({ cle: cleSyc(f), titre: `${f} · ${t}`, heures: 1.5, evalue: true }));
@@ -294,4 +306,4 @@ function numeroAttestation(alea = Math.random, annee = new Date().getFullYear())
 }
 const numeroValide = n => /^EC-\d{4}-[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{6}$/.test(String(n || ""));
 
-module.exports = { SEUIL_ELEMENT, SEUIL_MOYENNE, SIGNATAIRE, ORGANISME, FISC, FIN, SYC, BQ, cleBq, EF, cleEf, DT, cleDt, ETH, cleEth, MIN, cleMin, IFRS, cleIfrs, DOC, cleDc, GES, cleAe, ANG, cleAng, SYS1, cleSys1, CLE_FINAL_SYC, COEF_FINAL_SYC, COEF_FINAL, EXAMENS, cleSyc, etatSyc, etatParcours, verrouCpt, PARCOURS, elementsBase, elementsParcours, evaluer, mention, numeroAttestation, numeroValide, modulesActifs };
+module.exports = { SEUIL_ELEMENT, SEUIL_MOYENNE, SIGNATAIRE, ORGANISME, FISC, FIN, SYC, BQ, cleBq, EF, cleEf, DT, cleDt, ETH, cleEth, FC, cleFc, MIN, cleMin, IFRS, cleIfrs, DOC, cleDc, GES, cleAe, ANG, cleAng, SYS1, cleSys1, CLE_FINAL_SYC, COEF_FINAL_SYC, COEF_FINAL, EXAMENS, cleSyc, etatSyc, etatParcours, verrouCpt, PARCOURS, elementsBase, elementsParcours, evaluer, mention, numeroAttestation, numeroValide, modulesActifs };

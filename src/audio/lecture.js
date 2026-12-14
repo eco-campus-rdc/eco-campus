@@ -171,6 +171,11 @@ export function texteModuleEthique(mod) {
   return segments([point(`Éthique, module ${String(mod.id).replace(/^ET/, "")}. ${mod.titre}`), ...(mod.narration || []).map(point)]);
 }
 
+// ── Module Fraude et corruption (src/fraude/modules.js) : narration écrite pour l'oral
+export function texteModuleFraude(mod) {
+  return segments([point(`Fraude et corruption, module ${String(mod.id).replace(/^FC/, "")}. ${mod.titre}`), ...(mod.narration || []).map(point)]);
+}
+
 // ── Module SYSCOHADA niveau 1 (src/syscohada/modules.js) : narration écrite pour l'oral
 export function texteModuleSys1(mod) {
   return segments([point(`SYSCOHADA, module ${String(mod.id).replace(/^S/, "")}. ${mod.titre}`), ...(mod.narration || []).map(point)]);
