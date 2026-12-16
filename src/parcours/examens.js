@@ -4,6 +4,7 @@
 // - SYS-N1 : banque dédiée aux fondamentaux du SYSCOHADA révisé (c = comptes cités, vérifiés dans le plan par les tests) ;
 // - SYS-N2 : examen pratique « quelle écriture ? » construit à partir des écritures types du guide des comptes ;
 // - SYCEBNL : banque dédiée (src/sycebnl/examen.js) ;
+// - RECOUV : banque formée des QCM des 6 modules Recouvrement des créances et sûretés OHADA ;
 // - EDUF : banque formée des QCM des 8 modules d'éducation financière ;
 // - DTRAV : banque formée des QCM des 6 modules de droit du travail ;
 // - ETHIQ : banque formée des QCM des 8 modules d'éthique (tous les niveaux) ;
@@ -18,6 +19,7 @@ import { MODULES_FIN } from "../finance/modules";
 import { EXAMEN_SYC } from "../sycebnl/examen";
 import { BANQUE_BQ } from "../banque/examen";
 import { MODULES_EDUF } from "../eduf/modules";
+import { MODULES_RECOUV } from "../recouvrement/modules";
 import { MODULES_DT } from "../travail/modules";
 import { MODULES_ETH } from "../ethique/modules";
 import { MODULES_FRAUDE } from "../fraude/modules";
@@ -121,6 +123,7 @@ export const EXAMENS_FINAUX = {
   "SYS-N2": { titre: "Examen final SYSCOHADA — Niveau 2 : passer les écritures", col: "#1D4ED8", charger: chargerBanqueSys2 },
   FIN: { titre: "Examen final — Finance d'entreprise", col: "#B7791F", charger: () => avecModule(MODULES_FIN) },
   BANQUE: { titre: "Examen final — Comptabilité bancaire (GCEC)", col: "#0A2A5C", charger: () => BANQUE_BQ },
+  RECOUV: { titre: "Examen final — Recouvrement des créances et sûretés OHADA", col: "#0F766E", charger: () => avecModule(MODULES_RECOUV) },
   SYCEBNL: { titre: EXAMEN_SYC.titre, col: EXAMEN_SYC.col, charger: () => EXAMEN_SYC.qcm },
   EDUF: { titre: "Examen final — Éducation financière", col: "#15803D", charger: () => avecModule(MODULES_EDUF) },
   DTRAV: { titre: "Examen final — Droit du travail en RDC", col: "#7C3AED", charger: () => avecModule(MODULES_DT) },

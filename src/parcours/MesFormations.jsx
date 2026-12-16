@@ -24,6 +24,8 @@ export const FORMATIONS = [
     resume: "Coût du capital, investissement, financement, évaluation, change USD/CDF et affectation du résultat OHADA." },
   { id: "BANQUE", ico: "building-bank", col: "#0F766E", niveau: "Spécialisation", libre: "B1",
     resume: "Le Guide comptable de la BCC : dépôts, crédits, compensation, devises, créances en souffrance, états financiers et analyse d'une banque." },
+  { id: "RECOUV", ico: "gavel", col: "#0F766E", niveau: "Spécialisation", libre: "RC1",
+    resume: "Quatre niveaux, après la Banque : relances et mise en demeure, titre exécutoire et injonction de payer selon l'Acte uniforme révisé en 2023, saisies sur comptes et mobile money, sûretés, puis un dossier complet avec ses écritures SYSCOHADA, avec caricatures et cas pratiques." },
   { id: "SYCEBNL", ico: "building-community", col: "#0F766E", niveau: "Spécialisation", libre: "SB1",
     resume: "Associations, ONG, fondations, églises : dotations, fonds affectés, bailleurs, bénévolat et analyse financière." },
   { id: "IFRS", ico: "world", col: "#0F766E", niveau: "Spécialisation", libre: "IF1",

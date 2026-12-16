@@ -5,7 +5,7 @@ const etape = (id, user, mods = []) => prochaineEtape(id, etatParcours(id, mods,
 const tous = p => Object.fromEntries(FISC.map(([f]) => [`FISC-${f}`, { pct: p }]));
 
 test("les 14 formations, dans l'ordre conseillé, correspondent aux parcours certifiants", () => {
-  expect(FORMATIONS.map(f => f.id)).toEqual(["SYS-N1", "COMM", "SYS-N2", "FISC", "FIN", "BANQUE", "SYCEBNL", "IFRS", "DTRAV", "ETHIQ", "FRAUDE", "MINES", "GEST", "EDUF", "ANG"]);
+  expect(FORMATIONS.map(f => f.id)).toEqual(["SYS-N1", "COMM", "SYS-N2", "FISC", "FIN", "BANQUE", "RECOUV", "SYCEBNL", "IFRS", "DTRAV", "ETHIQ", "FRAUDE", "MINES", "GEST", "EDUF", "ANG"]);
   expect(new Set(FORMATIONS.map(f => f.id))).toEqual(new Set(PARCOURS.map(p => p.id)));
 });
 

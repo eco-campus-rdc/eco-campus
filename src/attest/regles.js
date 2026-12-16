@@ -53,6 +53,16 @@ const BQ = [
   ["B11", "Agios, escompte et conditions de banque"], ["B12", "Affacturage, crédit-bail, commerce extérieur et garanties"],
 ];
 const cleBq = id => `BQ-${id}`;
+// Modules Recouvrement des créances et sûretés OHADA, 4 niveaux, après la Banque (aligné sur src/recouvrement/modules — vérifié par les tests)
+const RC = [
+  ["RC1", "Le recouvrement amiable : du suivi des créances à la mise en demeure"],
+  ["RC2", "Le cadre OHADA de l'exécution : titre exécutoire, huissier et Acte uniforme de 2023"],
+  ["RC3", "L'injonction de payer pas à pas (et l'injonction de délivrer ou de restituer)"],
+  ["RC4", "Les saisies : conservatoires et d'exécution, du compte bancaire au mobile money"],
+  ["RC5", "Les sûretés : ce que vérifie un banquier avant de prêter"],
+  ["RC6", "Cas de synthèse : un impayé, de la relance à l'encaissement"],
+];
+const cleRc = id => `RC-${id}`;
 // Modules d'éducation financière (grand public ; aligné sur src/eduf/modules — vérifié par les tests)
 const EF = [
   ["EF1", "Mon argent, mon budget"], ["EF2", "Épargner, même avec peu"], ["EF3", "Banque et Mobile Money : utiliser les services financiers"],
@@ -144,6 +154,7 @@ const EXAMENS = {
   FIN: { cle: "FIN-FINAL", nbQ: 30, heures: 1, vue: "fin", progressif: true },
   SYCEBNL: { cle: CLE_FINAL_SYC, nbQ: 30, heures: 1, vue: "syc", progressif: true },
   BANQUE: { cle: "BQ-FINAL", nbQ: 30, heures: 1, vue: "banq", progressif: true },
+  RECOUV: { cle: "RC-FINAL", nbQ: 30, heures: 1, vue: "recouv", progressif: true },
   EDUF: { cle: "EF-FINAL", nbQ: 30, heures: 1, vue: "eduf", progressif: true },
   DTRAV: { cle: "DT-FINAL", nbQ: 30, heures: 1, vue: "dtrav", progressif: true },
   ETHIQ: { cle: "ET-FINAL", nbQ: 30, heures: 1, vue: "ethique", progressif: true },
@@ -168,6 +179,8 @@ const PARCOURS = [
     description: "Les 8 modules du SYCEBNL (cadre, bases et contrôle interne, plan de comptes, charges et avances, ressources propres, fonds affectés et projets, actifs et trésorerie, clôture et analyse financière) et l'examen final de 30 questions, coefficient 2." },
   { id: "BANQUE", titre: "Comptabilité bancaire en RDC — Guide comptable des établissements de crédit (BCC)", court: "Comptabilité bancaire", certificat: true,
     description: "Les 12 modules de comptabilité bancaire selon le GCEC de la Banque Centrale du Congo (cadre, plan de comptes, clientèle, paiements et compensation, trésorerie et BCC, titres, devises et hors-bilan, créances en souffrance, soldes de gestion et reporting, états financiers, analyse financière, agios et escompte, financements spécialisés et garanties) et l'examen final de 30 questions, coefficient 2." },
+  { id: "RECOUV", titre: "Recouvrement des créances et sûretés OHADA — de la relance à l'encaissement", court: "Recouvrement des créances", certificat: true,
+    description: "Les 6 modules de recouvrement en 4 niveaux (facile : relances, balance âgée et mise en demeure ; moyen : titre exécutoire et Acte uniforme révisé de 2023, injonction de payer pas à pas ; difficile : saisies sur comptes bancaires, mobile money et meubles, sûretés de l'Acte uniforme de 2010 ; très avancé : un dossier complet avec toutes les écritures SYSCOHADA), avec caricatures et cas pratiques, et l'examen final de 30 questions, coefficient 2." },
   { id: "EDUF", titre: "Éducation financière — Bien gérer son argent en RDC", court: "Éducation financière", certificat: true,
     description: "Les 8 modules d'éducation financière (budget, épargne, banque et Mobile Money, crédit, monnaies et inflation, assurances et arnaques, investissement, préparation de l'avenir), avec simulateurs, et l'examen final de 30 questions, coefficient 2." },
   { id: "DTRAV", titre: "Droit du travail en RDC — Code du travail et réforme de 2016", court: "Droit du travail", certificat: true,
@@ -204,6 +217,7 @@ function elementsBase(id, modules) {
   if (id === "FIN") return FIN.map(([f, t]) => ({ cle: `FIN-${f}`, titre: `${f} · ${t}`, heures: 2, evalue: true }));
   // 1 h 30 par module (leçon, audio, QCM)
   if (id === "BANQUE") return BQ.map(([f, t]) => ({ cle: cleBq(f), titre: `${f} · ${t}`, heures: 1.5, evalue: true }));
+  if (id === "RECOUV") return RC.map(([f, t]) => ({ cle: cleRc(f), titre: `${f} · ${t}`, heures: 1, evalue: true }));
   // 1 h par module (leçon, simulateur, audio, QCM)
   // 1 h 30 par module (leçon, simulateur de préavis, audio, QCM)
   if (id === "DTRAV") return DT.map(([f, t]) => ({ cle: cleDt(f), titre: `${f} · ${t}`, heures: 1.5, evalue: true }));
@@ -306,4 +320,4 @@ function numeroAttestation(alea = Math.random, annee = new Date().getFullYear())
 }
 const numeroValide = n => /^EC-\d{4}-[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{6}$/.test(String(n || ""));
 
-module.exports = { SEUIL_ELEMENT, SEUIL_MOYENNE, SIGNATAIRE, ORGANISME, FISC, FIN, SYC, BQ, cleBq, EF, cleEf, DT, cleDt, ETH, cleEth, FC, cleFc, MIN, cleMin, IFRS, cleIfrs, DOC, cleDc, GES, cleAe, ANG, cleAng, SYS1, cleSys1, CLE_FINAL_SYC, COEF_FINAL_SYC, COEF_FINAL, EXAMENS, cleSyc, etatSyc, etatParcours, verrouCpt, PARCOURS, elementsBase, elementsParcours, evaluer, mention, numeroAttestation, numeroValide, modulesActifs };
+module.exports = { SEUIL_ELEMENT, SEUIL_MOYENNE, SIGNATAIRE, ORGANISME, FISC, FIN, SYC, BQ, cleBq, RC, cleRc, EF, cleEf, DT, cleDt, ETH, cleEth, FC, cleFc, MIN, cleMin, IFRS, cleIfrs, DOC, cleDc, GES, cleAe, ANG, cleAng, SYS1, cleSys1, CLE_FINAL_SYC, COEF_FINAL_SYC, COEF_FINAL, EXAMENS, cleSyc, etatSyc, etatParcours, verrouCpt, PARCOURS, elementsBase, elementsParcours, evaluer, mention, numeroAttestation, numeroValide, modulesActifs };

@@ -82,7 +82,19 @@ export const OBJECTIFS = {
       "Produire les soldes de gestion, les états financiers et le reporting destiné à la BCC.",
       "Analyser la rentabilité, le risque, la liquidité et la solvabilité d'une banque.",
     ],
+  },  RECOUV: {
+    general: "Recouvrer une créance impayée de la relance amiable jusqu'à l'encaissement, en utilisant les procédures et les sûretés du droit OHADA et en tenant la comptabilité SYSCOHADA de chaque étape.",
+    competences: [
+      "Suivre ses clients avec une balance âgée et organiser des relances écrites jusqu'à la mise en demeure.",
+      "Expliquer ce qu'est un titre exécutoire et les apports de l'Acte uniforme révisé le 17 octobre 2023.",
+      "Conduire une injonction de payer, de la requête à la formule exécutoire, en respectant les délais.",
+      "Choisir la saisie adaptée, sur un compte bancaire, un portefeuille de mobile money ou des meubles, et en suivre les étapes.",
+      "Distinguer les sûretés personnelles et réelles de l'Acte uniforme de 2010 et les faire jouer à bon escient.",
+      "Comptabiliser créances douteuses, dépréciations, frais, encaissements et pertes selon le SYSCOHADA révisé.",
+      "Mener un dossier complet de recouvrement et en tirer un bilan chiffré.",
+    ],
   },
+
   EDUF: {
     general: "Gérer son argent au quotidien et préparer son avenir en RDC, en évitant les pièges les plus courants.",
     competences: [

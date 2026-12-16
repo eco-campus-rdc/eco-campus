@@ -2,6 +2,7 @@ import React from"react";
 import{Perso,PEAUX,ENCRE,VieContext,geste}from"./Perso";
 import{Bulle,Bureau,Enveloppe,Billets}from"./Decor";
 import{SCENES_FRAUDE}from"../fraude/Scenes";
+import{SCENES_RECOUVREMENT}from"../recouvrement/Scenes";
 // Texte avec **gras** (défini ici : CodeImpots.jsx importe ce fichier, on évite l'import circulaire)
 const T=({t})=>{const p=String(t||"").split("**");return <>{p.map((x,i)=>i%2?<b key={i}>{x}</b>:<React.Fragment key={i}>{x}</React.Fragment>)}</>;};
 
@@ -110,7 +111,7 @@ const SCENES={
 };
 
 export function Caricature({K,scene,legende}){
-  const S=SCENES[scene]||SCENES_FRAUDE[scene]; // Éthique, puis Fraude et corruption
+  const S=SCENES[scene]||SCENES_FRAUDE[scene]||SCENES_RECOUVREMENT[scene]; // Éthique, Fraude et corruption, puis Recouvrement
   if(!S)return null;
   return <figure style={{margin:0}}>
     <svg viewBox="0 0 320 200" width="100%" role="img" aria-label={`Caricature : ${legende||scene}`} style={{display:"block",maxWidth:560,margin:"0 auto",borderRadius:14,border:`2px solid ${ENCRE}`,fontFamily:"'Outfit',sans-serif"}}><S/></svg>
