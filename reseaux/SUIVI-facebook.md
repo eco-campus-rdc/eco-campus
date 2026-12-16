@@ -121,3 +121,17 @@ Abonnés : 3 → **9**. Publications non boostées de la semaine : 9 à 32 vues 
 6. Le pic du 10 déc. (27 380 vues) montre que Meta concentre la diffusion en milieu de campagne : prévoir 5 jours minimum.
 7. La portée organique reste quasi nulle (< 35 vues/post) : alterner une publication boostée par semaine avec les posts
    gratuits, qui servent surtout à nourrir la Page pour les visiteurs venus de la pub.
+
+## 16 décembre 2026 : offre « 2 semaines d'accès » et nouveau boost (en préparation)
+Objectif de Gédéon : passer d'environ 170 inscrits à au moins 200.
+- **Offre** : 14 jours d'accès complet pour toute inscription du 17 au 31 décembre inclus (Administration › Essai et parrainage ›
+  Offre limitée). Les comptes créés pendant l'offre gardent leurs 14 jours après le 31. L'offre s'affiche sur l'accueil et à l'inscription.
+  Une campagne « Offrir l'essai aux inscrits actuels » lancée pendant l'offre donne aussi 14 jours (option, à décider par Gédéon).
+- **Publication** : visuel `eco-campus-post-offre-2-semaines.png`, texte `post-offre-2-semaines-texte.md`.
+  Rien n'est publié sans l'accord de Gédéon sur ce texte.
+- **Boost proposé** (payé par Gédéon dans Meta) : objectif « visites du site », bouton S'inscrire →
+  `https://ecocampus-rdc.com/?src=facebook`, 5 $/jour × 7 jours (17–23 déc.) = 35 $, solde prépayé 36 $.
+  Audience : RDC (Kinshasa + Lubumbashi + Goma), 20–45 ans, centres d'intérêt comptabilité, finance, banque, fiscalité, études supérieures.
+  Avant de lancer : vérifier qu'aucune autre campagne n'est active.
+- **Estimation** (base 8–13 déc. : 0,073 $ par clic sur le lien) : 400 à 480 clics ; avec 6 à 8 % de clics transformés en inscriptions,
+  25 à 40 inscrits. Estimation seulement : Meta ne garantit ni la portée ni les clics, surtout pendant les fêtes.

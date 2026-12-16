@@ -46,7 +46,7 @@ import{BandeauEssai,FinEssai,CarteParrainage}from"./essai/BandeauEssai";
 import MesFilleuls from"./essai/MesFilleuls";
 import{etapeAcces,suiviCode,normaliserCode}from"./acces/suiviCode";
 import CodePret from"./acces/CodePret";
-import{etatEssai,parrainDepuisUrl}from"./essai/essai";
+import{etatEssai,parrainDepuisUrl,offreOuverte}from"./essai/essai";
 import{retenirOrigine,origineRetenue,oublierOrigine,libelleOrigine}from"./inscriptions/origine";
 import NouveauxInscrits from"./admin/NouveauxInscrits";
 import LogoAnime from"./chargement/LogoAnime";
@@ -1190,7 +1190,8 @@ function ThemePicker({open,onClose}){
 // ── LANDING PAGE ─────────────────────────────────────────────────────────────
 function LandingPage({onLogin,onInscrire}){
   const K=useK();const{mob}=useW();const{tid}=useContext(Ctx);
-  return <Landing K={K} mob={mob} onLogin={onLogin} onInscrire={onInscrire} logo={LOGO} logoClair={LOGO_CLAIR} sombre={["dark","blue","green","purple"].includes(tid)}/>;
+  const offre=offreOuverte(useConfigEssai(db)); // offre limitée (config/essai, lisible sans compte)
+  return <Landing K={K} mob={mob} onLogin={onLogin} onInscrire={onInscrire} logo={LOGO} logoClair={LOGO_CLAIR} sombre={["dark","blue","green","purple"].includes(tid)} offre={offre}/>;
 }
 
 // ── ONBOARDING ────────────────────────────────────────────────────────────────
@@ -2730,6 +2731,7 @@ const envoyerLienDoublon=(nom,mail,lien)=>appelDoublon({nom,mail,lien});
 
 function Auth({onL,init="l"}){
   const K=useK();const{mob}=useW();
+  const offreAuth=offreOuverte(useConfigEssai(db)); // offre limitée affichée à l'inscription
   const[tab,sT]=useState(init),[err,sE]=useState(""),[ok,sO]=useState(""),[busy,sB]=useState(false),[step,sS]=useState(1);
   const[consent,sConsent]=useState(false),[showPrivacy,sShowPrivacy]=useState(false),[needConsent,sNeedConsent]=useState(false);
   const[socialPret,sSocialPret]=useState(false);
@@ -2912,7 +2914,7 @@ function Auth({onL,init="l"}){
         </div>
         <div style={{background:K.card,border:`1px solid ${K.b1}`,boxShadow:K.sh,borderRadius:16,padding:mob?"17px 15px":"21px 19px",boxShadow:"0 20px 55px rgba(0,0,0,.3)"}}>
           {step===1&&<div style={{display:"flex",background:K.bg,borderRadius:9,padding:3,marginBottom:17,gap:2}}>{[["l","Connexion"],["r","Inscription"]].map(([k,l])=><button key={k} onClick={()=>sw(k)} className="bt" style={{flex:1,padding:"9px",borderRadius:7,border:"none",fontWeight:700,fontSize:14,fontFamily:"'Outfit',sans-serif",cursor:"pointer",background:tab===k?K.c2:"transparent",color:tab===k?K.t1:K.t3,minHeight:38}}>{l}</button>)}</div>}
-          <div style={{marginBottom:15}}><div style={{fontSize:15,fontWeight:800,color:K.t1,marginBottom:3}}>{step===2?"🔐 Code d'activation":tab==="l"?"Bon retour 👋":"Créer un compte"}</div><div style={{fontSize:13,color:K.t3,lineHeight:1.5}}>{step===2?"Code reçu de l'administrateur":tab==="l"?"Accédez à votre formation":"Inscription gratuite · essai complet offert"}</div>
+          <div style={{marginBottom:15}}><div style={{fontSize:15,fontWeight:800,color:K.t1,marginBottom:3}}>{step===2?"🔐 Code d'activation":tab==="l"?"Bon retour 👋":"Créer un compte"}</div><div style={{fontSize:13,color:K.t3,lineHeight:1.5}}>{step===2?"Code reçu de l'administrateur":tab==="l"?"Accédez à votre formation":offreAuth?`Inscription gratuite · ${offreAuth.jours} jours d'accès complet offerts`:"Inscription gratuite · essai complet offert"}</div>
             {step!==2&&tab==="r"&&parrainRetenu(null)&&<div style={{marginTop:8,background:K.emBg,border:`1px solid ${K.emBd}`,borderRadius:10,padding:"8px 11px",fontSize:12.5,fontWeight:700,color:K.em,lineHeight:1.45}}>🎁 Vous êtes invité par un ami : votre essai complet est prolongé.</div>}</div>
           {step===2&&<Inp lb="Mot de passe" rf={rP} type="password" ph="Le même qu'à l'inscription" ok={hk}/>}
           {step===2&&<Inp lb="Code d'activation" rf={rC} ph="EC-XXXXXXXX ou OF-XXXXXXXX" mono note="Code d'accès ou code offert reçu d'Éco-Campus" ok={hk}/>}

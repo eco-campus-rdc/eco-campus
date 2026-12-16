@@ -8,6 +8,9 @@ import{CONTACT_EMAIL}from"../site";
 // Présente le catalogue réel : les parcours certifiants (mêmes données que « Mes formations » et les certificats),
 // le chemin vers le certificat (seuils de regles.js) et les outils de l'application. Aucun chiffre n'est écrit en dur.
 
+// Dernier jour de l'offre limitée (« au » est le lendemain à 0 h, heure de Kinshasa)
+export const finOffre=o=>new Date(Date.parse(o.au)-1).toLocaleDateString("fr-FR",{day:"numeric",month:"long",timeZone:"Africa/Kinshasa"});
+
 const NAVY="#0A2A5C",BLEU="#1E4FA3",ROUGE="#A3122A",OR="#F2A93B";
 const SERIF="'Fraunces',serif",SANS="'Outfit',sans-serif";
 
@@ -32,7 +35,7 @@ const OUTILS=[
 ];
 const PUBLICS=[["users","Grand public"],["school","Étudiants"],["calculator","Comptables et auditeurs"],["building-store","Entrepreneurs"],["user-search","Chercheurs d'emploi"],["building-community","ONG et associations"]];
 
-export default function Landing({K,mob,onLogin,onInscrire=onLogin,logo,logoClair,sombre}){
+export default function Landing({K,mob,onLogin,onInscrire=onLogin,logo,logoClair,sombre,offre}){
   const[scrolled,setScrolled]=useState(false);
   useEffect(()=>{const h=()=>setScrolled(window.scrollY>40);window.addEventListener("scroll",h,{passive:true});return()=>window.removeEventListener("scroll",h);},[]);
   const cat=catalogue();
@@ -65,6 +68,11 @@ export default function Landing({K,mob,onLogin,onInscrire=onLogin,logo,logoClair
       <i className="ti ti-certificate" style={{position:"absolute",right:mob?-40:-30,bottom:mob?-50:-70,fontSize:mob?220:380,opacity:.06,pointerEvents:"none"}}/>
       <div style={{...large,display:"grid",gridTemplateColumns:mob?"1fr":"1.15fr .85fr",gap:mob?30:48,alignItems:"center",position:"relative"}}>
         <div style={{animation:"up .5s ease"}}>
+          {offre&&<button onClick={onInscrire} className="bt" style={{display:"flex",alignItems:"center",gap:12,width:"100%",textAlign:"left",background:"rgba(242,169,59,.16)",border:`2px dashed ${OR}`,borderRadius:16,padding:mob?"12px 14px":"14px 18px",marginBottom:18,color:"#fff",cursor:"pointer",fontFamily:SANS}}>
+            <i className="ti ti-gift" style={{fontSize:mob?30:36,color:OR,flexShrink:0}}/>
+            <span><span style={{display:"block",fontWeight:900,fontSize:mob?16:18,color:OR}}>Offre : {offre.jours} jours d'accès complet offerts</span>
+              <span style={{display:"block",fontSize:mob?13.5:14.5,opacity:.92,lineHeight:1.45}}>Pour toute inscription jusqu'au {finOffre(offre)} inclus. Tous les parcours, examens et cours audio ouverts.</span></span>
+          </button>}
           <div style={{display:"inline-flex",alignItems:"center",gap:8,background:"rgba(255,255,255,.12)",border:"1px solid rgba(255,255,255,.22)",borderRadius:99,padding:"6px 14px",marginBottom:18,fontSize:13,fontWeight:700}}>
             <span style={{width:7,height:7,borderRadius:"50%",background:OR,display:"inline-block"}}/>Formations certifiantes · RDC et espace OHADA
           </div>

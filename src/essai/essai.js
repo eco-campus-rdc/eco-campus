@@ -7,9 +7,9 @@
 // l'administrateur offre cfg.recompenseJours (30) jours d'accès au parrain.
 
 // Règles de l'essai (durées, date d'inscription, état de l'essai) : src/essai/reglesEssai.js, partagé avec le serveur
-import { ESSAI_DEFAUT, JOUR, lireConfigEssai, dateEnMs, etatEssai } from "./reglesEssai";
+import { ESSAI_DEFAUT, JOUR, lireConfigEssai, offreOuverte, dateEnMs, etatEssai } from "./reglesEssai";
 import { SITE_URL } from "../site";
-export { ESSAI_DEFAUT, lireConfigEssai, dateEnMs, etatEssai };
+export { ESSAI_DEFAUT, lireConfigEssai, offreOuverte, dateEnMs, etatEssai };
 
 // ── Parrainage ──
 export const UID_VALIDE = /^[A-Za-z0-9]{20,40}$/;
