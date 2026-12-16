@@ -133,6 +133,7 @@ Objectif de Gédéon : passer d'environ 170 inscrits à au moins 200.
 - **Boost** (budget fixé par Gédéon : 10 $, payé par lui dans Meta) : objectif « visites du site », bouton S'inscrire →
   `https://ecocampus-rdc.com/?src=facebook`, 2 $/jour × 5 jours (17–21 déc.), solde prépayé 11 $.
   Audience : RDC (Kinshasa + Lubumbashi + Goma), 20–45 ans, centres d'intérêt comptabilité, finance, banque, fiscalité, études supérieures.
+  Placements : Facebook seulement (Instagram et Messenger décochés), choix de Gédéon le 16 déc.
   Avant de lancer : vérifier qu'aucune autre campagne n'est active.
 - **Estimation** (base 8–13 déc. : 0,073 $ par clic sur le lien) : 120 à 140 clics ; avec 6 à 8 % de clics transformés en inscriptions,
   8 à 12 nouveaux inscrits. Le reste vers 200 dépend du partage (WhatsApp, parrainage). Estimation seulement : Meta ne garantit
