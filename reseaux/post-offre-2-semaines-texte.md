@@ -2,6 +2,8 @@
 
 Du 17 au 31 décembre, créez votre compte gratuitement : tout Éco-Campus RDC s'ouvre pendant 14 jours, sur votre téléphone.
 
+🔓 Déjà inscrit ? Reconnectez-vous : vos 14 jours d'accès complet s'ouvrent aussi à partir du 17 décembre.
+
 ✅ 16 parcours : SYSCOHADA, fiscalité congolaise, finance, banque, IFRS, droit du travail…
 ✅ NOUVEAU : Recouvrement des créances OHADA (injonction de payer, saisies, sûretés)
 ✅ Plus de 100 modules avec quiz, cas pratiques et examens finaux

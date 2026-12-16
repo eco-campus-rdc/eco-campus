@@ -24,7 +24,7 @@ export default function AdminEssai({K,mob,db,users}){
   const cfg=useConfigEssai(db);
   const[f,sF]=useState(null),[msg,sMsg]=useState(null),[busy,sBusy]=useState(false),[fo,sFo]=useState(null);
   useEffect(()=>{if(!f)sF({jours:cfg.jours,bonusParrain:cfg.bonusParrain,recompenseJours:cfg.recompenseJours});},[cfg,f]);
-  useEffect(()=>{if(!fo&&cfg.charge)sFo(cfg.offre?{jours:cfg.offre.jours,du:enJour(cfg.offre.du),au:veille(cfg.offre.au)}:{jours:14,du:new Date(Date.now()+3600000).toISOString().slice(0,10),au:""});},[cfg,fo]);
+  useEffect(()=>{if(!fo&&cfg.charge)sFo(cfg.offre?{jours:cfg.offre.jours,du:enJour(cfg.offre.du),au:veille(cfg.offre.au),anciens:false}:{jours:14,du:new Date(Date.now()+3600000).toISOString().slice(0,10),au:"",anciens:true});},[cfg,fo]);
   const ref=doc(db,"config","essai");
   const flash=(t,m)=>{sMsg({t,m});setTimeout(()=>sMsg(null),5000);};
   const maintenant=Date.now();
@@ -53,8 +53,10 @@ export default function AdminEssai({K,mob,db,users}){
     const v={jours:Math.round(Number(fo.jours)),du:debutJour(fo.du),au:lendemain(fo.au)};
     if(!(v.jours>=1&&v.jours<=60))return flash("e","Durée de l'offre : entre 1 et 60 jours.");
     if(!v.du||!v.au||Date.parse(v.au)<=Date.parse(v.du))return flash("e","Choisissez une date de début et une date de fin (incluse) après le début.");
-    if(!window.confirm(`Toute inscription du ${fD(v.du)} au ${fD(Date.parse(v.au)-1)} inclus aura ${v.jours} jours d'accès complet (au lieu de ${cfg.jours}).\n\nL'offre s'affiche sur la page d'accueil et à l'inscription. Les comptes créés pendant l'offre gardent leurs ${v.jours} jours, même après sa fin.`))return;
-    sBusy(true);try{await setDoc(ref,{offre:v},{merge:true});flash("o",`Offre enregistrée : ${v.jours} jours pour les inscriptions jusqu'au ${fD(Date.parse(v.au)-1)}.`);}
+    // Inscrits actuels non abonnés : campagne programmée au début de l'offre (ou maintenant si l'offre a commencé)
+    const campagne=fo.anciens?new Date(Math.max(Date.now(),Date.parse(v.du))).toISOString():null;
+    if(!window.confirm(`Toute inscription du ${fD(v.du)} au ${fD(Date.parse(v.au)-1)} inclus aura ${v.jours} jours d'accès complet (au lieu de ${cfg.jours}).${campagne?`\n\nLes ${nonAbonnes} inscrits actuels non abonnés auront aussi ${v.jours} jours, à partir du ${fD(campagne)}.`:""}\n\nL'offre s'affiche sur la page d'accueil et à l'inscription. Les comptes créés pendant l'offre gardent leurs ${v.jours} jours, même après sa fin.`))return;
+    sBusy(true);try{await setDoc(ref,campagne?{offre:v,campagne}:{offre:v},{merge:true});flash("o",`Offre enregistrée : ${v.jours} jours pour les inscriptions jusqu'au ${fD(Date.parse(v.au)-1)}.`);}
     catch(e){flash("e","Enregistrement impossible : "+e.message);}sBusy(false);
   };
   const arreterOffre=async()=>{if(!window.confirm("Arrêter l'offre maintenant ? Les comptes déjà créés pendant l'offre gardent leurs jours ; les nouveaux reviennent à l'essai normal."))return;
@@ -112,6 +114,7 @@ export default function AdminEssai({K,mob,db,users}){
         <label><div style={{fontSize:12.5,fontWeight:700,color:K.t2,marginBottom:5}}>Inscriptions à partir du</div><input type="date" value={fo.du} onChange={e=>sFo({...fo,du:e.target.value})} style={champ}/></label>
         <label><div style={{fontSize:12.5,fontWeight:700,color:K.t2,marginBottom:5}}>Jusqu'au (inclus)</div><input type="date" value={fo.au} onChange={e=>sFo({...fo,au:e.target.value})} style={champ}/></label>
       </div>
+      <label style={{display:"flex",alignItems:"center",gap:8,marginTop:10,fontSize:13.5,color:K.t1,fontWeight:600,cursor:"pointer"}}><input type="checkbox" checked={!!fo.anciens} onChange={e=>sFo({...fo,anciens:e.target.checked})}/>Ouvrir aussi l'offre aux {nonAbonnes} inscrits actuels non abonnés (à partir du début de l'offre)</label>
       <div style={{display:"flex",gap:8,flexWrap:"wrap",marginTop:10}}>
         <button onClick={enregistrerOffre} disabled={busy||!cfg.actif} className="bt" style={bouton(true)}><i className="ti ti-device-floppy"/>Enregistrer l'offre</button>
         {offre&&<button onClick={arreterOffre} className="bt" style={bouton(false)}><i className="ti ti-player-stop"/>Arrêter l'offre</button>}

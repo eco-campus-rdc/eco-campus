@@ -84,3 +84,15 @@ test("offre limitée : lecture bornée et offre ouverte", () => {
   expect(offreOuverte(cfg, Date.parse("2027-01-01T00:00:00Z"))).toBeNull();
   expect(offreOuverte({ ...cfg, actif: false }, Date.parse("2026-12-20T10:00:00Z"))).toBeNull();
 });
+
+test("offre limitée ouverte aux inscrits actuels : campagne programmée au début de l'offre", () => {
+  const du = t0 + 1 * J, offre = { jours: 14, du: new Date(du).toISOString(), au: new Date(du + 14 * J).toISOString() };
+  const cfg = { offre, campagne: new Date(du).toISOString() };
+  const ancien = "3/9/2026";
+  // avant le début : rien ne change pour un ancien compte
+  expect(etatEssai({ creeLe: ancien, cfg, maintenant: t0 }).enCours).toBe(false);
+  // pendant l'offre : 14 jours à partir du début de l'offre
+  expect(etatEssai({ creeLe: ancien, cfg, maintenant: du + 2 * J })).toMatchObject({ enCours: true, jours: 14, joursRestants: 12 });
+  // compte en essai de 7 jours créé la veille : l'essai repart pour 14 jours au début de l'offre
+  expect(etatEssai({ creeLe: t0, cfg: { ...cfg, depuis: "2026-01-01T00:00:00Z" }, maintenant: du + 10 * J })).toMatchObject({ enCours: true, jours: 14, joursRestants: 4 });
+});

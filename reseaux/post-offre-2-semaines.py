@@ -43,7 +43,7 @@ d.text((80, y), "2 semaines d'accès", font=ft, fill=BLANC); y += 92
 d.text((80, y), "complet, ", font=ft, fill=BLANC)
 d.text((80 + d.textlength("complet, ", font=ft), y), "offertes", font=ft, fill=OR); y += 112
 fs = f("Inter-Medium.otf", 30)
-for l in ["Inscrivez-vous gratuitement avant le 31 décembre :", "tout Éco-Campus RDC s'ouvre pendant 14 jours,", "sur votre téléphone."]:
+for l in ["Inscrivez-vous gratuitement avant le 31 décembre :", "tout Éco-Campus RDC s'ouvre pendant 14 jours.", "Déjà inscrit ? Vos 14 jours s'ouvrent aussi."]:
     d.text((80, y), l, font=fs, fill=(240, 243, 248)); y += 42
 y += 30
 cartes = [("16", "parcours : SYSCOHADA,", "fiscalité RDC, finance, banque…"),
