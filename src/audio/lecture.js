@@ -171,6 +171,11 @@ export function texteModuleEthique(mod) {
   return segments([point(`Éthique, module ${String(mod.id).replace(/^ET/, "")}. ${mod.titre}`), ...(mod.narration || []).map(point)]);
 }
 
+// ── Module Recouvrement des créances (src/recouvrement/modules.js) : narration écrite pour l'oral
+export function texteModuleRecouv(mod) {
+  return segments([point(`Recouvrement des créances, module ${String(mod.id).replace(/^RC/, "")}. ${mod.titre}`), ...(mod.narration || []).map(point)]);
+}
+
 // ── Module Fraude et corruption (src/fraude/modules.js) : narration écrite pour l'oral
 export function texteModuleFraude(mod) {
   return segments([point(`Fraude et corruption, module ${String(mod.id).replace(/^FC/, "")}. ${mod.titre}`), ...(mod.narration || []).map(point)]);

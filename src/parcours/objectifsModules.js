@@ -277,6 +277,38 @@ export const OBJECTIFS_MODULES = {
     "Appliquer les obligations de connaissance du client et de lutte contre le blanchiment.",
   ],
 
+  // ── Recouvrement des créances et sûretés OHADA (après la Banque) ──
+  RC1: [
+    "Lire une balance âgée pour repérer les créances prioritaires.",
+    "Organiser un calendrier de relances écrites et obtenir un engagement de paiement daté.",
+    "Rédiger une mise en demeure qui prépare la procédure judiciaire.",
+  ],
+  RC2: [
+    "Expliquer ce qu'est un titre exécutoire et pourquoi une facture n'en est pas un.",
+    "Situer l'Acte uniforme révisé le 17 octobre 2023 et ses principaux apports.",
+    "Distinguer les procédures simplifiées de recouvrement et les voies d'exécution.",
+  ],
+  RC3: [
+    "Vérifier les conditions de l'injonction de payer : créance certaine, liquide et exigible.",
+    "Rédiger la requête et réunir les pièces à joindre.",
+    "Suivre les délais de signification, d'opposition et de demande de formule exécutoire.",
+  ],
+  RC4: [
+    "Choisir entre saisie-attribution, saisie de mobile money et saisie-vente selon les biens du débiteur.",
+    "Suivre les étapes d'une saisie, de l'acte de l'huissier au paiement du créancier.",
+    "Repérer les biens et les sommes insaisissables et les délais de contestation.",
+  ],
+  RC5: [
+    "Distinguer les sûretés personnelles des sûretés réelles de l'Acte uniforme de 2010.",
+    "Vérifier la validité d'un cautionnement et l'information due à la caution.",
+    "Choisir la sûreté adaptée à une vente à crédit et la rendre opposable.",
+  ],
+  RC6: [
+    "Conduire un dossier complet, de la relance à l'encaissement final.",
+    "Passer les écritures SYSCOHADA de chaque étape : créance douteuse, dépréciation, frais, encaissement et perte.",
+    "Établir le bilan chiffré d'un recouvrement et en tirer des règles pour la suite.",
+  ],
+
   // ── Éducation financière ──
   EF1: [
     "Recenser ses revenus et ses dépenses du mois.",
