@@ -38,7 +38,7 @@ test("adresses : alias, vues inconnues et rubriques", () => {
 
 test("formateur : chaque écran une seule fois, rien de l'ancien menu perdu", () => {
   expect(new Set(VUES_FORMATEUR).size).toBe(VUES_FORMATEUR.length);
-  ["home", "groupe", "mods", "vids", "pres", "docs", "corr", "fmsg", "stats", "ef", "fisc", "fin", "syc", "banq", "recouv", "eduf", "dtrav", "ethique", "fraude", "mines", "dcom", "gest", "angl", "ifrs", "sysn1", "parcs", "sugg", "apropos", "param"]
+  ["home", "groupe", "mods", "vids", "pres", "docs", "corr", "fmsg", "stats", "ef", "fisc", "fin", "syc", "banq", "recouv", "eduf", "dtrav", "paie", "ethique", "fraude", "mines", "dcom", "gest", "angl", "ifrs", "sysn1", "parcs", "sugg", "apropos", "param"]
     .forEach(v => expect(VUES_FORMATEUR).toContain(v));
   // ajouts : niveau 2, guide des comptes, modèles Excel, cours audio, tests psychotechniques
   ["sysn2", "cpt", "modeles", "audio", "psycho"].forEach(v => expect(VUES_FORMATEUR).toContain(v));

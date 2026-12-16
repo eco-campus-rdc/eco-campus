@@ -8,7 +8,7 @@ import{EXAMENS,elementsParcours}from"../attest/regles";
 // tuile : { k, ico, col, titre, sous, pct?, etat?: "reussi" | "libre" | "verrou", libre? (libellé), badge?, diaporama? }
 
 // Parcours qui proposent le diaporama commenté (cfg.diaporama, vérifié par src/parcours/tuiles.test.js)
-export const AVEC_DIAPORAMA=["COMM","GEST","MINES","ETHIQ","FRAUDE","DTRAV","IFRS","EDUF","SYS-N1","ANG","BANQUE","RECOUV","SYCEBNL","FIN","FISC"];
+export const AVEC_DIAPORAMA=["COMM","GEST","MINES","ETHIQ","FRAUDE","DTRAV","PAIE","IFRS","EDUF","SYS-N1","ANG","BANQUE","RECOUV","SYCEBNL","FIN","FISC"];
 const AUTRES={ef:{col:"#0A2A5C",sous:"Atelier pratique"},modeles:{col:"#16A34A",sous:`${TOUTES_RESSOURCES.length} fichiers à télécharger`},parcs:{col:"#15803D",sous:"Ressource découverte"}};
 
 // Parcours certifiant ouvert par un écran (vue) : son identifiant (EXAMENS[id].vue) ; côté administrateur, les deux

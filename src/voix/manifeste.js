@@ -11,6 +11,7 @@ import { CFG_MINES } from "../mines/Mines";
 import { CFG_ETH } from "../ethique/Ethique";
 import { CFG_FRAUDE } from "../fraude/Fraude";
 import { CFG_DT } from "../travail/Travail";
+import { CFG_PAIE } from "../paie/Paie";
 import { CFG_IFRS } from "../ifrs/Ifrs";
 import { CFG_EF } from "../eduf/Eduf";
 import { CFG_SYS1 } from "../syscohada/SyscohadaN1";
@@ -56,7 +57,7 @@ export const CONSIGNES = {
   en: "Read this like a kind, patient English teacher speaking to French-speaking learners: warm, natural and clear British English, steady pace, no exaggeration.",
 };
 
-export const PARCOURS_VOIX = [CFG_SYS1, CFG_COMMERCE, CFG_BQ, CFG_RECOUV, CFG_SYC, CFG_IFRS, CFG_DT, CFG_ETH, CFG_FRAUDE, CFG_MINES, CFG_GESTION, CFG_EF, CFG_ANGLAIS, CFG_FIN, CFG_FISC, CFG_N2, CFG_CLASSES];
+export const PARCOURS_VOIX = [CFG_SYS1, CFG_COMMERCE, CFG_BQ, CFG_RECOUV, CFG_SYC, CFG_IFRS, CFG_DT, CFG_PAIE, CFG_ETH, CFG_FRAUDE, CFG_MINES, CFG_GESTION, CFG_EF, CFG_ANGLAIS, CFG_FIN, CFG_FISC, CFG_N2, CFG_CLASSES];
 
 // Passages [langue, texte] envoyés à la synthèse pour un mode de lecture (voir src/voix/cle.js)
 export function passages(mode, texte) {

@@ -198,4 +198,16 @@ export const OBJECTIFS = {
       "Faire valoir ses droits : inspection du travail, conciliation, tribunal du travail et syndicats.",
     ],
   },
+  PAIE: {
+    general: "Établir, déclarer, comptabiliser et contrôler la paie d'une entreprise congolaise, à jour des taux de 2026 et de la réforme de l'IRPP.",
+    competences: [
+      "Lire un bulletin de paie et expliquer le passage du brut au net et au coût employeur.",
+      "Construire le brut d'un mois : heures supplémentaires majorées, primes, avantages en nature et éléments immunisés.",
+      "Calculer la retenue d'impôt sur les salaires avec le barème mensuel, le plafond et les charges de famille.",
+      "Déclarer et payer à temps la CNSS, l'impôt retenu, l'INPP et l'ONEM, et rapprocher les déclarations.",
+      "Passer les écritures de paie SYSCOHADA : salaires, retenues, avances, charges patronales, règlements et congés payés.",
+      "Contrôler la paie : séparation des tâches, rapprochements, revue de la masse salariale et détection des fraudes.",
+      "Établir le décompte final d'un salarié qui quitte l'entreprise.",
+    ],
+  },
 };
