@@ -666,6 +666,38 @@ export const OBJECTIFS_MODULES = {
     "Respecter les délais de prescription.",
     "Expliquer le rôle des syndicats, de la délégation syndicale et les sanctions du Code.",
   ],
+
+  // ── La paie en RDC (après le Droit du travail) ──
+  PA1: [
+    "Lire les quatre blocs d'un bulletin de paie : gains, éléments immunisés, retenues et net.",
+    "Expliquer le passage du brut au net, puis au coût total pour l'employeur.",
+    "Citer les obligations de l'employeur à chaque paie : délai, bulletin écrit et SMIG.",
+  ],
+  PA2: [
+    "Calculer des heures supplémentaires majorées de 30 %, 60 % ou 100 %.",
+    "Trier les gains entre assiette et éléments immunisés, logement au-delà de 30 % compris.",
+    "Établir un bulletin complet avec le simulateur de paie.",
+  ],
+  PA3: [
+    "Appliquer le barème mensuel de la retenue d'impôt sur les salaires, tranche par tranche.",
+    "Calculer la réduction pour charges de famille et sa limite au-delà de la 3e tranche.",
+    "Convertir en francs un salaire convenu en dollars avant de calculer la retenue.",
+  ],
+  PA4: [
+    "Préparer l'état récapitulatif des montants à reverser à la CNSS, à la DGI, à l'INPP et à l'ONEM.",
+    "Respecter le calendrier du 15 du mois suivant et les priorités quand la trésorerie est tendue.",
+    "Contrôler les déclarations avant envoi et archiver les preuves de paiement.",
+  ],
+  PA5: [
+    "Passer les écritures des salaires, des retenues, des avances et des charges patronales.",
+    "Enregistrer les règlements et vérifier que les comptes de paie sont soldés.",
+    "Constater à la clôture les congés acquis non pris et les charges qui s'y rattachent.",
+  ],
+  PA6: [
+    "Organiser le contrôle interne de la paie et la séparation des tâches.",
+    "Réaliser les rapprochements mensuels et la revue analytique de la masse salariale.",
+    "Détecter les fraudes de paie et établir le décompte final d'un départ.",
+  ],
   // Anglais : les phrasal verbs (src/anglais)
   PV1: [
     "Choisir entre get in et get on selon le véhicule (taxi ou bus).",

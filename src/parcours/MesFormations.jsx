@@ -32,6 +32,8 @@ export const FORMATIONS = [
     resume: "Les normes IFRS vues d'une banque : IFRS 9 (classement, TIE, pertes attendues), IFRS 15 et 16, impôts différés, devises USD/CDF, dépréciations, provisions et groupes, avec simulateurs, arbres de décision et flashcards." },
   { id: "DTRAV", ico: "scale", col: "#7C3AED", niveau: "Intermédiaire", libre: "DT1",
     resume: "Le Code du travail et la réforme de 2016 : contrats, essai, discipline, maternité, temps de travail, congés, préavis, licenciement et recours." },
+  { id: "PAIE", ico: "receipt", col: "#16A34A", niveau: "Intermédiaire", libre: "PA1",
+    resume: "Quatre niveaux, après le Droit du travail : lire un bulletin, construire le brut et l'assiette, calculer l'impôt sur salaires 2026, déclarer à la CNSS, à la DGI, à l'INPP et à l'ONEM, passer les écritures SYSCOHADA et contrôler la paie, avec simulateurs, caricatures et cas pratiques." },
   { id: "ETHIQ", ico: "compass", col: "#B91C1C", niveau: "Tous publics", libre: "ET1",
     resume: "Quatre niveaux, de la vie quotidienne au bien commun : méthode, grandes théories, corruption et conflits d'intérêts, éthique du comptable, lancement d'alerte, redevabilité, numérique et environnement, avec caricatures et cas pratiques." },
   { id: "FRAUDE", ico: "shield-x", col: "#9A3412", niveau: "Tous publics", libre: "FC1",

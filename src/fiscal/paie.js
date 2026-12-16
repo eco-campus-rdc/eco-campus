@@ -33,12 +33,16 @@ const bareme = r => TRANCHES_IPR.reduce((s, t, i) => {
 
 // IPR du mois pour un revenu imposable mensuel : barème annuel ramené au mois, plafond de 30 %,
 // réduction de 2 % par personne à charge (9 au plus), minimum de 2 000 FC par mois.
+// La réduction ne porte pas sur la part de l'impôt qui se rapporte au revenu au-delà de la 3e tranche
+// (43 200 000 FC par an, soit 3 600 000 FC par mois : art. 123 de la loi n° 23/053, voir F14).
+const FIN_3E_TRANCHE = TRANCHES_IPR[2].a;
 export function iprMensuel(imposableMois, charges = 0) {
   if (imposableMois <= 0) return 0;
   const an = imposableMois * 12;
   const brut = Math.min(bareme(an), an * TAUX_PAIE.iprPlafond / 100);
+  const reductible = Math.min(brut, bareme(Math.min(an, FIN_3E_TRANCHE)));
   const n = Math.min(Math.max(0, Math.floor(charges)), TAUX_PAIE.chargesMax);
-  const net = brut * (1 - n * TAUX_PAIE.reductionParCharge / 100);
+  const net = brut - reductible * n * TAUX_PAIE.reductionParCharge / 100;
   return Math.max(TAUX_PAIE.iprMinMois, Math.round(net / 12));
 }
 

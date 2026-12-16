@@ -77,6 +77,16 @@ const DT = [
   ["DT5", "La fin du contrat : préavis, licenciement et décompte final"], ["DT6", "Faire valoir ses droits : inspection, conciliation, tribunal et syndicats"],
 ];
 const cleDt = id => `DT-${id}`;
+// Modules La paie en RDC, 4 niveaux, après le Droit du travail (aligné sur src/paie/modules — vérifié par les tests)
+const PA = [
+  ["PA1", "Le bulletin de paie : lire et comprendre chaque ligne"],
+  ["PA2", "Du brut au net : heures supplémentaires, primes, avantages et éléments immunisés"],
+  ["PA3", "La retenue d'impôt sur les salaires : de l'IPR à l'IRPP 2026"],
+  ["PA4", "Déclarer et payer : CNSS, impôt sur salaires, INPP et ONEM"],
+  ["PA5", "Comptabiliser la paie en SYSCOHADA révisé"],
+  ["PA6", "Contrôler la paie : rapprochements, fraudes et décompte final"],
+];
+const clePa = id => `PA-${id}`;
 // Modules d'éthique, 4 niveaux (aligné sur src/ethique/modules — vérifié par les tests)
 const ETH = [
   ["ET1", "Éthique, morale, droit : poser les bases"], ["ET2", "Reconnaître un dilemme et le résoudre avec méthode"],
@@ -157,6 +167,7 @@ const EXAMENS = {
   RECOUV: { cle: "RC-FINAL", nbQ: 30, heures: 1, vue: "recouv", progressif: true },
   EDUF: { cle: "EF-FINAL", nbQ: 30, heures: 1, vue: "eduf", progressif: true },
   DTRAV: { cle: "DT-FINAL", nbQ: 30, heures: 1, vue: "dtrav", progressif: true },
+  PAIE: { cle: "PA-FINAL", nbQ: 30, heures: 1, vue: "paie", progressif: true },
   ETHIQ: { cle: "ET-FINAL", nbQ: 30, heures: 1, vue: "ethique", progressif: true },
   FRAUDE: { cle: "FC-FINAL", nbQ: 30, heures: 1, vue: "fraude", progressif: true },
   MINES: { cle: "MI-FINAL", nbQ: 30, heures: 1, vue: "mines", progressif: true },
@@ -185,6 +196,8 @@ const PARCOURS = [
     description: "Les 8 modules d'éducation financière (budget, épargne, banque et Mobile Money, crédit, monnaies et inflation, assurances et arnaques, investissement, préparation de l'avenir), avec simulateurs, et l'examen final de 30 questions, coefficient 2." },
   { id: "DTRAV", titre: "Droit du travail en RDC — Code du travail et réforme de 2016", court: "Droit du travail", certificat: true,
     description: "Les 6 modules de droit du travail congolais (cadre et réforme de 2016, contrat et période d'essai, exécution, maladie et maternité, temps de travail, salaire et congés, préavis et fin du contrat, conciliation, tribunal et syndicats), avec un simulateur de préavis, et l'examen final de 30 questions, coefficient 2." },
+  { id: "PAIE", titre: "La paie en RDC — du bulletin à la déclaration", court: "La paie en RDC", certificat: true,
+    description: "Les 6 modules de paie en 4 niveaux (facile : lire un bulletin ; moyen : brut, heures supplémentaires, éléments immunisés et retenue d'impôt sur salaires 2026 ; difficile : déclarations CNSS, DGI, INPP et ONEM, écritures SYSCOHADA ; très avancé : contrôle de la paie, fraudes et décompte final), avec simulateurs, caricatures et cas pratiques, et l'examen final de 30 questions, coefficient 2." },
   { id: "ETHIQ", titre: "Questions et dilemmes éthiques — de la vie quotidienne au bien commun", court: "Éthique", certificat: true,
     description: "Les 8 modules d'éthique en 4 niveaux (facile : bases et méthode ; moyen : théories, argent et conflits d'intérêts ; difficile : éthique du comptable, confidentialité et lancement d'alerte ; très avancé : éthique publique et redevabilité, dilemmes du numérique, de la santé et de l'environnement), avec caricatures et cas pratiques, et l'examen final de 30 questions, coefficient 2." },
   { id: "FRAUDE", titre: "Fraude et corruption — comprendre, reconnaître, refuser", court: "Fraude et corruption", certificat: true,
@@ -221,6 +234,8 @@ function elementsBase(id, modules) {
   // 1 h par module (leçon, simulateur, audio, QCM)
   // 1 h 30 par module (leçon, simulateur de préavis, audio, QCM)
   if (id === "DTRAV") return DT.map(([f, t]) => ({ cle: cleDt(f), titre: `${f} · ${t}`, heures: 1.5, evalue: true }));
+  // 1 h 30 par module (leçon, simulateur de paie, caricature, cas pratique, audio, QCM)
+  if (id === "PAIE") return PA.map(([f, t]) => ({ cle: clePa(f), titre: `${f} · ${t}`, heures: 1.5, evalue: true }));
   // 1 h par module (leçon, caricature, cas pratique, audio, QCM)
   // 1 h 30 par module (leçon, caricature animée, simulateur, audio, QCM)
   // 2 h par module (leçon, simulateurs, arbres de décision, flashcards, audio, QCM)
@@ -320,4 +335,4 @@ function numeroAttestation(alea = Math.random, annee = new Date().getFullYear())
 }
 const numeroValide = n => /^EC-\d{4}-[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{6}$/.test(String(n || ""));
 
-module.exports = { SEUIL_ELEMENT, SEUIL_MOYENNE, SIGNATAIRE, ORGANISME, FISC, FIN, SYC, BQ, cleBq, RC, cleRc, EF, cleEf, DT, cleDt, ETH, cleEth, FC, cleFc, MIN, cleMin, IFRS, cleIfrs, DOC, cleDc, GES, cleAe, ANG, cleAng, SYS1, cleSys1, CLE_FINAL_SYC, COEF_FINAL_SYC, COEF_FINAL, EXAMENS, cleSyc, etatSyc, etatParcours, verrouCpt, PARCOURS, elementsBase, elementsParcours, evaluer, mention, numeroAttestation, numeroValide, modulesActifs };
+module.exports = { SEUIL_ELEMENT, SEUIL_MOYENNE, SIGNATAIRE, ORGANISME, FISC, FIN, SYC, BQ, cleBq, RC, cleRc, EF, cleEf, DT, cleDt, PA, clePa, ETH, cleEth, FC, cleFc, MIN, cleMin, IFRS, cleIfrs, DOC, cleDc, GES, cleAe, ANG, cleAng, SYS1, cleSys1, CLE_FINAL_SYC, COEF_FINAL_SYC, COEF_FINAL, EXAMENS, cleSyc, etatSyc, etatParcours, verrouCpt, PARCOURS, elementsBase, elementsParcours, evaluer, mention, numeroAttestation, numeroValide, modulesActifs };

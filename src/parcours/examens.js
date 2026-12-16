@@ -7,6 +7,7 @@
 // - RECOUV : banque formée des QCM des 6 modules Recouvrement des créances et sûretés OHADA ;
 // - EDUF : banque formée des QCM des 8 modules d'éducation financière ;
 // - DTRAV : banque formée des QCM des 6 modules de droit du travail ;
+// - PAIE : banque formée des QCM des 6 modules La paie en RDC ;
 // - ETHIQ : banque formée des QCM des 8 modules d'éthique (tous les niveaux) ;
 // - FRAUDE : banque formée des QCM des 7 modules Fraude et corruption (tous les niveaux) ;
 // - MINES : banque formée des QCM des 6 modules du Code minier ;
@@ -21,6 +22,7 @@ import { BANQUE_BQ } from "../banque/examen";
 import { MODULES_EDUF } from "../eduf/modules";
 import { MODULES_RECOUV } from "../recouvrement/modules";
 import { MODULES_DT } from "../travail/modules";
+import { MODULES_PAIE } from "../paie/modules";
 import { MODULES_ETH } from "../ethique/modules";
 import { MODULES_FRAUDE } from "../fraude/modules";
 import { MODULES_MINES } from "../mines/modules";
@@ -127,6 +129,7 @@ export const EXAMENS_FINAUX = {
   SYCEBNL: { titre: EXAMEN_SYC.titre, col: EXAMEN_SYC.col, charger: () => EXAMEN_SYC.qcm },
   EDUF: { titre: "Examen final — Éducation financière", col: "#15803D", charger: () => avecModule(MODULES_EDUF) },
   DTRAV: { titre: "Examen final — Droit du travail en RDC", col: "#7C3AED", charger: () => avecModule(MODULES_DT) },
+  PAIE: { titre: "Examen final — La paie en RDC", col: "#16A34A", charger: () => avecModule(MODULES_PAIE) },
   ETHIQ: { titre: "Examen final — Questions et dilemmes éthiques", col: "#B91C1C", charger: () => avecModule(MODULES_ETH) },
   FRAUDE: { titre: "Examen final — Fraude et corruption", col: "#9A3412", charger: () => avecModule(MODULES_FRAUDE) },
   MINES: { titre: "Examen final — Le Code minier expliqué", col: "#92400E", charger: () => avecModule(MODULES_MINES) },

@@ -7,6 +7,7 @@ import { CFG_MINES } from "../mines/Mines";
 import { CFG_ETH } from "../ethique/Ethique";
 import { CFG_FRAUDE } from "../fraude/Fraude";
 import { CFG_DT } from "../travail/Travail";
+import { CFG_PAIE } from "../paie/Paie";
 import { CFG_IFRS } from "../ifrs/Ifrs";
 import { CFG_EF } from "../eduf/Eduf";
 import { CFG_SYS1 } from "../syscohada/SyscohadaN1";
@@ -18,7 +19,7 @@ import { CFG_FIN } from "../finance/FinanceEntreprise";
 import { CFG_FISC } from "../fiscal/CodeImpots";
 
 test("la mention « Diaporama » des tuiles suit la configuration des parcours", () => {
-  const cfgs = [CFG_COMMERCE, CFG_GESTION, CFG_MINES, CFG_ETH, CFG_FRAUDE, CFG_DT, CFG_IFRS, CFG_EF, CFG_SYS1, CFG_BQ, CFG_RECOUV, CFG_SYC, CFG_ANGLAIS, CFG_FIN, CFG_FISC];
+  const cfgs = [CFG_COMMERCE, CFG_GESTION, CFG_MINES, CFG_ETH, CFG_FRAUDE, CFG_DT, CFG_PAIE, CFG_IFRS, CFG_EF, CFG_SYS1, CFG_BQ, CFG_RECOUV, CFG_SYC, CFG_ANGLAIS, CFG_FIN, CFG_FISC];
   expect(cfgs.filter(c => c.diaporama).map(c => c.id).sort()).toEqual([...AVEC_DIAPORAMA].sort());
 });
 

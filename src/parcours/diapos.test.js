@@ -5,6 +5,7 @@ import { OBJECTIFS_MODULES } from "./objectifsModules";
 import { CFG_COMMERCE } from "../commerce/Commerce";
 import { CFG_GESTION } from "../gestion/Gestion";
 import { CFG_DT } from "../travail/Travail";
+import { CFG_PAIE } from "../paie/Paie";
 import { CFG_MINES } from "../mines/Mines";
 import { CFG_ETH } from "../ethique/Ethique";
 import { CFG_FRAUDE } from "../fraude/Fraude";
@@ -18,10 +19,10 @@ import { SCHEMAS, CFG_FISC } from "../fiscal/CodeImpots";
 import { CFG_ANGLAIS } from "../anglais/Anglais";
 import { CFG_FIN } from "../finance/FinanceEntreprise";
 
-const AVEC = [CFG_COMMERCE, CFG_GESTION, CFG_MINES, CFG_ETH, CFG_FRAUDE, CFG_DT, CFG_IFRS, CFG_EF, CFG_SYS1, CFG_ANGLAIS, CFG_BQ, CFG_RECOUV, CFG_SYC, CFG_FIN, CFG_FISC];
+const AVEC = [CFG_COMMERCE, CFG_GESTION, CFG_MINES, CFG_ETH, CFG_FRAUDE, CFG_DT, CFG_PAIE, CFG_IFRS, CFG_EF, CFG_SYS1, CFG_ANGLAIS, CFG_BQ, CFG_RECOUV, CFG_SYC, CFG_FIN, CFG_FISC];
 
 test("le diaporama commenté n'est activé que sur les parcours choisis", () => {
-  expect(AVEC.map(c => c.id)).toEqual(["COMM", "GEST", "MINES", "ETHIQ", "FRAUDE", "DTRAV", "IFRS", "EDUF", "SYS-N1", "ANG", "BANQUE", "RECOUV", "SYCEBNL", "FIN", "FISC"]);
+  expect(AVEC.map(c => c.id)).toEqual(["COMM", "GEST", "MINES", "ETHIQ", "FRAUDE", "DTRAV", "PAIE", "IFRS", "EDUF", "SYS-N1", "ANG", "BANQUE", "RECOUV", "SYCEBNL", "FIN", "FISC"]);
   AVEC.forEach(c => expect(c.diaporama).toBe(true));
 });
 

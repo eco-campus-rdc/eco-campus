@@ -171,6 +171,11 @@ export function texteModuleEthique(mod) {
   return segments([point(`Éthique, module ${String(mod.id).replace(/^ET/, "")}. ${mod.titre}`), ...(mod.narration || []).map(point)]);
 }
 
+// ── Module La paie en RDC (src/paie/modules.js) : narration écrite pour l'oral
+export function texteModulePaie(mod) {
+  return segments([point(`La paie en RDC, module ${String(mod.id).replace(/^PA/, "")}. ${mod.titre}`), ...(mod.narration || []).map(point)]);
+}
+
 // ── Module Recouvrement des créances (src/recouvrement/modules.js) : narration écrite pour l'oral
 export function texteModuleRecouv(mod) {
   return segments([point(`Recouvrement des créances, module ${String(mod.id).replace(/^RC/, "")}. ${mod.titre}`), ...(mod.narration || []).map(point)]);

@@ -11,6 +11,8 @@ import Banque from"./banque/Banque";
 import Eduf from"./eduf/Eduf";
 import Travail from"./travail/Travail";
 import{MODULES_DT}from"./travail/modules";
+import Paie from"./paie/Paie";
+import{MODULES_PAIE}from"./paie/modules";
 import{MODULES_ETH}from"./ethique/modules";
 import Ethique from"./ethique/Ethique";
 import{MODULES_FRAUDE}from"./fraude/modules";
@@ -323,7 +325,7 @@ function useUsers({fusionnes=false}={}){
 // activite/{uid} : dernière activité de chaque compte (signal toutes les 90 s quand l'onglet est visible)
 // connexions/{id} : une ligne par ouverture de session (une fois par onglet)
 const ENLIGNE_MS=4*60*1000;
-const VUE_LBL={home:"Accueil",form:"Mes formations",msg:"Messages",pres:"Présentations",jrn:"Monographie ZAO",cpt:"Guide des comptes",audio:"Écouter les cours",fisc:"Code des impôts",fin:"Finance d'entreprise",syc:"SYCEBNL",banq:"Comptabilité bancaire",recouv:"Recouvrement des créances",eduf:"Éducation financière",dtrav:"Droit du travail",ethique:"Éthique",fraude:"Fraude et corruption",mines:"Code minier",dcom:"Documents commerciaux",gest:"Administration des entreprises",angl:"Anglais · phrasal verbs",ifrs:"IFRS",sysn1:"SYSCOHADA N1",filleuls:"Mes filleuls",tdb:"Tableau de bord",parcs:"Parcs et sites de la RDC",sugg:"Suggestions",apropos:"À propos",stages:"Stages",videos:"Vidéos",ef:"États financiers",psycho:"Tests psychotechniques",services:"Services",prog:"Progrès",res:"Résultats",mods:"Mes modules",vids:"Mes vidéos",docs:"Documents",corr:"Corrections",fmsg:"Messages",stats:"Statistiques",admin:"Administration",param:"Paramètres"};
+const VUE_LBL={home:"Accueil",form:"Mes formations",msg:"Messages",pres:"Présentations",jrn:"Monographie ZAO",cpt:"Guide des comptes",audio:"Écouter les cours",fisc:"Code des impôts",fin:"Finance d'entreprise",syc:"SYCEBNL",banq:"Comptabilité bancaire",recouv:"Recouvrement des créances",eduf:"Éducation financière",dtrav:"Droit du travail",paie:"La paie en RDC",ethique:"Éthique",fraude:"Fraude et corruption",mines:"Code minier",dcom:"Documents commerciaux",gest:"Administration des entreprises",angl:"Anglais · phrasal verbs",ifrs:"IFRS",sysn1:"SYSCOHADA N1",filleuls:"Mes filleuls",tdb:"Tableau de bord",parcs:"Parcs et sites de la RDC",sugg:"Suggestions",apropos:"À propos",stages:"Stages",videos:"Vidéos",ef:"États financiers",psycho:"Tests psychotechniques",services:"Services",prog:"Progrès",res:"Résultats",mods:"Mes modules",vids:"Mes vidéos",docs:"Documents",corr:"Corrections",fmsg:"Messages",stats:"Statistiques",admin:"Administration",param:"Paramètres"};
 const appareil=()=>{const ua=navigator.userAgent||"";const os=/Android/i.test(ua)?"Android":/iPhone|iPad|iPod/i.test(ua)?"iOS":/Windows/i.test(ua)?"Windows":/Mac OS/i.test(ua)?"Mac":/Linux/i.test(ua)?"Linux":"Autre";
   const nav=/Edg\//.test(ua)?"Edge":/OPR\//.test(ua)?"Opera":/SamsungBrowser/.test(ua)?"Samsung":/Chrome\//.test(ua)?"Chrome":/Firefox\//.test(ua)?"Firefox":/Safari\//.test(ua)?"Safari":"Navigateur";
   const app=(window.matchMedia&&window.matchMedia("(display-mode: standalone)").matches)||String(document.referrer).startsWith("android-app://")?"Application":"Site web";
@@ -1786,6 +1788,7 @@ function FA({uid,onOut}){
   if(vue==="recouv")return W(<Recouvrement K={K} mob={mob} apercu/>);
   if(vue==="eduf")return W(<Eduf K={K} mob={mob} apercu/>);
   if(vue==="dtrav")return W(<Travail K={K} mob={mob} apercu/>);
+  if(vue==="paie")return W(<Paie K={K} mob={mob} apercu/>);
   if(vue==="ethique")return W(<Ethique K={K} mob={mob} apercu/>);
   if(vue==="fraude")return W(<Fraude K={K} mob={mob} apercu/>);
   if(vue==="mines")return W(<Mines K={K} mob={mob} apercu/>);
@@ -3103,6 +3106,7 @@ function UA({uid,onOut}){
     {vue==="recouv"&&<Recouvrement K={K} mob={mob} db={db} uid={uid} scores={uData.scores||{}} progress={uData.progress||{}} ok={ok} onSub={()=>sSub(true)} onGo={sV}/>}
     {vue==="eduf"&&<Eduf K={K} mob={mob} db={db} uid={uid} scores={uData.scores||{}} progress={uData.progress||{}} ok={ok} onSub={()=>sSub(true)} onGo={sV}/>}
     {vue==="dtrav"&&<Travail K={K} mob={mob} db={db} uid={uid} scores={uData.scores||{}} progress={uData.progress||{}} ok={ok} onSub={()=>sSub(true)} onGo={sV}/>}
+    {vue==="paie"&&<Paie K={K} mob={mob} db={db} uid={uid} scores={uData.scores||{}} progress={uData.progress||{}} ok={ok} onSub={()=>sSub(true)} onGo={sV}/>}
     {vue==="ethique"&&<Ethique K={K} mob={mob} db={db} uid={uid} scores={uData.scores||{}} progress={uData.progress||{}} ok={ok} onSub={()=>sSub(true)} onGo={sV}/>}
     {vue==="fraude"&&<Fraude K={K} mob={mob} db={db} uid={uid} scores={uData.scores||{}} progress={uData.progress||{}} ok={ok} onSub={()=>sSub(true)} onGo={sV}/>}
     {vue==="mines"&&<Mines K={K} mob={mob} db={db} uid={uid} scores={uData.scores||{}} progress={uData.progress||{}} ok={ok} onSub={()=>sSub(true)} onGo={sV}/>}
@@ -4151,6 +4155,8 @@ function MesResultats({pr,sc,gp,nd,nTot=12,ok,abonne,mods,u,uid,onSub,onGo,verif
       {cle:"EF-FINAL",titre:"Examen final Éducation financière (30 questions, coefficient 2)",sous:"Éducation financière · certificat",s:sc["EF-FINAL"],go:"eduf"}],
     dtrav:[...MODULES_DT.map(m=>({cle:`DT-${m.id}`,titre:`${m.id} · ${m.titre}`,sous:"Droit du travail",s:sc[`DT-${m.id}`],col:m.col,go:"dtrav"})),
       {cle:"DT-FINAL",titre:"Examen final Droit du travail (30 questions, coefficient 2)",sous:"Droit du travail · certificat",s:sc["DT-FINAL"],go:"dtrav"}],
+    paie:[...MODULES_PAIE.map(m=>({cle:`PA-${m.id}`,titre:`${m.id} · ${m.titre}`,sous:"La paie en RDC",s:sc[`PA-${m.id}`],col:m.col,go:"paie"})),
+      {cle:"PA-FINAL",titre:"Examen final La paie en RDC (30 questions, coefficient 2)",sous:"La paie en RDC · certificat",s:sc["PA-FINAL"],go:"paie"}],
     ethique:[...MODULES_ETH.map(m=>({cle:`ET-${m.id}`,titre:`${m.id} · ${m.titre}`,sous:"Éthique",s:sc[`ET-${m.id}`],col:m.col,go:"ethique"})),
       {cle:"ET-FINAL",titre:"Examen final Éthique (30 questions, coefficient 2)",sous:"Éthique · certificat",s:sc["ET-FINAL"],go:"ethique"}],
     fraude:[...MODULES_FRAUDE.map(m=>({cle:`FC-${m.id}`,titre:`${m.id} · ${m.titre}`,sous:"Fraude et corruption",s:sc[`FC-${m.id}`],col:m.col,go:"fraude"})),
@@ -4169,10 +4175,10 @@ function MesResultats({pr,sc,gp,nd,nTot=12,ok,abonne,mods,u,uid,onSub,onGo,verif
       ...CLES_CPT.map(c=>({cle:c,titre:c==="CPT-T"?"« Quel compte ? » : toutes les classes":`« Quel compte ? » : classe ${c.slice(4)}`,sous:"Guide des comptes",s:sc[c],go:"cpt"})),
       {cle:"SYS2-FINAL",titre:"Examen final SYSCOHADA Niveau 2 : passer les écritures (30 questions)",sous:"SYSCOHADA · certificat",s:sc["SYS2-FINAL"],go:"jrn"}],
   };
-  const qcm=[...L.cours,...L.fisc,...L.fin,...L.syc,...L.banq,...L.recouv,...L.eduf,...L.dtrav,...L.ethique,...L.fraude,...L.mines,...L.dcom,...L.gest,...L.angl,...L.ifrs].filter(x=>x.s&&x.s.pct!=null);
+  const qcm=[...L.cours,...L.fisc,...L.fin,...L.syc,...L.banq,...L.recouv,...L.eduf,...L.dtrav,...L.paie,...L.ethique,...L.fraude,...L.mines,...L.dcom,...L.gest,...L.angl,...L.ifrs].filter(x=>x.s&&x.s.pct!=null);
   const moy=moyenne(qcm.map(x=>x.s.pct)),best=qcm.length?Math.max(...qcm.map(x=>x.s.pct)):null;
   const reussis=qcm.filter(x=>x.s.pct>=SEUIL_ELEMENT).length;
-  const ONGLETS=[["cours","book-2","SYSCOHADA N1"],["exo","notebook","SYSCOHADA N2 et exercices"],["fisc","receipt-tax","Fiscalité RDC"],["fin","chart-pie","Finance d'entreprise"],["banq","building-bank","Banque"],["recouv","gavel","Recouvrement"],["syc","building-community","SYCEBNL"],["dtrav","scale","Droit du travail"],["ethique","compass","Éthique"],["fraude","shield-x","Fraude et corruption"],["mines","pick","Code minier"],["dcom","file-invoice","Documents commerciaux"],["gest","building-store","Administration"],["angl","language","Anglais"],["ifrs","world","IFRS"],["eduf","pig-money","Éducation financière"]];
+  const ONGLETS=[["cours","book-2","SYSCOHADA N1"],["exo","notebook","SYSCOHADA N2 et exercices"],["fisc","receipt-tax","Fiscalité RDC"],["fin","chart-pie","Finance d'entreprise"],["banq","building-bank","Banque"],["recouv","gavel","Recouvrement"],["syc","building-community","SYCEBNL"],["dtrav","scale","Droit du travail"],["paie","receipt","Paie"],["ethique","compass","Éthique"],["fraude","shield-x","Fraude et corruption"],["mines","pick","Code minier"],["dcom","file-invoice","Documents commerciaux"],["gest","building-store","Administration"],["angl","language","Anglais"],["ifrs","world","IFRS"],["eduf","pig-money","Éducation financière"]];
   const nFaits=k=>L[k].filter(x=>(x.s&&x.s.pct!=null)||x.fait).length;
   const liste=L[onglet];
   return <div style={{maxWidth:760,margin:"0 auto",animation:"fadeIn .3s ease"}}>
@@ -5080,6 +5086,7 @@ function AA({onOut}){
           {k:"recouv",ico:"gavel",       label:"Recouvrement des créances",col:"#0F766E"},
           {k:"eduf",ico:"pig-money",    label:"Éducation financière",col:"#15803D"},
           {k:"dtrav",ico:"scale",       label:"Droit du travail",col:"#7C3AED"},
+          {k:"paie",ico:"receipt",      label:"La paie en RDC",col:"#16A34A"},
           {k:"ethique",ico:"compass",   label:"Éthique",col:"#B91C1C"},
           {k:"fraude",ico:"shield-x",   label:"Fraude et corruption",col:"#9A3412"},
           {k:"mines",ico:"pick",        label:"Code minier",col:"#92400E"},
@@ -5808,6 +5815,7 @@ function AA({onOut}){
     {tab==="recouv"&&<Recouvrement K={K} mob={mob} apercu/>}
     {tab==="eduf"&&<Eduf K={K} mob={mob} apercu/>}
     {tab==="dtrav"&&<Travail K={K} mob={mob} apercu/>}
+    {tab==="paie"&&<Paie K={K} mob={mob} apercu/>}
     {tab==="ethique"&&<Ethique K={K} mob={mob} apercu/>}
     {tab==="fraude"&&<Fraude K={K} mob={mob} apercu/>}
     {tab==="mines"&&<Mines K={K} mob={mob} apercu/>}
