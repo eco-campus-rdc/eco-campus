@@ -55,16 +55,31 @@ test("garde-fous : un e-mail par semaine, désabonnés, formateurs et administra
 
 test("message : prénom, bouton vers la bonne page, lien de désabonnement, texte brut", () => {
   const [m] = envois([u({ createdAt: jj(1), lastLogin: MAINTENANT - JOUR })]);
-  expect(m.sujet).toBe("Grace, votre premier module gratuit vous attend");
+  expect(m.sujet).toBe("Grace, votre 1er module en 20 minutes, sur téléphone");
+  expect(m.html.indexOf("display:none")).toBeLessThan(m.html.indexOf("<table")); // texte d'aperçu en tête du message
+  expect(m.html).toContain("le premier module de chaque parcours est ouvert");
   expect(m.html).toContain("Bonjour Grace,");
   expect(m.html).toContain("https://ecocampus-rdc.com/?vue=form");
   expect(m.html).toContain("Ne plus recevoir ces e-mails");
   expect(m.texte).toContain("https://ecocampus-rdc.com/?vue=param");
   // échappement HTML du nom
   expect(htmlRelance(MESSAGES.j10("<b>"))).not.toContain("<b>,");
-  Object.keys(MESSAGES).forEach(k => { const c = MESSAGES[k]("", { exp: MAINTENANT, fin: MAINTENANT }); expect(c.sujet.length).toBeLessThan(80); expect(c.paragraphes.length).toBeGreaterThan(0); });
+  Object.keys(MESSAGES).forEach(k => ["", "Bénédicte"].forEach(p => {
+    const c = MESSAGES[k](p, { exp: MAINTENANT, fin: MAINTENANT });
+    expect(c.sujet.length).toBeLessThanOrEqual(60); // lisible en entier sur téléphone
+    expect(c.apercu.length).toBeGreaterThan(40);
+    expect(c.paragraphes.length).toBeGreaterThan(0);
+    if (p) expect(c.sujet).toContain(p);
+  }));
 });
 
 test("messageDuJour ne propose rien sans raison", () => {
   expect(messageDuJour(u(), { actif: false }, MAINTENANT, DEPUIS)).toBeNull();
+});
+
+test("prénom en casse normale dans l'objet, date précise pour la fin d'essai", () => {
+  const vu = MAINTENANT - JOUR;
+  const [m] = relancesEmail([{ uid: "g", mail: "g@example.com", nom: "GRACE MBUYI", createdAt: new Date(MAINTENANT - 1.5 * JOUR).toISOString(), lastLogin: vu }], null, MAINTENANT, { depuis: 0 });
+  expect(m.sujet.startsWith("Grace, ")).toBe(true);
+  expect(MESSAGES.essai2("Grace", { fin: Date.parse("2026-12-19T10:00:00Z") }).sujet).toBe("⏳ Grace, votre essai complet finit le 19 décembre");
 });
