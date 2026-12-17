@@ -1,20 +1,27 @@
 // Route /api/courriels (api/courriels.js) avec firebase-admin et Brevo simulés
 const mockStock = { brevo: null };
 let mockEmailJeton = "admin@accessplus.com";
+const mockJournal = [{ tache: "quotidienne", ts: { toMillis: () => Date.now() - 3600e3 }, mails: 2, echecsMails: 1 }];
 jest.mock("../../api/_admin", () => ({
   init: () => true,
   admin: {
     auth: () => ({ verifyIdToken: async () => ({ email: mockEmailJeton, uid: "x" }) }),
     firestore: () => ({ collection: nom => ({
       doc: () => ({ get: async () => ({ exists: !!mockStock.brevo, data: () => mockStock.brevo }), set: async (d, o) => { mockStock.brevo = { ...(o && o.merge ? mockStock.brevo : {}), ...d }; } }),
+      orderBy: () => ({ limit: () => ({ get: async () => ({ docs: (nom === "journalTaches" ? mockJournal : []).map(x => ({ data: () => x })) }) }) }),
       get: async () => ({ docs: nom === "users" ? [{ id: "u1", data: () => ({ nom: "Grace", mail: "grace@example.com", createdAt: "01/01/2020", lastLogin: Date.now() - 11 * 864e5 }) }] : [] }),
     }) }),
   },
 }));
 const route = require("../../api/courriels");
 const envoyes = [];
+let mockUrlEvenements = "";
 global.fetch = async (url, opt = {}) => {
   if (url.endsWith("/account")) return { ok: opt.headers["api-key"] === "xkeysib-bonne-cle-1234567890abcdefghij", status: 200, text: async () => JSON.stringify({ email: "ecocampus.rdc@gmail.com", plan: [{ type: "free" }] }) };
+  if (url.includes("/smtp/statistics/events")) { mockUrlEvenements = url; return { ok: true, status: 200, text: async () => JSON.stringify({ events: [
+    { messageId: "m9", email: "grace@example.com", subject: "Vous nous manquez", event: "requests", date: new Date().toISOString() },
+    { messageId: "m9", email: "grace@example.com", subject: "Vous nous manquez", event: "delivered", date: new Date().toISOString() },
+  ] }) }; }
   envoyes.push(JSON.parse(opt.body)); return { ok: true, status: 201, text: async () => JSON.stringify({ messageId: "m1" }) };
 };
 const rep = () => { const r = { code: 0, corps: null, h: {} }; r.setHeader = (k, v) => { r.h[k] = v; }; r.status = c => { r.code = c; return r; }; r.json = x => { r.corps = x; return r; }; return r; };
@@ -48,4 +55,20 @@ test("aperçu sans envoi, puis e-mails de test depuis contact@", async () => {
   expect(envoyes.every(e => e.sender.email === "contact@ecocampus-rdc.com" && e.to[0].email === "contact@ecocampus-rdc.com" && /^\[Test\]/.test(e.subject))).toBe(true);
   const p = await appel("POST", { action: "actif", actif: false });
   expect(p.corps.actif).toBe(false);
+});
+
+test("suivi : journal du jour et statut Brevo de chaque e-mail, sans rien envoyer", async () => {
+  const avant = envoyes.length;
+  const r = await appel("POST", { action: "suivi", jours: 7 });
+  expect(r.code).toBe(200);
+  expect(r.corps.journal).toHaveLength(7);
+  expect(r.corps.journal.reduce((s, x) => s + x.mails, 0)).toBe(2);
+  expect(r.corps.brevo.totaux).toMatchObject({ envoyes: 1, delivres: 1 });
+  expect(r.corps.brevo.messages[0]).toMatchObject({ mail: "grace@example.com", statut: "delivre" });
+  expect(mockUrlEvenements).toMatch(/startDate=\d{4}-\d{2}-\d{2}&endDate=\d{4}-\d{2}-\d{2}/);
+  expect(JSON.stringify(r.corps)).not.toContain("xkeysib");
+  expect(envoyes.length).toBe(avant);
+  mockEmailJeton = "apprenant@example.com";
+  expect((await appel("POST", { action: "suivi" })).code).toBe(403);
+  mockEmailJeton = "admin@accessplus.com";
 });
