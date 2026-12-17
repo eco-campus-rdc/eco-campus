@@ -90,7 +90,7 @@ import{GrilleTuiles,tuilesAdmin}from"./parcours/Tuiles";
 import Objectifs,{ObjectifsModule}from"./parcours/Objectifs";
 import{useLecture,dureeMinLecture,FinLecon}from"./parcours/lecture";
 import{objectifsModule,OBJECTIFS_MODULES}from"./parcours/objectifsModules";
-import{GROUPES_APPRENANT,GROUPES_ADMIN,GROUPES_FORMATEUR,VUES_FORMATEUR,groupeDe,normaliserVue,badgeGroupe,VUES_ADMIN,ouvreAbonnement}from"./nav/navigation";
+import{GROUPES_APPRENANT,GROUPES_ADMIN,GROUPES_FORMATEUR,VUES_FORMATEUR,groupeDe,normaliserVue,badgeGroupe,VUES_ADMIN,ouvreAbonnement,PARCOURS_ADMIN}from"./nav/navigation";
 import CatalogueRessources from"./ressources/Catalogue";
 import{MODULES_FISC}from"./fiscal/modules";
 import{MODULES_FIN}from"./finance/modules";
@@ -4933,7 +4933,7 @@ function AA({onOut}){
     const nAValider=mods.filter(m=>m.status==="pending").length+allPresAdmin.filter(p=>p.status==="pending").length+vids.filter(v=>v.status==="pending").length+pendingDocs.length;
     // Menu : 10 rubriques (src/nav/navigation.js) ; pastilles = éléments à traiter
     const badgesAdmin={dbl:groupesDoublons(users,connexions).length,val:nAValider,d:nD,dm:allDemandesAdmin.filter(d=>d.statut==="nouveau").length,sg:nSugg,msg:allMessages.filter(m=>!m.formateurUid&&m.fromRole==="apprenant"&&!m.luAdmin).length};
-    const ADMIN_TABS=GROUPES_ADMIN.map(g=>({k:g.k,ico:g.ico,label:g.court||g.label,badge:badgeGroupe(g,badgesAdmin),bc:g.k==="ech"?K.rd:K.wa}));
+    const ADMIN_TABS=GROUPES_ADMIN.map(g=>({k:g.k,ico:g.ico,label:g.court||g.label,badge:badgeGroupe(g,badgesAdmin),bc:g.k==="trait"?K.rd:K.wa}));
     const gAdmin=groupeDe(GROUPES_ADMIN,tab)?.k||"home";
     const allerGroupeA=k=>sT(GROUPES_ADMIN.find(g=>g.k===k).vues[0][0]);
   // Contenus des formateurs à valider (modules, présentations, vidéos, documents)
@@ -5080,6 +5080,9 @@ function AA({onOut}){
           {k:"fo",ico:"school",         label:"Formateurs",     badge:users.filter(u=>u.role==="formateur").length, col:"#7C3AED"},
           {k:"an",ico:"speakerphone",   label:"Annonces",       badge:allAnnonces.filter(a=>a.actif).length, col:"#EA580C"},
           {k:"au",ico:"shield-check",   label:"Audit",          col:"#011B33"},
+          {k:"cx",ico:"plug-connected", label:"Connexions",     col:"#0D7A6B"},
+          {k:"bloc",ico:"alert-triangle",label:"Apprenants qui bloquent",col:"#DC2626"},
+          {k:"mails",ico:"mail",        label:"E-mails",        col:"#2563EB"},
           {k:"pl",ico:"calendar-check", label:"Présentiel",     col:"#0A2A5C"},
           {k:"ef",ico:"report-money",   label:"États financiers",col:"#1D4ED8"},
           {k:"fisc",ico:"receipt-tax",  label:"Code des impôts",col:"#A3122A"},
@@ -5156,24 +5159,24 @@ function AA({onOut}){
           {(()=>{const T_=Object.fromEntries(dashTiles.map(t=>[t.k,t]));return <div style={{display:"grid",gridTemplateColumns:mob?"1fr":"repeat(auto-fill,minmax(250px,1fr))",gap:10,marginBottom:26}}>
             {GROUPES_ADMIN.filter(g=>g.k!=="home").map(g=>{const col=T_[g.vues[0][0]]?.col||"#0A2A5C",bg=badgeGroupe(g,badgesAdmin);
               // Parcours métier : en tuiles, sur toute la largeur (src/parcours/Tuiles.jsx)
-              if(g.k==="parc")return <div key={g.k} style={{gridColumn:"1 / -1",background:K.card,border:`1px solid ${K.b0}`,boxShadow:K.sh,borderRadius:16,padding:mob?"12px 10px":"14px 14px"}}>
+              const parcCard=g.k==="cont"&&<div key="parc" style={{gridColumn:"1 / -1",background:K.card,border:`1px solid ${K.b0}`,boxShadow:K.sh,borderRadius:16,padding:mob?"12px 10px":"14px 14px"}}>
                 <div style={{display:"flex",alignItems:"center",gap:9,marginBottom:11}}>
-                  <div style={{width:34,height:34,borderRadius:10,background:`linear-gradient(135deg,${col},${col}B0)`,display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0}}><i className={`ti ti-${g.ico}`} style={{fontSize:18,color:"#fff"}}/></div>
-                  <div style={{fontWeight:800,fontSize:15,color:K.t1,flex:1}}>{g.label}</div>
-                  <span style={{fontSize:12.5,color:K.t3,fontWeight:700}}>{g.vues.length} rubriques</span>
+                  <div style={{width:34,height:34,borderRadius:10,background:`linear-gradient(135deg,${col},${col}B0)`,display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0}}><i className={`ti ti-route`} style={{fontSize:18,color:"#fff"}}/></div>
+                  <div style={{fontWeight:800,fontSize:15,color:K.t1,flex:1}}>Parcours métier</div>
+                  <span style={{fontSize:12.5,color:K.t3,fontWeight:700}}>{PARCOURS_ADMIN.length} rubriques</span>
                 </div>
-                <GrilleTuiles K={K} mob={mob} tuiles={tuilesAdmin(g.vues,FORMATIONS,badgesAdmin)} onClic={t=>sT(t.k)}/>
+                <GrilleTuiles K={K} mob={mob} tuiles={tuilesAdmin(PARCOURS_ADMIN,FORMATIONS,badgesAdmin)} onClic={t=>sT(t.k)}/>
               </div>;
-              return <div key={g.k} style={{background:K.card,border:`1px solid ${K.b0}`,boxShadow:K.sh,borderRadius:16,padding:"12px 12px 6px"}}>
+              return <React.Fragment key={g.k}><div style={{background:K.card,border:`1px solid ${K.b0}`,boxShadow:K.sh,borderRadius:16,padding:"12px 12px 6px"}}>
               <div style={{display:"flex",alignItems:"center",gap:9,marginBottom:6}}>
                 <div style={{width:34,height:34,borderRadius:10,background:`linear-gradient(135deg,${col},${col}B0)`,display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0}}><i className={`ti ti-${g.ico}`} style={{fontSize:18,color:"#fff"}}/></div>
                 <div style={{fontWeight:800,fontSize:15,color:K.t1,flex:1}}>{g.label}</div>
                 {bg>0&&<span style={{background:K.rd,color:"#fff",borderRadius:99,fontSize:11.5,fontWeight:800,padding:"1px 8px"}}>{bg}</span>}
               </div>
-              {g.vues.map(([k,ico,label])=>{const n=T_[k]?.badge,urg=badgesAdmin[k]>0;return <button key={k} onClick={()=>sT(k)} className="bt" style={{display:"flex",alignItems:"center",gap:8,width:"100%",padding:"9px 6px",background:"none",border:"none",borderTop:`1px solid ${K.b0}`,cursor:"pointer",fontFamily:"'Outfit',sans-serif",fontSize:13.5,fontWeight:600,color:K.t1,textAlign:"left"}}>
+              {(g.k==="cont"?g.vues.filter(v=>!PARCOURS_ADMIN.includes(v)):g.vues).map(([k,ico,label])=>{const n=T_[k]?.badge,urg=badgesAdmin[k]>0;return <button key={k} onClick={()=>sT(k)} className="bt" style={{display:"flex",alignItems:"center",gap:8,width:"100%",padding:"9px 6px",background:"none",border:"none",borderTop:`1px solid ${K.b0}`,cursor:"pointer",fontFamily:"'Outfit',sans-serif",fontSize:13.5,fontWeight:600,color:K.t1,textAlign:"left"}}>
                 <i className={`ti ti-${ico}`} style={{fontSize:16,color:K.t3}}/><span style={{flex:1}}>{label}</span>
                 {n>0&&<span style={{fontSize:12.5,fontWeight:800,color:urg?K.rd:K.t3}}>{n}</span>}<i className="ti ti-chevron-right" style={{fontSize:15,color:K.t3}}/></button>;})}
-            </div>;})}
+            </div>{parcCard}</React.Fragment>;})}
           </div>;})()}
 
           <div className="h-sec" style={{color:K.t1,marginBottom:14}}>Indicateurs</div>
@@ -5629,25 +5632,25 @@ function AA({onOut}){
     </div>}
     {tab==="rec"&&<Recettes K={K} mob={mob} db={db} users={users} offres={offresA} exclus={EXCLUS_STATS}/>}
     {tab==="psy"&&<Psychotechnique K={K} mob={mob} scores={allPsychoScores} exclus={exclusPsy}/>}
-    {tab==="au"&&<div style={{animation:"fadeIn .35s ease"}}>
+    {["au","cx","bloc","mails"].includes(tab)&&<div style={{animation:"fadeIn .35s ease"}}>
       <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:14,flexWrap:"wrap",gap:8}}>
         <div style={{fontFamily:"'Fraunces',serif",fontWeight:700,fontSize:21,letterSpacing:"-.3px",lineHeight:1.2,color:K.t1,display:"flex",alignItems:"center",gap:7}}>
-          <i className="ti ti-shield-check" style={{fontSize:20,color:K.in_}}/>Audit & Utilisateurs
+          <i className={`ti ti-${{au:"shield-check",cx:"plug-connected",bloc:"alert-triangle",mails:"mail"}[tab]}`} style={{fontSize:20,color:K.in_}}/>{{au:"Audit & Utilisateurs",cx:"Connexions",bloc:"Apprenants qui bloquent",mails:"E-mails"}[tab]}
         </div>
         <div style={{display:"flex",gap:7,flexWrap:"wrap"}}>
-          <button onClick={()=>exportUsersCsv(users)} className="bt" style={{background:K.c2,border:`1px solid ${K.b1}`,color:K.t2,borderRadius:8,padding:"6px 12px",cursor:"pointer",fontSize:13,fontWeight:700,fontFamily:"'Outfit',sans-serif",display:"flex",alignItems:"center",gap:5}}>
+          {tab==="au"&&<button onClick={()=>exportUsersCsv(users)} className="bt" style={{background:K.c2,border:`1px solid ${K.b1}`,color:K.t2,borderRadius:8,padding:"6px 12px",cursor:"pointer",fontSize:13,fontWeight:700,fontFamily:"'Outfit',sans-serif",display:"flex",alignItems:"center",gap:5}}>
             <i className="ti ti-download" style={{fontSize:14}}/>Export CSV
-          </button>
-          <button onClick={()=>exportBrevoCsv(users)} title="Liste des apprenants avec leur segment de relance, à importer dans Brevo" className="bt" style={{background:K.c2,border:`1px solid ${K.b1}`,color:K.t2,borderRadius:8,padding:"6px 12px",cursor:"pointer",fontSize:13,fontWeight:700,fontFamily:"'Outfit',sans-serif",display:"flex",alignItems:"center",gap:5}}>
+          </button>}
+          {(tab==="au"||tab==="mails")&&<button onClick={()=>exportBrevoCsv(users)} title="Liste des apprenants avec leur segment de relance, à importer dans Brevo" className="bt" style={{background:K.c2,border:`1px solid ${K.b1}`,color:K.t2,borderRadius:8,padding:"6px 12px",cursor:"pointer",fontSize:13,fontWeight:700,fontFamily:"'Outfit',sans-serif",display:"flex",alignItems:"center",gap:5}}>
             <i className="ti ti-mail-forward" style={{fontSize:14}}/>Export Brevo
-          </button>
-          <Btn ch="+ Nouvel utilisateur" on={()=>{sNewUser({nom:"",mail:"",password:"",role:"apprenant"});sNuErr("");}} v="i" sm/>
+          </button>}
+          {tab==="au"&&<Btn ch="+ Nouvel utilisateur" on={()=>{sNewUser({nom:"",mail:"",password:"",role:"apprenant"});sNuErr("");}} v="i" sm/>}
         </div>
       </div>
-      <Difficultes K={K} mob={mob} users={users} exclure={[ADM_EMAIL]}/>
-      <RelancesEmail K={K} mob={mob}/>
-      <SuiviCourriels K={K} mob={mob}/>
-      {(()=>{
+      {tab==="bloc"&&<Difficultes K={K} mob={mob} users={users} exclure={[ADM_EMAIL]}/>}
+      {tab==="mails"&&<><RelancesEmail K={K} mob={mob}/>
+      <SuiviCourriels K={K} mob={mob}/></>}
+      {tab==="cx"&&(()=>{
         const now=Date.now(),J=86400000,debutJour=new Date().setHours(0,0,0,0);
         const enLigne=activite.filter(a=>a.enLigne!==false&&now-tsMs(a.lastSeen)<ENLIGNE_MS).sort((a,b)=>tsMs(b.lastSeen)-tsMs(a.lastSeen));
         const recents=activite.filter(a=>!enLigne.includes(a)&&now-tsMs(a.lastSeen)<7*J).sort((a,b)=>tsMs(b.lastSeen)-tsMs(a.lastSeen)).slice(0,12);
@@ -5735,9 +5738,9 @@ function AA({onOut}){
               <button onClick={lancerPurge} disabled={auPurge} className="bt" style={{background:K.er,border:"none",color:"#fff",borderRadius:10,padding:"8px 14px",cursor:auPurge?"wait":"pointer",fontSize:13,fontWeight:800,fontFamily:"'Outfit',sans-serif",opacity:auPurge?.6:1}}>{auPurge?"Suppression…":"Purger"}</button>
             </div>
           </div>
-          <div style={{display:"flex",alignItems:"center",gap:8,fontWeight:800,fontSize:16,color:K.t1,margin:"6px 0 10px"}}><i className="ti ti-users" style={{fontSize:19,color:K.em}}/>Comptes et engagement</div>
         </>;
       })()}
+      {tab==="au"&&<><div style={{display:"flex",alignItems:"center",gap:8,fontWeight:800,fontSize:16,color:K.t1,margin:"6px 0 10px"}}><i className="ti ti-users" style={{fontSize:19,color:K.em}}/>Comptes et engagement</div>
       <div style={{fontSize:13,color:K.t3,marginBottom:8}}>{users.length} compte{users.length>1?"s":""} · {users.filter(u=>u.lastLogin).length} déjà connecté{users.filter(u=>u.lastLogin).length>1?"s":""}</div>
       <div style={{display:"flex",gap:12,marginBottom:13,flexWrap:"wrap"}}>
         {[["#EF4444","🔴 Inactif","+ de 14 jours sans connexion"],["#F59E0B","🟡 À surveiller","peu actif ou 8-14 jours"],["#1E4FA3","🟢 Engagé","actif et progresse"]].map(([c,l,d])=>
@@ -5775,6 +5778,7 @@ function AA({onOut}){
           </div>;
         })}
       </div>
+      </>}
     </div>}
     {newUser&&<Sheet title="Nouvel utilisateur" onClose={()=>sNewUser(null)}>
       <div style={{marginBottom:12}}>

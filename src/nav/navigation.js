@@ -29,30 +29,38 @@ export const ALIAS_APPRENANT = { prog: "res" };
 // ?vue=acces ouvre la fenêtre par-dessus l'accueil (ce n'est pas une vue)
 export const ouvreAbonnement = search => { try { return new URLSearchParams(search || "").get("vue") === "acces"; } catch { return false; } };
 
+// Parcours métier de l'administrateur (affichés en tuiles dans la rubrique « Contenus »)
+export const PARCOURS_ADMIN = [
+  ["sysn1", "book-2", "SYSCOHADA · Niveau 1"], ["sysn2", "notebook", "SYSCOHADA · Niveau 2"],
+  ["ef", "report-money", "États financiers"], ["modeles", "file-spreadsheet", "Modèles Excel"], ["dcom", "file-invoice", "Documents commerciaux"], ["fisc", "receipt-tax", "Code des impôts"], ["fin", "chart-pie", "Finance d'entreprise"],
+  ["syc", "building-community", "SYCEBNL"], ["banq", "building-bank", "Comptabilité bancaire"], ["recouv", "gavel", "Recouvrement des créances"], ["dtrav", "scale", "Droit du travail"], ["paie", "receipt", "La paie en RDC"], ["ethique", "compass", "Éthique"], ["fraude", "shield-x", "Fraude et corruption"], ["mines", "pick", "Code minier"], ["ifrs", "world", "IFRS"], ["gest", "building-store", "Administration des entreprises"], ["eduf", "pig-money", "Éducation financière"], ["angl", "language", "Anglais · phrasal verbs"],
+  ["parcs", "trees", "Parcs de la RDC"],
+];
+// Administrateur : 7 rubriques (« À traiter » regroupe tout ce qui attend une action)
 export const GROUPES_ADMIN = [
   { k: "home", ico: "layout-grid", label: "Accueil", vues: [["home", "layout-grid", "Tableau de bord"]] },
-  { k: "val", ico: "checklist", label: "À valider", vues: [["val", "checklist", "Contenus à valider"]] },
-  { k: "app", ico: "users", label: "Apprenants", vues: [
-    ["d", "clock", "Demandes d'accès"], ["a", "circle-check", "Actifs"], ["e", "clock-off", "Expirés"],
-    ["t", "users", "Tous les inscrits"], ["dbl", "users-group", "Comptes en double"], ["pl", "calendar-check", "Présentiel"],
+  { k: "trait", ico: "inbox", label: "À traiter", vues: [
+    ["d", "clock", "Demandes d'accès"], ["val", "checklist", "Contenus à valider"], ["msg", "message-circle", "Messages"],
+    ["dm", "building", "Demandes de services"], ["sg", "bulb", "Suggestions"],
   ] },
-  { k: "fo", ico: "school", label: "Formateurs", vues: [["fo", "school", "Formateurs"]] },
+  { k: "app", ico: "users", label: "Apprenants", vues: [
+    ["t", "users", "Tous les inscrits"], ["a", "circle-check", "Actifs"], ["e", "clock-off", "Expirés"],
+    ["dbl", "users-group", "Comptes en double"], ["pl", "calendar-check", "Présentiel"],
+    ["bloc", "alert-triangle", "Apprenants qui bloquent"], ["cx", "plug-connected", "Connexions"],
+  ] },
+  { k: "vente", ico: "ticket", label: "Ventes et accès", court: "Ventes", vues: [
+    ["ac", "ticket", "Tarifs et codes offerts"], ["essai", "gift", "Essai, offre limitée et parrainage"], ["rec", "cash", "Recettes"],
+    ["att", "certificate", "Attestations"], ["obs", "eye", "Accès lecture au tableau de bord"],
+  ] },
+  { k: "com", ico: "speakerphone", label: "Communication", vues: [
+    ["an", "speakerphone", "Annonces"], ["nt", "bell", "Notifications et bannière"], ["mails", "mail", "E-mails"],
+  ] },
   { k: "cont", ico: "books", label: "Contenus", vues: [
     ["m", "book-2", "Modules de cours"], ["pr", "presentation", "Présentations"], ["v", "video", "Vidéos"],
-    ["p", "file-text", "PDF"], ["st", "briefcase", "Stages"],
+    ["p", "file-text", "PDF"], ["st", "briefcase", "Stages"], ["psy", "brain", "Tests psychotechniques"], ["fo", "school", "Formateurs"],
+    ...PARCOURS_ADMIN,
   ] },
-  { k: "parc", ico: "route", label: "Parcours métier", court: "Parcours", vues: [
-    ["sysn1", "book-2", "SYSCOHADA · Niveau 1"], ["sysn2", "notebook", "SYSCOHADA · Niveau 2"],
-    ["ef", "report-money", "États financiers"], ["modeles", "file-spreadsheet", "Modèles Excel"], ["dcom", "file-invoice", "Documents commerciaux"], ["fisc", "receipt-tax", "Code des impôts"], ["fin", "chart-pie", "Finance d'entreprise"],
-    ["syc", "building-community", "SYCEBNL"], ["banq", "building-bank", "Comptabilité bancaire"], ["recouv", "gavel", "Recouvrement des créances"], ["dtrav", "scale", "Droit du travail"], ["paie", "receipt", "La paie en RDC"], ["ethique", "compass", "Éthique"], ["fraude", "shield-x", "Fraude et corruption"], ["mines", "pick", "Code minier"], ["ifrs", "world", "IFRS"], ["gest", "building-store", "Administration des entreprises"], ["eduf", "pig-money", "Éducation financière"], ["angl", "language", "Anglais · phrasal verbs"],
-    ["parcs", "trees", "Parcs de la RDC"],
-  ] },
-  { k: "ech", ico: "message-circle", label: "Échanges", vues: [
-    ["msg", "message-circle", "Messages"], ["sg", "bulb", "Suggestions"], ["dm", "building", "Demandes de services"],
-  ] },
-  { k: "com", ico: "speakerphone", label: "Communication", vues: [["an", "speakerphone", "Annonces"], ["nt", "bell", "Notifications et bannière"]] },
-  { k: "acc", ico: "ticket", label: "Accès et attestations", court: "Accès", vues: [["ac", "ticket", "Tarifs et codes offerts"], ["att", "certificate", "Attestations"], ["obs", "eye", "Accès lecture au tableau de bord"], ["essai", "gift", "Essai et parrainage"]] },
-  { k: "pil", ico: "chart-bar", label: "Pilotage", vues: [["s", "chart-bar", "Statistiques"], ["rec", "cash", "Recettes"], ["psy", "brain", "Tests psychotechniques"], ["au", "shield-check", "Audit"]] },
+  { k: "pil", ico: "chart-bar", label: "Pilotage", vues: [["s", "chart-bar", "Statistiques"], ["au", "shield-check", "Audit"]] },
 ];
 export const HORS_MENU_ADMIN = ["param"];
 

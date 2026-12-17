@@ -16,11 +16,14 @@ test("tous les écrans existants restent accessibles", () => {
   // écrans de l'apprenant avant la réorganisation (prog est fusionné dans res)
   ["home", "form", "msg", "pres", "stages", "videos", "ef", "jrn", "cpt", "audio", "parcs", "fisc", "fin", "syc", "banq", "dtrav", "eduf", "psycho", "services", "res", "param", "sugg", "apropos", "tdb"]
     .forEach(v => expect(VUES_APPRENANT).toContain(v));
-  // les 25 onglets de l'admin
-  ["home", "val", "d", "a", "e", "t", "s", "m", "v", "pr", "st", "dm", "p", "fo", "an", "au", "pl", "ef", "fisc", "fin", "syc", "banq", "dtrav", "eduf", "parcs", "ac", "att", "obs", "essai", "nt", "sg", "msg"]
+  // tous les onglets de l'admin (réorganisation en 7 rubriques : rien n'est supprimé)
+  ["home", "val", "d", "a", "e", "t", "s", "m", "v", "pr", "st", "dm", "p", "fo", "an", "au", "pl", "ef", "fisc", "fin", "syc", "banq", "dtrav", "eduf", "parcs", "ac", "att", "obs", "essai", "nt", "sg", "msg", "dbl", "rec", "psy", "modeles"]
     .forEach(t => expect(VUES_ADMIN).toContain(t));
+  // nouveaux écrans issus de l'ancien « Audit »
+  ["bloc", "cx", "mails"].forEach(t => expect(VUES_ADMIN).toContain(t));
+  expect(new Set(VUES_ADMIN).size).toBe(VUES_ADMIN.length);
   expect(GROUPES_APPRENANT.length).toBe(6);
-  expect(GROUPES_ADMIN.length).toBe(10);
+  expect(GROUPES_ADMIN.map(g => g.k)).toEqual(["home", "trait", "app", "vente", "com", "cont", "pil"]);
 });
 
 test("adresses : alias, vues inconnues et rubriques", () => {
@@ -31,7 +34,10 @@ test("adresses : alias, vues inconnues et rubriques", () => {
   expect(groupeDe(GROUPES_APPRENANT, "cpt").k).toBe("apprendre");
   expect(groupeDe(GROUPES_APPRENANT, "mods").k).toBe("parcours");
   expect(GROUPES_APPRENANT.find(g => g.k === "parcours").vues[0][0]).toBe("form");
-  expect(groupeDe(GROUPES_ADMIN, "dm").k).toBe("ech");
+  expect(groupeDe(GROUPES_ADMIN, "dm").k).toBe("trait");
+  ["d", "val", "msg", "dm", "sg"].forEach(t => expect(groupeDe(GROUPES_ADMIN, t).k).toBe("trait"));
+  expect(groupeDe(GROUPES_ADMIN, "mails").k).toBe("com");
+  expect(groupeDe(GROUPES_ADMIN, "paie").k).toBe("cont");
   expect(groupeDe(GROUPES_APPRENANT, "param")).toBe(null);
   expect(badgeGroupe(groupeDe(GROUPES_ADMIN, "d"), { d: 3, a: 0 })).toBe(3);
 });
@@ -42,7 +48,7 @@ test("formateur : chaque écran une seule fois, rien de l'ancien menu perdu", ()
     .forEach(v => expect(VUES_FORMATEUR).toContain(v));
   // ajouts : niveau 2, guide des comptes, modèles Excel, cours audio, tests psychotechniques
   ["sysn2", "cpt", "modeles", "audio", "psycho"].forEach(v => expect(VUES_FORMATEUR).toContain(v));
-  expect(GROUPES_FORMATEUR.find(g => g.k === "parc").vues.map(v => v[0])).toEqual(GROUPES_ADMIN.find(g => g.k === "parc").vues.map(v => v[0]).filter(k => !["ef", "modeles", "parcs"].includes(k)));
+  expect(GROUPES_FORMATEUR.find(g => g.k === "parc").vues.map(v => v[0])).toEqual(require("./navigation").PARCOURS_ADMIN.map(v => v[0]).filter(k => !["ef", "modeles", "parcs"].includes(k)));
 });
 
 test("Modèles Excel : dans les ressources de l'apprenant et dans les parcours de l'administrateur", () => {
