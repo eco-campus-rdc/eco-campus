@@ -49,3 +49,12 @@ test("Modèles Excel : dans les ressources de l'apprenant et dans les parcours d
   expect(groupeDe(GROUPES_APPRENANT, "modeles").k).toBe("apprendre");
   expect(VUES_ADMIN).toContain("modeles");
 });
+
+test("?vue=acces (boutons des e-mails) ouvre la fenêtre d'abonnement, sans être une vue", () => {
+  const { ouvreAbonnement, normaliserVue } = require("./navigation");
+  expect(ouvreAbonnement("?vue=acces")).toBe(true);
+  expect(ouvreAbonnement("?vue=acces&src=lettre")).toBe(true);
+  expect(ouvreAbonnement("?vue=paie")).toBe(false);
+  expect(ouvreAbonnement("")).toBe(false);
+  expect(normaliserVue("acces")).toBe("home");
+});

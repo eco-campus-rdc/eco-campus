@@ -90,7 +90,7 @@ import{GrilleTuiles,tuilesAdmin}from"./parcours/Tuiles";
 import Objectifs,{ObjectifsModule}from"./parcours/Objectifs";
 import{useLecture,dureeMinLecture,FinLecon}from"./parcours/lecture";
 import{objectifsModule,OBJECTIFS_MODULES}from"./parcours/objectifsModules";
-import{GROUPES_APPRENANT,GROUPES_ADMIN,GROUPES_FORMATEUR,VUES_FORMATEUR,groupeDe,normaliserVue,badgeGroupe,VUES_ADMIN}from"./nav/navigation";
+import{GROUPES_APPRENANT,GROUPES_ADMIN,GROUPES_FORMATEUR,VUES_FORMATEUR,groupeDe,normaliserVue,badgeGroupe,VUES_ADMIN,ouvreAbonnement}from"./nav/navigation";
 import CatalogueRessources from"./ressources/Catalogue";
 import{MODULES_FISC}from"./fiscal/modules";
 import{MODULES_FIN}from"./finance/modules";
@@ -3006,7 +3006,7 @@ function Auth({onL,init="l"}){
 function UA({uid,onOut}){
   const K=useK();const{mob}=useW();const{tid}=useContext(Ctx);
   // Vue initiale : raccourcis de l'application installée (?vue=ef, ?vue=pres…)
-  const[vue,sV]=useState(()=>{try{return normaliserVue(new URLSearchParams(window.location.search).get("vue"));}catch{return"home";}}),[mod,sM]=useState(null),[exam,sExam]=useState(null),[quiz,sQ]=useState(null),[openQuiz,sOpenQuiz]=useState(null),[sub,sSub]=useState(false);
+  const[vue,sV]=useState(()=>{try{return normaliserVue(new URLSearchParams(window.location.search).get("vue"));}catch{return"home";}}),[mod,sM]=useState(null),[exam,sExam]=useState(null),[quiz,sQ]=useState(null),[openQuiz,sOpenQuiz]=useState(null),[sub,sSub]=useState(()=>ouvreAbonnement(window.location.search));
   const[uData,sUD]=useState(null),[pdfs,sPdfs]=useState({});
   const estObs=useObservateurs(db).includes(uid); // accès en lecture au tableau de bord (désigné par l'administrateur)
   const cfgEssai=useConfigEssai(db); // essai gratuit et parrainage (config/essai)

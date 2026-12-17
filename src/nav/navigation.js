@@ -25,6 +25,9 @@ export const GROUPES_APPRENANT = [
 export const HORS_MENU_APPRENANT = ["param", "apropos", "services", "tdb"];
 // Anciennes adresses (?vue=prog) et liens des notifications déjà envoyées
 export const ALIAS_APPRENANT = { prog: "res" };
+// Lien direct vers la fenêtre d'abonnement (boutons des e-mails « Renouveler mon accès », « Choisir mon abonnement ») :
+// ?vue=acces ouvre la fenêtre par-dessus l'accueil (ce n'est pas une vue)
+export const ouvreAbonnement = search => { try { return new URLSearchParams(search || "").get("vue") === "acces"; } catch { return false; } };
 
 export const GROUPES_ADMIN = [
   { k: "home", ico: "layout-grid", label: "Accueil", vues: [["home", "layout-grid", "Tableau de bord"]] },
