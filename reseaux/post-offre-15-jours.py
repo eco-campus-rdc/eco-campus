@@ -1,4 +1,4 @@
-# Visuel « Offre 2 semaines » (1080 x 1350) sans navigateur : python3 -I reseaux/post-offre-2-semaines.py reseaux reseaux/eco-campus-post-offre-2-semaines.png
+# Visuel « Offre 15 jours » (1080 x 1350) sans navigateur : python3 -I reseaux/post-offre-15-jours.py reseaux reseaux/eco-campus-post-offre-15-jours.png
 import sys
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 R = sys.argv[1]  # dossier reseaux/
@@ -39,17 +39,17 @@ d.text((x0 + 22, 98), txt, font=fo, fill=OR)
 y = 205
 d.text((80, y), "OFFRE DE FIN D'ANNÉE", font=f("Inter-ExtraBold.otf", 25), fill=OR); y += 52
 ft = SERIF(76)
-d.text((80, y), "2 semaines d'accès", font=ft, fill=BLANC); y += 92
+d.text((80, y), "15 jours d'accès", font=ft, fill=BLANC); y += 92
 d.text((80, y), "complet, ", font=ft, fill=BLANC)
-d.text((80 + d.textlength("complet, ", font=ft), y), "offertes", font=ft, fill=OR); y += 112
+d.text((80 + d.textlength("complet, ", font=ft), y), "offerts", font=ft, fill=OR); y += 112
 fs = f("Inter-Medium.otf", 30)
-for l in ["Inscrivez-vous gratuitement avant le 31 décembre :", "tout Éco-Campus RDC s'ouvre pendant 14 jours.", "Déjà inscrit ? Vos 14 jours s'ouvrent aussi."]:
+for l in ["Inscrivez-vous gratuitement avant le 31 décembre :", "tout Éco-Campus RDC s'ouvre pendant 15 jours.", "Déjà inscrit ? Vos 15 jours s'ouvrent aussi."]:
     d.text((80, y), l, font=fs, fill=(240, 243, 248)); y += 42
 y += 30
-cartes = [("16", "parcours : SYSCOHADA,", "fiscalité RDC, finance, banque…"),
+cartes = [("17", "parcours : SYSCOHADA,", "fiscalité RDC, finance, banque…"),
           ("100+", "modules avec quiz, cas", "pratiques et examens finaux"),
           ("HD", "cours en voix à écouter", "partout, même en route"),
-          ("NOUVEAU", "Recouvrement OHADA :", "injonction de payer, saisies")]
+          ("NOUVEAU", "La paie en RDC :", "bulletin, IRPP 2026, CNSS")]
 cw, ch = 452, 190
 for i, (n, l1, l2) in enumerate(cartes):
     cx = 80 + (i % 2) * (cw + 16); cy = y + (i // 2) * (ch + 16)

@@ -122,13 +122,13 @@ Abonnés : 3 → **9**. Publications non boostées de la semaine : 9 à 32 vues 
 7. La portée organique reste quasi nulle (< 35 vues/post) : alterner une publication boostée par semaine avec les posts
    gratuits, qui servent surtout à nourrir la Page pour les visiteurs venus de la pub.
 
-## 16 décembre 2026 : offre « 2 semaines d'accès » et nouveau boost (en préparation)
+## 16 décembre 2026 : offre « 15 jours d'accès » et nouveau boost (en préparation)
 Objectif de Gédéon : passer d'environ 170 inscrits à au moins 200.
-- **Offre** : 14 jours d'accès complet pour toute inscription du 17 au 31 décembre inclus, et pour les inscrits actuels non abonnés
+- **Offre** : 15 jours d'accès complet (14 jours au départ, porté à 15 par Gédéon le 17 déc.) pour toute inscription du 17 au 31 décembre inclus, et pour les inscrits actuels non abonnés
   à partir du 17 décembre (choix de Gédéon le 16 déc.). Réglage : Administration › Essai et parrainage › Offre limitée, case
-  « Ouvrir aussi l'offre aux inscrits actuels » cochée. Les comptes créés pendant l'offre gardent leurs 14 jours après le 31.
+  « Ouvrir aussi l'offre aux inscrits actuels » cochée. Les comptes créés pendant l'offre gardent leurs 15 jours après le 31.
   L'offre s'affiche sur l'accueil et à l'inscription.
-- **Publication** : visuel `eco-campus-post-offre-2-semaines.png`, texte `post-offre-2-semaines-texte.md`.
+- **Publication** : visuel `eco-campus-post-offre-15-jours.png`, texte `post-offre-15-jours-texte.md` (17 parcours, nouveau : La paie en RDC).
   Rien n'est publié sans l'accord de Gédéon sur ce texte.
 - **Boost** (budget fixé par Gédéon : 10 $, payé par lui dans Meta) : objectif « visites du site », bouton S'inscrire →
   `https://ecocampus-rdc.com/?src=facebook`, 2 $/jour × 5 jours (17–21 déc.), solde prépayé 11 $.
