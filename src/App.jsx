@@ -5158,10 +5158,10 @@ function AA({onOut}){
           {/* Une carte par rubrique du menu : écrans et compteurs (en rouge : à traiter) */}
           {(()=>{const T_=Object.fromEntries(dashTiles.map(t=>[t.k,t]));return <div style={{display:"grid",gridTemplateColumns:mob?"1fr":"repeat(auto-fill,minmax(250px,1fr))",gap:10,marginBottom:26}}>
             {GROUPES_ADMIN.filter(g=>g.k!=="home").map(g=>{const col=T_[g.vues[0][0]]?.col||"#0A2A5C",bg=badgeGroupe(g,badgesAdmin);
-              // Parcours métier : en tuiles, sur toute la largeur (src/parcours/Tuiles.jsx)
-              const parcCard=g.k==="cont"&&<div key="parc" style={{gridColumn:"1 / -1",background:K.card,border:`1px solid ${K.b0}`,boxShadow:K.sh,borderRadius:16,padding:mob?"12px 10px":"14px 14px"}}>
+              // Parcours métier : en tuiles, sur toute la largeur, après Contenus et Pilotage côte à côte (src/parcours/Tuiles.jsx)
+              const parcCard=g.k==="pil"&&<div key="parc" style={{gridColumn:"1 / -1",background:K.card,border:`1px solid ${K.b0}`,boxShadow:K.sh,borderRadius:16,padding:mob?"12px 10px":"14px 14px"}}>
                 <div style={{display:"flex",alignItems:"center",gap:9,marginBottom:11}}>
-                  <div style={{width:34,height:34,borderRadius:10,background:`linear-gradient(135deg,${col},${col}B0)`,display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0}}><i className={`ti ti-route`} style={{fontSize:18,color:"#fff"}}/></div>
+                  <div style={{width:34,height:34,borderRadius:10,background:`linear-gradient(135deg,#0A2A5C,#0A2A5CB0)`,display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0}}><i className={`ti ti-route`} style={{fontSize:18,color:"#fff"}}/></div>
                   <div style={{fontWeight:800,fontSize:15,color:K.t1,flex:1}}>Parcours métier</div>
                   <span style={{fontSize:12.5,color:K.t3,fontWeight:700}}>{PARCOURS_ADMIN.length} rubriques</span>
                 </div>
