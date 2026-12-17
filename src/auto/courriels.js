@@ -25,7 +25,7 @@ const destinataire = u => u && u.uid && u.mail && /@/.test(u.mail) && u.mail !==
 // Contenu des messages : { sujet, apercu, titre, surtitre, paragraphes[], bouton, lien }
 // sujet : court (< 60 caractères, lisible en entier sur téléphone), prénom en tête, bénéfice concret ou date précise.
 // apercu : texte gris affiché sous l'objet dans la boîte de réception (pré-en-tête caché dans le message).
-const NOUVEAUTES = "La paie en RDC, le recouvrement des créances OHADA, la fraude et la corruption";
+const NOUVEAUTES = "la paie en RDC, le recouvrement des créances OHADA, la fraude et la corruption";
 const avecPrenom = (p, avec, sans) => (p ? `${p}, ${avec}` : sans);
 const MESSAGES = {
   expire: (p, x) => ({ sujet: avecPrenom(p, "vos scores et certificats sont gardés", "Vos scores et certificats sont gardés"),
