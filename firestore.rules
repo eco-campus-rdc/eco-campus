@@ -151,7 +151,8 @@ service cloud.firestore {
     match /plateformes/{id} { allow read: if connecte(); allow write: if estAdmin(); }
     match /annonces/{id}    { allow read: if connecte(); allow write: if estAdmin(); }
     match /pdfs/{id}        { allow read: if connecte(); allow write: if estAdmin(); }
-    match /config/{id}      { allow read: if connecte(); allow write: if estAdmin(); }
+    // config/essai (durées de l'essai, offre limitée) : lisible sans compte, pour afficher l'offre sur l'accueil
+    match /config/{id}      { allow read: if connecte() || id == "essai"; allow write: if estAdmin(); }
     match /presences/{id}   { allow read, write: if estAdmin(); }
 
     // ── Échanges et évaluations ─────────────────────────────────────────────────

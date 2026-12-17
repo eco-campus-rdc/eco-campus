@@ -1,4 +1,4 @@
-import { etatEssai, lireConfigEssai, dateEnMs, parrainDepuisUrl, lienParrainage, prolonger, bilanParrainage, texteParrainage } from "./essai";
+import { etatEssai, lireConfigEssai, offreOuverte, dateEnMs, parrainDepuisUrl, lienParrainage, prolonger, bilanParrainage, texteParrainage } from "./essai";
 import { SITE_URL } from "../site";
 
 const J = 86400000, t0 = Date.UTC(2026, 10, 20, 10);
@@ -53,4 +53,46 @@ test("bilan du parrainage : récompense due seulement quand le filleul est abonn
     { uid: "F4", parrainUid: "INCONNU", abonnement: "actif", dateExpiration: fut }];
   const b = bilanParrainage(users, t0);
   expect(b.map(x => [x.filleul.uid, x.aRecompenser])).toEqual([["F1", true], ["F3", false], ["F4", false], ["F2", false]]);
+});
+
+test("offre limitée : 14 jours pour les comptes créés pendant l'offre, gardés après la fin", () => {
+  const offre = { jours: 14, du: new Date(t0 - 3 * J).toISOString(), au: new Date(t0 + 11 * J).toISOString() };
+  const cfg = { ...C, offre };
+  // compte créé pendant l'offre : 14 jours
+  expect(etatEssai({ creeLe: t0 - 1 * J, cfg, maintenant: t0 })).toMatchObject({ jours: 14, joursRestants: 13, enCours: true, offre: true });
+  // toujours 14 jours une fois l'offre terminée (pas de raccourcissement)
+  expect(etatEssai({ creeLe: t0 + 10 * J, cfg, maintenant: t0 + 20 * J })).toMatchObject({ jours: 14, joursRestants: 4, enCours: true });
+  // compte créé avant ou après l'offre : essai normal
+  expect(etatEssai({ creeLe: t0 - 4 * J, cfg, maintenant: t0 })).toMatchObject({ jours: 7, offre: false });
+  expect(etatEssai({ creeLe: t0 + 11 * J, cfg, maintenant: t0 + 12 * J })).toMatchObject({ jours: 7, offre: false });
+  // filleul : bonus ajouté à l'offre ; campagne lancée pendant l'offre : 14 jours
+  expect(etatEssai({ creeLe: t0, parrainUid: "abc", cfg, maintenant: t0 }).jours).toBe(21);
+  expect(etatEssai({ creeLe: "3/9/2026", cfg: { offre, campagne: new Date(t0 - 1 * J).toISOString() }, maintenant: t0 })).toMatchObject({ jours: 14, joursRestants: 13 });
+  // essai désactivé : pas d'offre
+  expect(etatEssai({ creeLe: t0, cfg: { ...cfg, actif: false }, maintenant: t0 }).enCours).toBe(false);
+});
+
+test("offre limitée : lecture bornée et offre ouverte", () => {
+  const du = "2026-12-17T00:00:00Z", au = "2027-01-01T00:00:00Z";
+  expect(lireConfigEssai({ offre: { jours: "14", du, au } }).offre).toEqual({ jours: 14, du: "2026-12-17T00:00:00.000Z", au: "2027-01-01T00:00:00.000Z" });
+  expect(lireConfigEssai({ offre: { jours: 0, du, au } }).offre).toBeNull();
+  expect(lireConfigEssai({ offre: { jours: 14, du: au, au: du } }).offre).toBeNull();
+  expect(lireConfigEssai({ offre: { jours: 99, du, au } }).offre).toBeNull();
+  expect(lireConfigEssai(null).offre).toBeNull();
+  const cfg = { offre: { jours: 14, du, au } };
+  expect(offreOuverte(cfg, Date.parse("2026-12-20T10:00:00Z"))).toMatchObject({ jours: 14 });
+  expect(offreOuverte(cfg, Date.parse("2027-01-01T00:00:00Z"))).toBeNull();
+  expect(offreOuverte({ ...cfg, actif: false }, Date.parse("2026-12-20T10:00:00Z"))).toBeNull();
+});
+
+test("offre limitée ouverte aux inscrits actuels : campagne programmée au début de l'offre", () => {
+  const du = t0 + 1 * J, offre = { jours: 14, du: new Date(du).toISOString(), au: new Date(du + 14 * J).toISOString() };
+  const cfg = { offre, campagne: new Date(du).toISOString() };
+  const ancien = "3/9/2026";
+  // avant le début : rien ne change pour un ancien compte
+  expect(etatEssai({ creeLe: ancien, cfg, maintenant: t0 }).enCours).toBe(false);
+  // pendant l'offre : 14 jours à partir du début de l'offre
+  expect(etatEssai({ creeLe: ancien, cfg, maintenant: du + 2 * J })).toMatchObject({ enCours: true, jours: 14, joursRestants: 12 });
+  // compte en essai de 7 jours créé la veille : l'essai repart pour 14 jours au début de l'offre
+  expect(etatEssai({ creeLe: t0, cfg: { ...cfg, depuis: "2026-01-01T00:00:00Z" }, maintenant: du + 10 * J })).toMatchObject({ enCours: true, jours: 14, joursRestants: 4 });
 });

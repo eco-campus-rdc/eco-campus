@@ -1,7 +1,7 @@
 import React,{useEffect,useState}from"react";
 import{doc,onSnapshot,setDoc,writeBatch,increment}from"firebase/firestore";
 import{notifier}from"../notif/notif";
-import{lireConfigEssai,bilanParrainage,prolonger,etatEssai}from"./essai";
+import{lireConfigEssai,bilanParrainage,prolonger,etatEssai,offreOuverte}from"./essai";
 
 // ══════════════════ ADMINISTRATION : ESSAI GRATUIT ET PARRAINAGE ══════════════════
 // Réglages (config/essai, écrit par l'administrateur seul) : durée de l'essai, bonus des filleuls, récompense du parrain,
@@ -12,15 +12,23 @@ export function useConfigEssai(db){
   useEffect(()=>onSnapshot(doc(db,"config","essai"),s=>sC({...lireConfigEssai(s.exists()?s.data():null),charge:true}),()=>sC(x=>({...x,charge:true}))),[db]);
   return c;
 }
-const fD=v=>v?new Date(v).toLocaleDateString("fr-FR",{day:"2-digit",month:"2-digit",year:"numeric"}):"—";
+const fD=v=>v?new Date(v).toLocaleDateString("fr-FR",{day:"2-digit",month:"2-digit",year:"numeric",timeZone:"Africa/Kinshasa"}):"—";
+// Offre limitée : dates saisies au jour près, heure de Kinshasa (UTC+1). « au » est inclus : l'offre se ferme le lendemain à 0 h.
+const KIN="+01:00";
+export const debutJour=d=>/^\d{4}-\d{2}-\d{2}$/.test(d||"")?new Date(`${d}T00:00:00${KIN}`).toISOString():null;
+export const lendemain=d=>{const t=debutJour(d);return t?new Date(Date.parse(t)+86400000).toISOString():null;};
+const enJour=iso=>iso?new Date(Date.parse(iso)+3600000).toISOString().slice(0,10):"";
+const veille=iso=>iso?new Date(Date.parse(iso)+3600000-86400000).toISOString().slice(0,10):"";
 
 export default function AdminEssai({K,mob,db,users}){
   const cfg=useConfigEssai(db);
-  const[f,sF]=useState(null),[msg,sMsg]=useState(null),[busy,sBusy]=useState(false);
+  const[f,sF]=useState(null),[msg,sMsg]=useState(null),[busy,sBusy]=useState(false),[fo,sFo]=useState(null);
   useEffect(()=>{if(!f)sF({jours:cfg.jours,bonusParrain:cfg.bonusParrain,recompenseJours:cfg.recompenseJours});},[cfg,f]);
+  useEffect(()=>{if(!fo&&cfg.charge)sFo(cfg.offre?{jours:cfg.offre.jours,du:enJour(cfg.offre.du),au:veille(cfg.offre.au),anciens:false}:{jours:14,du:new Date(Date.now()+3600000).toISOString().slice(0,10),au:"",anciens:true});},[cfg,fo]);
   const ref=doc(db,"config","essai");
   const flash=(t,m)=>{sMsg({t,m});setTimeout(()=>sMsg(null),5000);};
   const maintenant=Date.now();
+  const offre=offreOuverte(cfg,maintenant),joursCampagne=offre&&offre.jours>cfg.jours?offre.jours:cfg.jours;
   const bilan=bilanParrainage(users,maintenant);
   const apprenants=users.filter(u=>u.role!=="formateur"&&u.mail!=="admin@accessplus.com");
   const abonne=u=>u.abonnement==="actif"&&u.dateExpiration&&new Date(u.dateExpiration)>new Date();
@@ -34,13 +42,27 @@ export default function AdminEssai({K,mob,db,users}){
   };
   const basculer=async()=>{try{await setDoc(ref,{actif:!cfg.actif},{merge:true});flash("o",cfg.actif?"Essai gratuit désactivé pour les nouveaux comptes.":"Essai gratuit activé.");}catch(e){flash("e",e.message);}};
   const lancerCampagne=async()=>{
-    if(!window.confirm(`Offrir ${cfg.jours} jours d'accès complet, à partir de maintenant, à tous les inscrits qui ne sont pas abonnés (${nonAbonnes} comptes) ?\n\nIls le verront à leur prochaine connexion et recevront une notification.`))return;
+    if(!window.confirm(`Offrir ${joursCampagne} jours d'accès complet, à partir de maintenant, à tous les inscrits qui ne sont pas abonnés (${nonAbonnes} comptes) ?\n\nIls le verront à leur prochaine connexion et recevront une notification.`))return;
     try{await setDoc(ref,{campagne:new Date().toISOString()},{merge:true});
-      notifier({dest:"apprenants",type:"info",titre:`Cadeau : ${cfg.jours} jours d'accès complet 🎁`,texte:"Tous les parcours, examens et ateliers sont ouverts pour vous. Profitez-en !",vue:"form",auteurNom:"Éco-Campus RDC"});
-      flash("o",`Campagne lancée : ${cfg.jours} jours offerts aux inscrits non abonnés, et notification envoyée.`);}
+      notifier({dest:"apprenants",type:"info",titre:`Cadeau : ${joursCampagne} jours d'accès complet 🎁`,texte:"Tous les parcours, examens et ateliers sont ouverts pour vous. Profitez-en !",vue:"form",auteurNom:"Éco-Campus RDC"});
+      flash("o",`Campagne lancée : ${joursCampagne} jours offerts aux inscrits non abonnés, et notification envoyée.`);}
     catch(e){flash("e",e.message);}
   };
   const arreterCampagne=async()=>{if(!window.confirm("Arrêter la campagne en cours ? Les comptes anciens reviennent aux modules gratuits."))return;try{await setDoc(ref,{campagne:null},{merge:true});flash("o","Campagne arrêtée.");}catch(e){flash("e",e.message);}};
+  const enregistrerOffre=async()=>{
+    const v={jours:Math.round(Number(fo.jours)),du:debutJour(fo.du),au:lendemain(fo.au)};
+    if(!(v.jours>=1&&v.jours<=60))return flash("e","Durée de l'offre : entre 1 et 60 jours.");
+    if(!v.du||!v.au||Date.parse(v.au)<=Date.parse(v.du))return flash("e","Choisissez une date de début et une date de fin (incluse) après le début.");
+    // Inscrits actuels non abonnés : campagne programmée au début de l'offre (ou maintenant si l'offre a commencé)
+    const campagne=fo.anciens?new Date(Math.max(Date.now(),Date.parse(v.du))).toISOString():null;
+    if(!window.confirm(`Toute inscription du ${fD(v.du)} au ${fD(Date.parse(v.au)-1)} inclus aura ${v.jours} jours d'accès complet (au lieu de ${cfg.jours}).${campagne?`\n\nLes ${nonAbonnes} inscrits actuels non abonnés auront aussi ${v.jours} jours, à partir du ${fD(campagne)}.`:""}\n\nL'offre s'affiche sur la page d'accueil et à l'inscription. Les comptes créés pendant l'offre gardent leurs ${v.jours} jours, même après sa fin.${campagne?"\n\nLes apprenants recevront une notification dans Éco-Campus.":""}`))return;
+    sBusy(true);try{await setDoc(ref,campagne?{offre:v,campagne}:{offre:v},{merge:true});
+      if(campagne)notifier({dest:"apprenants",type:"info",titre:`Cadeau : ${v.jours} jours d'accès complet 🎁`,texte:Date.parse(campagne)>Date.now()+6e4?`À partir du ${fD(campagne)}, tous les parcours, examens et ateliers seront ouverts pour vous pendant ${v.jours} jours. Partagez l'offre : toute inscription jusqu'au ${fD(Date.parse(v.au)-1)} en profite aussi.`:`Tous les parcours, examens et ateliers sont ouverts pour vous pendant ${v.jours} jours. Partagez l'offre : toute inscription jusqu'au ${fD(Date.parse(v.au)-1)} en profite aussi.`,vue:"form",auteurNom:"Éco-Campus RDC"});
+      flash("o",`Offre enregistrée : ${v.jours} jours pour les inscriptions jusqu'au ${fD(Date.parse(v.au)-1)}${campagne?", et notification envoyée aux apprenants":""}.`);}
+    catch(e){flash("e","Enregistrement impossible : "+e.message);}sBusy(false);
+  };
+  const arreterOffre=async()=>{if(!window.confirm("Arrêter l'offre maintenant ? Les comptes déjà créés pendant l'offre gardent leurs jours ; les nouveaux reviennent à l'essai normal."))return;
+    try{await setDoc(ref,{offre:{...cfg.offre,au:new Date().toISOString()}},{merge:true});flash("o","Offre arrêtée.");}catch(e){flash("e",e.message);}};
   const recompenser=async x=>{
     const p=x.parrain,j=cfg.recompenseJours,fin=prolonger(abonne(p)?p.dateExpiration:null,j);
     if(!window.confirm(`${x.filleul.nom||x.filleul.mail} s'est abonné(e).\n\nOffrir ${j} jours d'accès à son parrain, ${p.nom||p.mail} ? Son accès ira jusqu'au ${fD(fin)}.`))return;
@@ -85,10 +107,26 @@ export default function AdminEssai({K,mob,db,users}){
       <button onClick={enregistrer} disabled={busy} className="bt" style={bouton(true)}><i className="ti ti-device-floppy"/>Enregistrer</button>
     </div>
 
+    {fo&&<div style={carte}>
+      <div style={{fontWeight:800,fontSize:15,color:K.t1,marginBottom:6}}><i className="ti ti-calendar-event" style={{marginRight:6,color:K.wa}}/>Offre limitée (ex. 2 semaines d'accès)</div>
+      <div style={{fontSize:13.5,color:K.t2,lineHeight:1.55,marginBottom:10}}>Pendant la période choisie, chaque nouvelle inscription reçoit un essai plus long. L'offre s'affiche sur la page d'accueil et à l'inscription. Une campagne lancée pendant l'offre en profite aussi. Les comptes créés pendant l'offre gardent leurs jours après la fin.</div>
+      {cfg.offre&&<div style={{fontSize:13.5,fontWeight:700,color:offre?K.em:K.t3,marginBottom:10}}><i className={`ti ti-${offre?"circle-check":"clock"}`} style={{marginRight:4}}/>{offre?"En cours":maintenant<Date.parse(cfg.offre.du)?"Programmée":"Terminée"} : {cfg.offre.jours} jours pour les inscriptions du {fD(cfg.offre.du)} au {fD(Date.parse(cfg.offre.au)-1)} inclus.</div>}
+      <div style={{display:"grid",gridTemplateColumns:mob?"1fr":"repeat(3,1fr)",gap:10}}>
+        <label><div style={{fontSize:12.5,fontWeight:700,color:K.t2,marginBottom:5}}>Jours d'accès offerts</div><input value={fo.jours} onChange={e=>sFo({...fo,jours:e.target.value})} inputMode="numeric" style={champ}/></label>
+        <label><div style={{fontSize:12.5,fontWeight:700,color:K.t2,marginBottom:5}}>Inscriptions à partir du</div><input type="date" value={fo.du} onChange={e=>sFo({...fo,du:e.target.value})} style={champ}/></label>
+        <label><div style={{fontSize:12.5,fontWeight:700,color:K.t2,marginBottom:5}}>Jusqu'au (inclus)</div><input type="date" value={fo.au} onChange={e=>sFo({...fo,au:e.target.value})} style={champ}/></label>
+      </div>
+      <label style={{display:"flex",alignItems:"center",gap:8,marginTop:10,fontSize:13.5,color:K.t1,fontWeight:600,cursor:"pointer"}}><input type="checkbox" checked={!!fo.anciens} onChange={e=>sFo({...fo,anciens:e.target.checked})}/>Ouvrir aussi l'offre aux {nonAbonnes} inscrits actuels non abonnés (à partir du début de l'offre)</label>
+      <div style={{display:"flex",gap:8,flexWrap:"wrap",marginTop:10}}>
+        <button onClick={enregistrerOffre} disabled={busy||!cfg.actif} className="bt" style={bouton(true)}><i className="ti ti-device-floppy"/>Enregistrer l'offre</button>
+        {offre&&<button onClick={arreterOffre} className="bt" style={bouton(false)}><i className="ti ti-player-stop"/>Arrêter l'offre</button>}
+      </div>
+    </div>}
+
     <div style={carte}>
       <div style={{fontWeight:800,fontSize:15,color:K.t1,marginBottom:6}}><i className="ti ti-speakerphone" style={{marginRight:6,color:K.wa}}/>Offrir l'essai aux inscrits actuels</div>
-      <div style={{fontSize:13.5,color:K.t2,lineHeight:1.55,marginBottom:10}}>Les {nonAbonnes} inscrits non abonnés ont créé leur compte avant l'essai : une campagne leur ouvre tout pendant {cfg.jours} jours à partir d'aujourd'hui, avec une notification. Idéal pour les relancer.</div>
-      {cfg.campagne&&<div style={{fontSize:13.5,fontWeight:700,color:K.em,marginBottom:10}}><i className="ti ti-circle-check" style={{marginRight:4}}/>Campagne lancée le {fD(cfg.campagne)} : jusqu'au {fD(new Date(cfg.campagne).getTime()+cfg.jours*86400000)}.</div>}
+      <div style={{fontSize:13.5,color:K.t2,lineHeight:1.55,marginBottom:10}}>Les {nonAbonnes} inscrits non abonnés ont créé leur compte avant l'essai : une campagne leur ouvre tout pendant {joursCampagne} jours à partir d'aujourd'hui, avec une notification. Idéal pour les relancer.</div>
+      {cfg.campagne&&<div style={{fontSize:13.5,fontWeight:700,color:K.em,marginBottom:10}}><i className="ti ti-circle-check" style={{marginRight:4}}/>Campagne lancée le {fD(cfg.campagne)} : jusqu'au {fD(etatEssai({creeLe:1,cfg,maintenant}).fin||new Date(cfg.campagne).getTime()+cfg.jours*86400000)}.</div>}
       <div style={{display:"flex",gap:8,flexWrap:"wrap"}}>
         <button onClick={lancerCampagne} disabled={busy||!cfg.actif} className="bt" style={bouton(true)}><i className="ti ti-rocket"/>{cfg.campagne?"Relancer une campagne":"Lancer la campagne"}</button>
         {cfg.campagne&&<button onClick={arreterCampagne} className="bt" style={bouton(false)}><i className="ti ti-player-stop"/>Arrêter</button>}
