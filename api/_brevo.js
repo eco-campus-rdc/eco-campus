@@ -26,4 +26,12 @@ async function envoyerBrevo(cle, { a, nom, sujet, html, texte, tags = [] }) {
   return r.corps && r.corps.messageId;
 }
 
-module.exports = { compteBrevo, envoyerBrevo };
+// Événements des e-mails transactionnels sur une période (dates AAAA-MM-JJ) : envoyé, délivré, ouvert, rejeté…
+async function evenementsBrevo(cle, { debut, fin, limite = 2500 }) {
+  const q = new URLSearchParams({ startDate: debut, endDate: fin, limit: String(limite), sort: "desc" });
+  const r = await appelBrevo(cle, `/smtp/statistics/events?${q}`);
+  if (!r.ok) throw new Error(`Brevo ${r.status} : ${JSON.stringify(r.corps).slice(0, 200)}`);
+  return (r.corps && r.corps.events) || [];
+}
+
+module.exports = { compteBrevo, envoyerBrevo, evenementsBrevo };

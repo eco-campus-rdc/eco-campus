@@ -5,9 +5,11 @@
 // POST /api/courriels { action: "actif", actif }
 // POST /api/courriels { action: "apercu" }    → qui recevrait quel e-mail aujourd'hui (rien n'est envoyé)
 // POST /api/courriels { action: "test", a }   → envoie un exemple de chaque message à l'adresse indiquée
+// POST /api/courriels { action: "suivi", jours } → journal des envois jour par jour et statut Brevo de chaque e-mail
 // La clé n'est jamais renvoyée au navigateur (seulement ses 4 derniers caractères).
 const { admin, init } = require("./_admin");
-const { compteBrevo, envoyerBrevo } = require("./_brevo");
+const { compteBrevo, envoyerBrevo, evenementsBrevo } = require("./_brevo");
+const S = require("../src/auto/suiviCourriels");
 const C = require("../src/auto/courriels");
 const { dateEnMs } = require("../src/essai/reglesEssai");
 
@@ -55,6 +57,18 @@ module.exports = async (req, res) => {
         await envoyerBrevo(cfg.cle, { a, sujet: `[Test] ${c.sujet}`, html: C.htmlRelance(c), texte: c.paragraphes.join("\n"), tags: ["test"] });
       }
       return res.status(200).json({ ok: true, envoyes: types.length });
+    }
+    if (b.action === "suivi") {
+      const jours = [7, 14, 30].includes(Number(b.jours)) ? Number(b.jours) : 7, maintenant = Date.now();
+      const j = await admin.firestore().collection("journalTaches").orderBy("ts", "desc").limit(jours * 3 + 10).get();
+      const entrees = j.docs.map(d => { const x = d.data(); return { ...x, ts: x.ts && x.ts.toMillis ? x.ts.toMillis() : dateEnMs(x.ts) }; });
+      const journal = S.bilanJournal(entrees, maintenant, jours);
+      let brevo = null, brevoErreur = "";
+      if (cfg.cle) {
+        try { brevo = S.bilanEvenements(await evenementsBrevo(cfg.cle, S.periode(maintenant, jours))); brevo.messages = brevo.messages.slice(0, 200); }
+        catch (e) { console.error("suivi brevo", e.message); brevoErreur = "Brevo n'a pas donné le détail des envois : réessayez plus tard."; }
+      }
+      return res.status(200).json({ ok: true, jours, journal, brevo, brevoErreur });
     }
     return res.status(400).json({ ok: false, raison: "Action inconnue." });
   } catch (e) {
