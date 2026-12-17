@@ -1,6 +1,6 @@
 import { AVEC_DIAPORAMA, parcoursDeVue, nbModules, tuilesAdmin } from "./Tuiles";
 import { FORMATIONS } from "./MesFormations";
-import { GROUPES_ADMIN } from "../nav/navigation";
+import { GROUPES_ADMIN, PARCOURS_ADMIN } from "../nav/navigation";
 import { CFG_COMMERCE } from "../commerce/Commerce";
 import { CFG_GESTION } from "../gestion/Gestion";
 import { CFG_MINES } from "../mines/Mines";
@@ -32,7 +32,9 @@ test("écran → parcours certifiant et nombre de modules", () => {
 });
 
 test("tuiles de la rubrique « Parcours métier » de l'administrateur", () => {
-  const g = GROUPES_ADMIN.find(x => x.k === "parc");
+  const g = { vues: PARCOURS_ADMIN };
+  // les parcours sont dans la rubrique « Contenus »
+  PARCOURS_ADMIN.forEach(v => expect(GROUPES_ADMIN.find(x => x.k === "cont").vues).toContainEqual(v));
   const t = tuilesAdmin(g.vues, FORMATIONS, { dcom: 2 });
   expect(t.map(x => x.k)).toEqual(g.vues.map(v => v[0]));
   t.forEach(x => { expect(x.col).toMatch(/^#[0-9A-F]{6}$/i); expect(x.titre).toBeTruthy(); expect(x.sous).toBeTruthy(); });
