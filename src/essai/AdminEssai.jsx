@@ -24,7 +24,7 @@ export default function AdminEssai({K,mob,db,users}){
   const cfg=useConfigEssai(db);
   const[f,sF]=useState(null),[msg,sMsg]=useState(null),[busy,sBusy]=useState(false),[fo,sFo]=useState(null);
   useEffect(()=>{if(!f)sF({jours:cfg.jours,bonusParrain:cfg.bonusParrain,recompenseJours:cfg.recompenseJours});},[cfg,f]);
-  useEffect(()=>{if(!fo&&cfg.charge)sFo(cfg.offre?{jours:cfg.offre.jours,du:enJour(cfg.offre.du),au:veille(cfg.offre.au),anciens:false}:{jours:14,du:new Date(Date.now()+3600000).toISOString().slice(0,10),au:"",anciens:true});},[cfg,fo]);
+  useEffect(()=>{if(!fo&&cfg.charge)sFo(cfg.offre?{jours:cfg.offre.jours,du:enJour(cfg.offre.du),au:veille(cfg.offre.au),anciens:false}:{jours:15,du:new Date(Date.now()+3600000).toISOString().slice(0,10),au:"",anciens:true});},[cfg,fo]);
   const ref=doc(db,"config","essai");
   const flash=(t,m)=>{sMsg({t,m});setTimeout(()=>sMsg(null),5000);};
   const maintenant=Date.now();
@@ -108,7 +108,7 @@ export default function AdminEssai({K,mob,db,users}){
     </div>
 
     {fo&&<div style={carte}>
-      <div style={{fontWeight:800,fontSize:15,color:K.t1,marginBottom:6}}><i className="ti ti-calendar-event" style={{marginRight:6,color:K.wa}}/>Offre limitée (ex. 2 semaines d'accès)</div>
+      <div style={{fontWeight:800,fontSize:15,color:K.t1,marginBottom:6}}><i className="ti ti-calendar-event" style={{marginRight:6,color:K.wa}}/>Offre limitée (ex. 15 jours d'accès)</div>
       <div style={{fontSize:13.5,color:K.t2,lineHeight:1.55,marginBottom:10}}>Pendant la période choisie, chaque nouvelle inscription reçoit un essai plus long. L'offre s'affiche sur la page d'accueil et à l'inscription. Une campagne lancée pendant l'offre en profite aussi. Les comptes créés pendant l'offre gardent leurs jours après la fin.</div>
       {cfg.offre&&<div style={{fontSize:13.5,fontWeight:700,color:offre?K.em:K.t3,marginBottom:10}}><i className={`ti ti-${offre?"circle-check":"clock"}`} style={{marginRight:4}}/>{offre?"En cours":maintenant<Date.parse(cfg.offre.du)?"Programmée":"Terminée"} : {cfg.offre.jours} jours pour les inscriptions du {fD(cfg.offre.du)} au {fD(Date.parse(cfg.offre.au)-1)} inclus.</div>}
       <div style={{display:"grid",gridTemplateColumns:mob?"1fr":"repeat(3,1fr)",gap:10}}>
