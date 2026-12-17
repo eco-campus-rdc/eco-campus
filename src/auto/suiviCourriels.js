@@ -4,6 +4,8 @@
 //     (collection journalTaches, écrite par functions/taches.js) ;
 //   - bilanEvenements : ce que Brevo a constaté pour chaque e-mail (délivré, ouvert, cliqué, rejeté…), d'après les
 //     événements transactionnels (GET /smtp/statistics/events). Les e-mails de test (étiquette « test ») sont écartés.
+//     Tous les e-mails d'Éco-Campus passent par Brevo (relais SMTP de Gmail et d'EmailJS compris) : les relances
+//     automatiques se reconnaissent à leur étiquette « relance-auto » ; le reste est compté à part (« autres »).
 
 const JOUR_MS = 864e5;
 const FUSEAU = "Africa/Kinshasa";
@@ -53,34 +55,34 @@ function statutFinal(vu) {
   return "envoye";
 }
 
+const etiquettes = ev => String(ev.tag || "") + " " + (Array.isArray(ev.tags) ? ev.tags.join(" ") : String(ev.tags || ""));
+
 function bilanEvenements(evenements) {
   const parMessage = new Map();
   for (const ev of evenements || []) {
     if (!ev) continue;
-    if (/\btest\b/i.test(String(ev.tag || ev.tags || ""))) continue;
+    const tags = etiquettes(ev);
+    if (/\btest\b/i.test(tags)) continue;
     const n = nature(ev.event);
     if (!n) continue;
     const cle = ev.messageId || `${ev.email}|${ev.subject}`;
     const m = parMessage.get(cle) || { mail: ev.email || "", sujet: ev.subject || "", envoi: 0, premier: 0, vu: {}, raison: "" };
     m.vu[n] = true;
+    if (/relance-auto/i.test(tags)) m.relance = true;
     const t = Date.parse(ev.date);
     if (t) { if (n === "envoye") m.envoi = t; m.premier = Math.min(m.premier || t, t); }
     if (ev.reason && ["rejete", "bloque", "differe", "spam"].includes(n)) m.raison = String(ev.reason).slice(0, 160);
     if (!m.sujet && ev.subject) m.sujet = ev.subject;
     parMessage.set(cle, m);
   }
-  const messages = [...parMessage.values()].map(m => ({ mail: m.mail, sujet: m.sujet, date: m.envoi || m.premier || null, statut: statutFinal(m.vu), raison: m.raison }))
+  const tous = [...parMessage.values()].map(m => ({ mail: m.mail, sujet: m.sujet, date: m.envoi || m.premier || null, statut: statutFinal(m.vu), raison: m.raison, relance: !!m.relance }))
     .sort((a, b) => (b.date || 0) - (a.date || 0));
-  const n = s => messages.filter(m => s.includes(m.statut)).length;
-  const totaux = {
-    envoyes: messages.length,
-    delivres: n(["delivre", "ouvert", "clique"]),
-    ouverts: n(["ouvert", "clique"]),
-    cliques: n(["clique"]),
-    rejetes: n(["rejete", "bloque", "spam"]),
-    enAttente: n(["envoye", "differe"]),
+  const groupe = messages => {
+    const n = s => messages.filter(m => s.includes(m.statut)).length;
+    return { totaux: { envoyes: messages.length, delivres: n(["delivre", "ouvert", "clique"]), ouverts: n(["ouvert", "clique"]), cliques: n(["clique"]),
+      rejetes: n(["rejete", "bloque", "spam"]), enAttente: n(["envoye", "differe"]) }, messages };
   };
-  return { totaux, messages };
+  return { relances: groupe(tous.filter(m => m.relance)), autres: groupe(tous.filter(m => !m.relance)) };
 }
 
 // Période Brevo (dates AAAA-MM-JJ, la fin ne doit pas dépasser aujourd'hui)

@@ -60,12 +60,13 @@ module.exports = async (req, res) => {
     }
     if (b.action === "suivi") {
       const jours = [7, 14, 30].includes(Number(b.jours)) ? Number(b.jours) : 7, maintenant = Date.now();
-      const j = await admin.firestore().collection("journalTaches").orderBy("ts", "desc").limit(jours * 3 + 10).get();
+      // Seulement la tâche quotidienne (une entrée par jour) : la tâche horaire écrit 24 entrées par jour dans le même journal
+      const j = await admin.firestore().collection("journalTaches").where("tache", "==", "quotidienne").get();
       const entrees = j.docs.map(d => { const x = d.data(); return { ...x, ts: x.ts && x.ts.toMillis ? x.ts.toMillis() : dateEnMs(x.ts) }; });
       const journal = S.bilanJournal(entrees, maintenant, jours);
       let brevo = null, brevoErreur = "";
       if (cfg.cle) {
-        try { brevo = S.bilanEvenements(await evenementsBrevo(cfg.cle, S.periode(maintenant, jours))); brevo.messages = brevo.messages.slice(0, 200); }
+        try { brevo = S.bilanEvenements(await evenementsBrevo(cfg.cle, S.periode(maintenant, jours))); for (const k of ["relances", "autres"]) brevo[k].messages = brevo[k].messages.slice(0, 200); }
         catch (e) { console.error("suivi brevo", e.message); brevoErreur = "Brevo n'a pas donné le détail des envois : réessayez plus tard."; }
       }
       return res.status(200).json({ ok: true, jours, journal, brevo, brevoErreur });
