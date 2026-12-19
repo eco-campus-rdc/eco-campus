@@ -1,4 +1,5 @@
 import React,{useState,useEffect,useRef,useMemo,useCallback}from"react";
+import{Lumiere,STYLE_CADRE}from"../ethique/Rendu";
 import{voixHDEnCours,prechargerHD}from"../voix/lecteurHD";
 import{construireDiapos,progression}from"./diapos";
 import{parler,synthese,lireSon,ecrireSon,modeVoix,ecrireModeVoix,dureeSecours,EVT_AUDIO}from"../mines/voix";
@@ -139,7 +140,7 @@ function Scene({d,k,joue,onArrivee}){
     id=requestAnimationFrame(pas);return()=>cancelAnimationFrame(id);
   },[joue,reduit]);
   if(!S)return null;
-  return <svg viewBox="0 0 320 200" role="img" aria-label={d.titre} style={{display:"block",width:"100%",height:"100%",maxHeight:"100%",fontFamily:"'Outfit',sans-serif"}}><VieContext.Provider value={joue&&!reduit?{h}:null}>{S.dessin(t)}</VieContext.Provider></svg>;
+  return <svg viewBox="0 0 320 200" role="img" aria-label={d.titre} style={{display:"block",width:"100%",height:"100%",maxHeight:"100%",fontFamily:"'Outfit',sans-serif"}}><VieContext.Provider value={joue&&!reduit?{h}:null}>{S.dessin(t)}</VieContext.Provider><Lumiere/></svg>;
 }
 
 // bilingue : textes mêlant français et anglais (parcours d'anglais), chaque passage est lu avec sa voix
@@ -259,7 +260,7 @@ export default function Diaporama({K,mob,mod,cle,parcours,col,onFermer,onFin,onE
           {nEt>1&&<span style={{fontSize:12.5,fontWeight:800,color:c,background:`${c}14`,borderRadius:99,padding:"4px 10px",whiteSpace:"nowrap"}}>{k+1} : {nEt}</span>}
         </div>}
         <div ref={zone} onScroll={auDefilement} onTouchStart={gesteApprenant} onTouchMove={gesteApprenant} onWheel={gesteApprenant} onPointerDown={gesteApprenant} data-type={d.type} style={{flex:1,minHeight:0,overflowY:"auto",overscrollBehavior:"contain",padding:d.type==="animation"?(mob?"4px 8px 8px":"4px 24px 14px"):mob?`6px 12px ${nEt>1?58:14}px`:`8px 24px ${nEt>1?62:20}px`}}>
-          {d.type==="animation"?<div style={{height:"100%",minHeight:mob?180:0,display:"flex",alignItems:"center",justifyContent:"center"}}><div style={{width:"100%",maxWidth:760,aspectRatio:"16 / 10",maxHeight:"100%",border:`2px solid ${ENCRE}`,borderRadius:14,overflow:"hidden"}}><Scene d={d} k={k} joue={joue} onArrivee={arriveeAnim}/></div></div>
+          {d.type==="animation"?<div style={{height:"100%",minHeight:mob?180:0,display:"flex",alignItems:"center",justifyContent:"center"}}><div style={{width:"100%",maxWidth:760,aspectRatio:"16 / 10",maxHeight:"100%",...STYLE_CADRE}}><Scene d={d} k={k} joue={joue} onArrivee={arriveeAnim}/></div></div>
             :<Contenu K={K} d={d} k={k} col={c} mob={mob} actions={actions}/>}
         </div>
         {/* Flèches d'étape à l'intérieur de la diapositive */}
