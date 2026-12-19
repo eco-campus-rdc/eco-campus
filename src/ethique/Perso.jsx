@@ -15,7 +15,7 @@ import React,{createContext,useContext,useRef}from"react";
 // appareil qui demande moins d'animations), il reste immobile.
 
 export const PEAUX=["#8D5524","#6B3E1F","#A0662E","#5A3214"];
-export const ENCRE="#1F2937";
+export const ENCRE="#1B2A47"; // encre bleu nuit (plus douce que le noir)
 export const VieContext=createContext(null);
 
 // Angles des bras en degrés (0 = vers le bas, 90 = à l'horizontale devant soi, 180 = vers le haut) : [épaule, coude]
@@ -113,6 +113,8 @@ export function Perso({x,y,s=1,peau=0,haut="#2563EB",bas="#1F2937",expr="neutre"
   const wax=`wax${String(haut).slice(1)}`;
   return <g transform={`translate(${x} ${y}) scale(${miroir?-s:s} ${s})`}>
     {robe&&<defs><pattern id={wax} width={9} height={9} patternUnits="userSpaceOnUse"><rect width={9} height={9} fill={haut}/><circle cx={4.5} cy={4.5} r={2.3} fill="none" stroke="#FDE68A" strokeWidth={1.1}/><circle cx={0} cy={0} r={1.2} fill="#FDE68A"/><circle cx={9} cy={9} r={1.2} fill="#FDE68A"/></pattern></defs>}
+    {/* ombre au sol (reste fixe quand le personnage marche) */}
+    <ellipse cx={0} cy={0.5} rx={23} ry={4.2} fill="#0A2A5C" opacity={.16}/>
     {/* jambes et chaussures */}
     <g transform={`translate(0 ${rebond})`}>
     <g transform={`rotate(${pas*16} -8 -46)`}>{robe?<rect x={-9} y={-20} width={6.5} height={18} rx={3} fill={P}/>:<path d="M-14,-46 L-2,-46 L-3,-3 L-12,-3 Z" fill={bas}/>}<ellipse cx={-8.5} cy={-1.5} rx={8} ry={3.4} fill={ENCRE}/></g>

@@ -9,9 +9,10 @@ import{ENCRE}from"./Perso";
 export function Bulle({x,y,w,lignes,px,py,pense,taille=11.5}){
   const h=lignes.length*taille*1.25+12;
   return <g>
-    {pense?<><circle cx={px} cy={py} r={3} fill="#fff" stroke={ENCRE} strokeWidth={1.3}/><circle cx={(px+x+w/2)/2} cy={(py+y+h)/2} r={5} fill="#fff" stroke={ENCRE} strokeWidth={1.3}/></>
-      :<path d={`M${x+w*.35},${y+h-1} L${px},${py} L${x+w*.55},${y+h-1} Z`} fill="#fff" stroke={ENCRE} strokeWidth={1.4} strokeLinejoin="round"/>}
-    <rect x={x} y={y} width={w} height={h} rx={pense?h/2:9} fill="#fff" stroke={ENCRE} strokeWidth={1.4}/>
+    {pense?<><circle cx={px} cy={py} r={3} fill="#fff" stroke={ENCRE} strokeWidth={1.1}/><circle cx={(px+x+w/2)/2} cy={(py+y+h)/2} r={5} fill="#fff" stroke={ENCRE} strokeWidth={1.1}/></>
+      :<path d={`M${x+w*.35},${y+h-1} L${px},${py} L${x+w*.55},${y+h-1} Z`} fill="#fff" stroke={ENCRE} strokeWidth={1.1} strokeLinejoin="round"/>}
+    <rect x={x+1.5} y={y+2.5} width={w} height={h} rx={pense?h/2:11} fill="#0A2A5C" opacity={.12}/>
+    <rect x={x} y={y} width={w} height={h} rx={pense?h/2:11} fill="#fff" stroke={ENCRE} strokeWidth={1.1}/>
     {!pense&&<path d={`M${x+w*.35+1.5},${y+h-1.2} L${x+w*.55-1.5},${y+h-1.2}`} stroke="#fff" strokeWidth={2.6}/>}
     {lignes.map((l,i)=><text key={i} x={x+w/2} y={y+9+taille*(i+.9)*1.18} textAnchor="middle" fontSize={taille} fontWeight={700} fill={ENCRE}>{l}</text>)}
   </g>;
