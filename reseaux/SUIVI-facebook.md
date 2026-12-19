@@ -52,5 +52,8 @@ Aucune publication sans l'accord explicite de Gédéon (post par post ou lot val
 
 ## Boost « Inscription gratuite » (19 déc. 2026)
 - Visuel `eco-campus-boost-decouverte.png` et texte `boost-decouverte.md` **validés par Gédéon le 19 déc.**
+- **Publié le 19 déc. 2026 à 21 h 20 (Kinshasa)** : post 1396850606853991_122109426411575634,
+  https://www.facebook.com/122098883799575634/posts/122109426411575634 (à booster dans Business Suite).
+  Note : `/me/accounts` renvoie une liste vide ; jeton de Page obtenu par `GET /{page-id}?fields=access_token`.
 - Budget prévu : 12 USD (3 USD/jour × 4 jours), objectif visites du site → inscriptions, lancé par Gédéon dans Business Suite.
 - 19 déc. : le jeton de FB_PAGE_TOKEN (jeton utilisateur) est **toujours actif** → à révoquer après usage.
