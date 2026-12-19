@@ -19,7 +19,7 @@ export const NIVEAUX_PAIE = [
 const col = n => NIVEAUX_PAIE.find(x => x.id === n).col;
 
 // Rappel commun des taux 2026 (identiques à F11)
-const TAUX_2026 = "Taux 2026 repris du module F11 : CNSS 5 % salarié et 13 % employeur (décret n° 18/04 du 24 novembre 2018), INPP 3,5 % de 1 à 50 travailleurs, 3 % de 51 à 300, 2 % au-delà et 4 % pour les entreprises publiques, ONEM 0,5 % depuis le 5 août 2025, SMIG de 21 500 FC par jour depuis la paie de janvier 2026 (décret n° 25/22 du 30 mai 2025). Les taux INPP et ONEM proviennent d'avis publiés par des éditeurs de paie : confirmez-les avec les textes officiels avant toute déclaration.";
+const TAUX_2026 = "Taux 2026 : CNSS 5 % salarié et 13 % employeur (pensions 5 % + 5 %, risques professionnels 1,5 %, prestations familiales 6,5 % : décret n° 18/041 du 24 novembre 2018) ; INPP 3,5 % de 1 à 50 travailleurs, 3 % de 51 à 300, 2 % au-delà et 4 % pour les entreprises publiques (arrêté interministériel n° 002/CAB/MET/2025, n° 158/CAB/MIN/FINANCES/2025 et n° 003/CAB/VPM/MIN/BUD/2025 du 24 septembre 2025, JO numéro spécial du 7 janvier 2026, qui remplace l'arrêté de 2006 à 3 %, 2 % et 1 %) ; ONEM 0,5 % de la rémunération mensuelle (arrêté ministériel n° 30 du 5 août 2025 du ministre de l'Emploi, en vigueur à sa signature, au lieu de 0,2 %) ; SMIG de 21 500 FC par jour pour le manœuvre ordinaire depuis la paie de janvier 2026 (décret n° 25/22 du 30 mai 2025). **À vérifier** : la répartition des taux INPP par effectif dans le texte de l'arrêté de 2025 (lue chez des éditeurs de paie) et sa date d'effet (signature ou 1er janvier 2026).";
 const CODE_TRAVAIL = "Code du travail : loi n° 015/2002 du 16 octobre 2002, modifiée par la loi n° 16/010 du 15 juillet 2016 (textes publiés par Leganet)";
 
 // ─────────────────────────────── PA1 · FACILE ───────────────────────────────
@@ -303,7 +303,7 @@ const PA3 = {
       "**Loi n° 23/053 du 30 novembre 2023** relative à l'IS et à l'IRPP (JO du 29 décembre 2023), en vigueur le 1er janvier 2026 : art. 67 à 71 (salaires), 118 (barème et plafond de 30 %), 119 (retenue sur salaires), 123 à 125 (charges de famille), 150 (arrondis). Repris du module F14.",
       "**Ordonnance-loi n° 69/009** (Code des impôts mis à jour au 31 mars 2021) : art. 50 (déduction des cotisations de pension), 84, 88 et 89 (barème, minimum, arrondi, charges de famille de l'IPR). Repris des modules F3 et F11.",
       "**Loi n° 23/052 du 30 novembre 2023** modifiant la loi n° 004/2003 : art. 17 (dispense de déclaration des salariés sans autres revenus) et art. 18 (reversement des retenues au plus tard le 15 du mois suivant).",
-      "**À vérifier** : le taux de change à utiliser pour un salaire convenu en devises. L'exemple applique un taux fictif à la date de paiement ; suivez la consigne de la DGI et de la CNSS de l'exercice.",
+      "Code du travail, art. 89 : la rémunération doit être stipulée en monnaie ayant cours légal en RDC, le franc congolais. **À vérifier** : aucun texte de la DGI ou de la CNSS lu ne fixe le taux de conversion d'un salaire indexé sur le dollar. La Banque centrale du Congo publie chaque jour un cours officiel (2 267 FC pour 1 USD au 21 décembre 2026). L'exemple utilise un taux fictif de 2 850 FC : retenez un cours documenté, le même pour la paie, les déclarations et la comptabilité.",
       "Les expatriés et l'impôt exceptionnel sur leurs rémunérations (IERE) sont traités au module F3 du parcours Fiscalité.",
     ] },
   ],
@@ -395,10 +395,12 @@ const PA4 = {
     { type: "maj", texte: "Une **cotisation santé** (2 % à la charge de l'employeur, 0,5 % à la charge du travailleur) a été annoncée mais n'était pas publiée au Journal officiel lors de la rédaction de ce module : elle n'est pas appliquée ici, comme dans le module F11. Les modalités de déclaration en ligne (portails de la CNSS et de la DGI) évoluent : suivez les instructions de chaque organisme." },
     { type: "articles", refs: [
       "**Loi n° 16/009 du 15 juillet 2016** fixant les règles relatives au régime général de la sécurité sociale : affiliation des employeurs, immatriculation des travailleurs, déclaration et versement des cotisations.",
-      "**Décret n° 18/04 du 24 novembre 2018** : taux des cotisations (pensions 5 % + 5 %, risques professionnels 1,5 %, prestations familiales 6,5 %).",
+      "**Décret n° 18/041 du 24 novembre 2018** : taux des cotisations (pensions 5 % + 5 %, risques professionnels 1,5 %, prestations familiales 6,5 %), applicables depuis le 1er janvier 2019.",
+      "**Arrêté ministériel n° 146/CAB/MINETAT/MTEPS/01/2018 du 10 novembre 2018** (en vigueur le 1er janvier 2019) : affiliation de l'employeur dans les 8 jours de l'ouverture de l'entreprise (art. 4), immatriculation du travailleur dans les 15 jours ouvrables de l'embauche (art. 8), déclaration et paiement des cotisations dans les 15 jours qui suivent le mois civil (art. 21 et 31), rémunération soumise à cotisation (art. 17).",
+      "**Arrêté ministériel n° 138/CAB/MINETAT/MTEPS/01/2018 du 8 novembre 2018** : majoration de 0,5 % des cotisations dues par jour de retard, à partir du 21e jour du mois suivant (art. 2 et 3) ; sans déclaration, cotisations fixées d'office d'après la dernière déclaration, majorées de 30 % (art. 9).",
       "**Loi n° 004/2003** portant réforme des procédures fiscales, modifiée par la **loi n° 23/052 du 30 novembre 2023** : art. 17 (déclaration annuelle au 30 avril et dispense des salariés) et 18 (reversement des retenues au plus tard le 15 du mois suivant). Repris du module F14.",
       TAUX_2026,
-      "**À vérifier** : le délai d'affiliation et d'immatriculation, les taux des majorations de retard de la CNSS et les pénalités fiscales applicables aux retenues non reversées. Je ne les ai pas trouvés sur une source sûre : le module ne cite pas de montant.",
+      "**À vérifier** : les pénalités fiscales applicables aux retenues d'impôt non reversées (loi n° 004/2003 modifiée). Je ne les ai pas lues sur une source sûre : le module ne cite pas de montant.",
     ] },
   ],
   narration: [
@@ -519,7 +521,8 @@ const PA5 = {
     { type: "articles", refs: [
       "**SYSCOHADA révisé** (Acte uniforme relatif au droit comptable et à l'information financière du 26 janvier 2017) : comptes 421, 422, 4281, 431, 4382, 442, 4472, 4486, 6611 à 6617, 662, 663, 6641, 6642 et 6413, vérifiés dans le plan de comptes de l'application.",
       "Module F11 (Fiscalité) et module S11 de SYSCOHADA N1 : présentation simplifiée des mêmes écritures.",
-      "**À vérifier** : la méthode d'évaluation des congés payés (assiette mensuelle ÷ 26 jours ouvrables, retenue ici) doit suivre votre convention collective et rester la même d'un exercice à l'autre.",
+      `${CODE_TRAVAIL} : art. 141 (au moins un jour ouvrable de congé par mois entier de service), 142 (l'allocation de congé est égale à la rémunération ; commissions et primes sont prises en moyenne sur les 12 mois précédents) et 144 (indemnité compensatoire en fin de contrat).`,
+      "La valeur d'un jour par « assiette mensuelle ÷ 26 jours ouvrables » est une convention de calcul, pas une règle du Code : vérifiez votre convention collective et gardez la même méthode d'un exercice à l'autre.",
       TAUX_2026,
     ] },
   ],
@@ -612,9 +615,9 @@ const PA6 = {
     ] },
     { type: "articles", refs: [
       `${CODE_TRAVAIL} : art. 63 et 64 (préavis), 144 (indemnité de congé à la fin du contrat), 103 (décompte écrit) ; certificat de travail remis à la fin du contrat (parcours Droit du travail, module DT5).`,
-      "**Arrêté ministériel n° 12/CAB.MIN/TPS/117/2005 du 26 octobre 2005** : durée du préavis (14 jours ouvrables + 7 par année entière de services pour les catégories 1 à 5), repris par le simulateur de préavis.",
+      "**Code du travail, art. 64** : préavis d'au moins 14 jours ouvrables, augmenté de 7 jours ouvrables par année entière de services continus quand l'employeur résilie. L'**arrêté ministériel n° 12/CAB.MIN/TPS/117/2005 du 26 octobre 2005** renvoie à cet article pour les catégories 1 à 5 (art. 6) et fixe le préavis des agents de maîtrise (1 mois + 9 jours ouvrables par année, art. 7) et des cadres (3 mois + 16 jours ouvrables par année, art. 8). Règles reprises par le simulateur de préavis.",
       "**SYSCOHADA révisé** : comptes 421, 422, 431, 4472, 6613 et 6614 ; principes de contrôle interne et de rapprochement des comptes de tiers.",
-      "**À vérifier** : le régime fiscal et social des indemnités de fin de contrat (préavis, dommages et intérêts) doit être confirmé avec la DGI et la CNSS avant de calculer les retenues du décompte final.",
+      "**À vérifier** : le régime 2026 des indemnités de fin de contrat. Avant la réforme, l'ordonnance-loi n° 69/009 rangeait parmi les rémunérations imposables les sommes payées « par suite de cessation de travail ou de rupture de contrat d'emploi » (art. 47) et taxait les indemnités de fin de carrière et de rupture à 10 % (art. 86, d'après une version consolidée non officielle). Pour la CNSS, l'arrêté n° 146 de 2018 (art. 17) inclut l'indemnité compensatoire de congé dans l'assiette, sans viser le préavis ni les dommages et intérêts. Confirmez avec la DGI (loi n° 23/053, art. 67 à 71) et la CNSS avant de calculer les retenues du décompte final.",
       "Les montants des rapprochements et de la revue analytique sont fictifs ; ils servent à illustrer la méthode.",
     ] },
   ],
