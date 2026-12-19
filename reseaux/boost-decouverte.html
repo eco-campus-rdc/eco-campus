@@ -1,58 +1,55 @@
 <!doctype html><html><head><meta charset="utf-8">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800;900&family=Fraunces:wght@800;900&display=swap" rel="stylesheet">
 <style>
-/* Visuel de boost « Offre découverte » — palette bleu marine Éco-Campus / corail / crème (sans jaune) */
-:root{--vert:#0A2A5C;--vert2:#13336b;--corail:#F2664B;--corail2:#FF8A6B;--creme:#FFF6EC;--menthe:#9CC3FF}
+/* Visuel de boost « Inscription gratuite » — bleu marine Éco-Campus, jaune doux (or pâle), crème, touche corail */
+:root{--bleu:#0A2A5C;--bleu2:#13336b;--or:#EBCB7E;--or2:#F5E2B0;--corail:#F2664B}
 html,body{margin:0;width:1080px;height:1350px;overflow:hidden}
 .f{position:relative;width:1080px;height:1350px;box-sizing:border-box;padding:70px 80px 0;overflow:hidden;
-  background:radial-gradient(circle at 88% 8%,rgba(242,102,75,.38) 0,rgba(242,102,75,0) 42%),
-             radial-gradient(circle at 0% 100%,rgba(156,195,255,.16) 0,rgba(156,195,255,0) 45%),
-             linear-gradient(165deg,#001433 0%,var(--vert) 55%,var(--vert2) 100%);
+  background:radial-gradient(circle at 90% 6%,rgba(235,203,126,.22) 0,rgba(235,203,126,0) 40%),
+             radial-gradient(circle at 0% 100%,rgba(156,195,255,.14) 0,rgba(156,195,255,0) 45%),
+             linear-gradient(165deg,#001433 0%,var(--bleu) 55%,var(--bleu2) 100%);
   font-family:'Outfit',sans-serif;color:#fff}
-.deco{position:absolute;right:-170px;top:360px;width:680px;opacity:.06;filter:brightness(0) invert(1)}
+.deco{position:absolute;right:-170px;top:380px;width:680px;opacity:.06;filter:brightness(0) invert(1)}
 .haut{display:flex;align-items:center;justify-content:space-between}
 .logo{height:76px}
-.pill{font-size:22px;font-weight:800;letter-spacing:2px;text-transform:uppercase;background:var(--corail);color:#fff;border-radius:99px;padding:12px 24px;box-shadow:0 10px 30px rgba(242,102,75,.45)}
-.kick{margin-top:46px;font-size:24px;font-weight:800;letter-spacing:3px;text-transform:uppercase;color:var(--menthe)}
-h1{font-family:'Fraunces',serif;font-weight:900;font-size:84px;line-height:1.02;margin:14px 0 0;letter-spacing:-1px}
-h1 em{font-style:normal;color:var(--corail2)}
-.sous{margin-top:20px;font-size:30px;line-height:1.38;opacity:.92;max-width:880px}
-.offres{margin-top:54px;display:grid;grid-template-columns:1fr 1fr;gap:26px}
-.o{position:relative;background:var(--creme);color:var(--vert);border-radius:28px;padding:30px 32px 28px}
-.o .n{font-size:22px;font-weight:800;letter-spacing:2px;text-transform:uppercase;opacity:.7}
-.o .p{font-family:'Fraunces',serif;font-weight:900;font-size:76px;line-height:1;margin-top:10px}
-.o .p small{font-family:'Outfit',sans-serif;font-size:28px;font-weight:600;opacity:.7}
-.o .d{margin-top:14px;font-size:27px;font-weight:600;line-height:1.3}
-.o .d s{opacity:.5}
-.o .d b{color:var(--corail);font-weight:900}
-.o .tag{position:absolute;top:-18px;right:22px;background:var(--corail);color:#fff;font-size:20px;font-weight:800;border-radius:99px;padding:8px 18px}
-.inc{margin-top:52px;display:flex;flex-direction:column;gap:20px}
+.pill{font-size:22px;font-weight:800;letter-spacing:2px;text-transform:uppercase;background:var(--corail);color:#fff;border-radius:99px;padding:12px 24px;box-shadow:0 10px 30px rgba(242,102,75,.35)}
+.kick{margin-top:46px;font-size:24px;font-weight:800;letter-spacing:3px;text-transform:uppercase;color:var(--or)}
+h1{font-family:'Fraunces',serif;font-weight:900;font-size:86px;line-height:1.02;margin:14px 0 0;letter-spacing:-1px}
+h1 em{font-style:normal;color:var(--or)}
+.sous{margin-top:22px;font-size:30px;line-height:1.38;opacity:.92;max-width:880px}
+.etapes{margin-top:44px;display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.e{background:rgba(255,255,255,.07);border:1px solid rgba(235,203,126,.35);border-radius:24px;padding:26px 24px}
+.e i{display:flex;width:56px;height:56px;border-radius:16px;background:var(--or);color:var(--bleu);align-items:center;justify-content:center;font-style:normal;font-weight:900;font-size:30px}
+.e .t{margin-top:16px;font-size:28px;font-weight:800;line-height:1.15}
+.e .d{margin-top:8px;font-size:22px;opacity:.82;line-height:1.35}
+.inc{margin-top:40px;display:flex;flex-direction:column;gap:18px}
 .inc div{display:flex;align-items:center;gap:18px;font-size:27px;line-height:1.3}
-.inc i{flex:0 0 40px;height:40px;border-radius:50%;background:rgba(156,195,255,.16);border:2px solid var(--menthe);color:var(--menthe);display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:900;font-size:22px}
-.cta{position:absolute;left:80px;right:80px;bottom:104px;background:var(--corail);border-radius:26px;padding:26px 36px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 18px 40px rgba(0,0,0,.28)}
-.cta .a{font-size:32px;font-weight:900;line-height:1.15}
-.cta .a span{display:block;font-size:22px;font-weight:600;opacity:.92;margin-top:6px}
+.inc i{flex:0 0 40px;height:40px;border-radius:50%;background:rgba(235,203,126,.14);border:2px solid var(--or);color:var(--or);display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:900;font-size:22px}
+.cta{position:absolute;left:80px;right:80px;bottom:104px;background:var(--or2);color:var(--bleu);border-radius:26px;padding:26px 36px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 18px 40px rgba(0,0,0,.28)}
+.cta .a{font-size:34px;font-weight:900;line-height:1.15}
+.cta .a span{display:block;font-size:22px;font-weight:600;opacity:.8;margin-top:6px}
 .cta .b{text-align:right;font-size:30px;font-weight:900}
-.cta .b span{display:block;font-size:22px;font-weight:600;opacity:.92;margin-top:6px}
+.cta .b span{display:block;font-size:22px;font-weight:600;opacity:.8;margin-top:6px}
 .pied{position:absolute;left:80px;right:80px;bottom:40px;font-size:20px;opacity:.7;text-align:center;letter-spacing:.5px}
 </style></head><body><div class="f">
 <img class="deco" src="icone-transp.png">
-<div class="haut"><img class="logo" src="logo-clair.png"><div class="pill">Offre découverte</div></div>
+<div class="haut"><img class="logo" src="logo-clair.png"><div class="pill">100 % gratuit</div></div>
 <div class="kick">Comptabilité · Fiscalité · SYSCOHADA</div>
-<h1>Payez 3 mois,<br>apprenez <em>4 mois.</em></h1>
-<div class="sous">Formez-vous en ligne, à votre rythme, avec des cours pensés pour la RDC et la zone OHADA.</div>
-<div class="offres">
-  <div class="o"><div class="tag">+1 mois offert</div><div class="n">Trimestriel</div><div class="p">12 $</div><div class="d"><s>3 mois</s> → <b>4 mois d'accès</b></div></div>
-  <div class="o"><div class="tag">+1 mois offert</div><div class="n">Annuel</div><div class="p">40 $</div><div class="d"><s>12 mois</s> → <b>13 mois d'accès</b></div></div>
+<h1>Votre compte<br>en <em>1 minute.</em></h1>
+<div class="sous">Inscrivez-vous gratuitement et accédez tout de suite à l'essai complet d'Éco-Campus RDC.</div>
+<div class="etapes">
+  <div class="e"><i>1</i><div class="t">Inscrivez-vous</div><div class="d">Nom, e-mail, mot de passe. C'est tout.</div></div>
+  <div class="e"><i>2</i><div class="t">Essai complet</div><div class="d">Parcours, examens, ateliers et cours audio ouverts.</div></div>
+  <div class="e"><i>3</i><div class="t">Gardez vos acquis</div><div class="d">Vos scores restent, les modules gratuits aussi.</div></div>
 </div>
 <div class="inc">
-  <div><i>✓</i>Tous les modules SYSCOHADA, QCM et exercices corrigés</div>
+  <div><i>✓</i>SYSCOHADA révisé : modules, QCM et exercices corrigés</div>
   <div><i>✓</i>Fiscalité RDC : TVA, IRPP, IS, paie, facture normalisée</div>
-  <div><i>✓</i>Parcours certifiants, vidéos et cours en direct</div>
+  <div><i>✓</i>Sans carte bancaire, sur téléphone ou ordinateur</div>
 </div>
 <div class="cta">
   <div class="a">Créez votre compte gratuit<span>Essai complet dès l'inscription</span></div>
   <div class="b">ecocampus-rdc.com<span>WhatsApp +243 894 405 989</span></div>
 </div>
-<div class="pied">Paiement par M-Pesa · Airtel Money · Orange Money</div>
+<div class="pied">Éco-Campus RDC · Formation en ligne pour la RDC et la zone OHADA</div>
 </div></body></html>
