@@ -222,12 +222,16 @@ const CARD_PALETTES={
 };
 const TILE_COLORS={modules:["#1E4FA3","#4F7FD6"],qcm:["#4F46E5","#8B7CF6"],pres:["#D97706","#F5B342"],stages:["#0D7A6B","#19B39B"],videos:["#C2410C","#F2733F"],ef:["#1D4ED8","#4F8DF7"],fisc:["#A3122A","#E0475F"],jrn:["#0D7A6B","#2BB39B"],cpt:["#7C3AED","#A78BFA"],audio:["#0E7490","#22B8CF"],parcours:["#0A2A5C","#B7791F"],res:["#B45309","#F2A93B"]};
 const getCardPalette=(tid,idx)=>{const p=CARD_PALETTES[tid]||CARD_PALETTES.dark;return p[idx%p.length];};
-const bK=id=>{const t=TH[id]||TH.eco;const sombre=["dark","blue","green","purple"].includes(id);return{sh:sombre?"0 8px 22px rgba(0,0,0,.28)":"0 1px 2px rgba(10,42,92,.04),0 8px 22px rgba(10,42,92,.07)",bg:t.bg,card:t.ca,c2:t.c2,b0:t.b0,b1:t.b1,t1:t.t1,t2:t.t2,t3:t.t3,...ACC,...(sombre?ACC_SOMBRE:{})};};
+const bK=id=>{const t=TH[id]||TH.eco;const sombre=["dark","blue","green","purple"].includes(id);return{motif:!TH[id]||id==="eco",sh:sombre?"0 8px 22px rgba(0,0,0,.28)":"0 1px 2px rgba(10,42,92,.04),0 8px 22px rgba(10,42,92,.07)",bg:t.bg,card:t.ca,c2:t.c2,b0:t.b0,b1:t.b1,t1:t.t1,t2:t.t2,t3:t.t3,...ACC,...(sombre?ACC_SOMBRE:{})};};
 const Ctx=createContext({K:bK("dark"),tid:"dark",setT:()=>{}});
 const useK=()=>useContext(Ctx).K;
 const mCss=K=>`@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700;9..144,800&family=Outfit:wght@500;700;800;900&family=JetBrains+Mono:wght@500&display=swap');
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
 body{background:${K.bg};color:${K.t1};font-family:'Outfit',sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden;}
+.ec-fond{position:relative;}
+.ec-fond::before{content:"";position:absolute;left:0;right:0;top:0;height:640px;z-index:-1;pointer-events:none;
+  background-image:radial-gradient(900px 420px at 50% -60px,rgba(30,79,163,.16),transparent 70%),radial-gradient(520px 360px at 100% 40px,rgba(242,169,59,.15),transparent 70%),linear-gradient(rgba(10,42,92,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(10,42,92,.055) 1px,transparent 1px);
+  background-size:auto,auto,28px 28px,28px 28px;-webkit-mask-image:linear-gradient(#000 35%,transparent);mask-image:linear-gradient(#000 35%,transparent);}
 ::-webkit-scrollbar{width:4px;}::-webkit-scrollbar-thumb{background:${K.b1};border-radius:9px;}
 @keyframes up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
 @keyframes sc{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}
@@ -1696,7 +1700,7 @@ function FA({uid,onOut}){
   const ALLER_FA={msg:"fmsg",videos:"vids"};
   const allerFA=v=>sV(VUES_FORMATEUR.includes(v)?v:ALLER_FA[v]||"home");
 
-  const W=ch=><div style={{minHeight:"100vh",background:K.bg,fontFamily:"'Outfit',sans-serif"}}>
+  const W=ch=><div className={K.motif?"ec-fond":undefined} style={{minHeight:"100vh",background:K.motif?"transparent":K.bg,fontFamily:"'Outfit',sans-serif"}}>
     <style>{mCss(K)}</style>
     <AutoLogoutBanner warning={faWarn} mob={mob}/>
     <StaffNav role="formateur" nom={fData.nom} onOut={onOut} tabs={FA_TABS} active={gFA} onTab={allerGroupeFA} onProfil={()=>sV("param")} extra={<Cloche K={K} db={db} uid={uid} role="formateur" user={fData} mob={mob} onGo={allerFA}/>}/>
@@ -3074,7 +3078,7 @@ function UA({uid,onOut}){
   const nTotN1=MODULES_SYS1.length,nd=etatN1.elements.filter(e=>e.cle.startsWith("SY-")&&e.reussi).length,gp=Math.round(nd/nTotN1*100);
   const save=async(modId,s,t)=>{try{await saveProgress(uid,modId,{s,t,pct:Math.round(s/t*100)});}catch(e){alert("Score non enregistré (connexion ?). Repassez l'évaluation une fois en ligne.");}};
   const markDoneNoEval=async modId=>{await updateDoc(doc(db,"users",uid),{[`progress.${modId}`]:"done"});sM(null);sV("res");};
-  const W=(ch,hideNav)=><div style={{minHeight:"100vh",background:K.bg,fontFamily:"'Outfit',sans-serif"}}><style>{mCss(K)}</style>{!hideNav&&<Nav u={uData} vue={vue} sV={v=>{sV(v);sM(null);sExam(null);}} ok={abonne} essai={!abonne&&essai.enCours?essai.joursRestants:null} onSub={()=>sSub(true)} onOut={onOut} live={live.on} uid={uid}/>}<main className="mp" style={{maxWidth:1060,margin:"0 auto",padding:hideNav?"14px":undefined,paddingBottom:hideNav?20:(mob?80:20)}}>{ch}</main>{sub&&<SubM onClose={()=>sSub(false)} uid={uid} u={uData} verif={verifMail}/>}{showOnboarding&&<Onboarding u={uData} onDone={doneOnboarding} mods={aMods}/>}{!showOnboarding&&<FinEssai K={K} uid={uid} essai={essai} abonne={abonne} reussites={reussites} pret={cfgEssai.charge} onSub={()=>sSub(true)}/>}<AutoLogoutBanner warning={uaWarn} mob={mob}/></div>;
+  const W=(ch,hideNav)=><div className={K.motif?"ec-fond":undefined} style={{minHeight:"100vh",background:K.motif?"transparent":K.bg,fontFamily:"'Outfit',sans-serif"}}><style>{mCss(K)}</style>{!hideNav&&<Nav u={uData} vue={vue} sV={v=>{sV(v);sM(null);sExam(null);}} ok={abonne} essai={!abonne&&essai.enCours?essai.joursRestants:null} onSub={()=>sSub(true)} onOut={onOut} live={live.on} uid={uid}/>}<main className="mp" style={{maxWidth:1060,margin:"0 auto",padding:hideNav?"14px":undefined,paddingBottom:hideNav?20:(mob?80:20)}}>{ch}</main>{sub&&<SubM onClose={()=>sSub(false)} uid={uid} u={uData} verif={verifMail}/>}{showOnboarding&&<Onboarding u={uData} onDone={doneOnboarding} mods={aMods}/>}{!showOnboarding&&<FinEssai K={K} uid={uid} essai={essai} abonne={abonne} reussites={reussites} pret={cfgEssai.charge} onSub={()=>sSub(true)}/>}<AutoLogoutBanner warning={uaWarn} mob={mob}/></div>;
   if(quiz)return W(<QZ mod={quiz} onDone={async(s,t)=>{await save(quiz.id,s,t);sQ(null);sM(null);sV("res");}} onBack={()=>sQ(null)}/>);
   if(openQuiz)return W(<OpenQuiz mod={openQuiz} uid={uid} uNom={uData.nom} onDone={()=>{sOpenQuiz(null);sM(null);sV("res");}} onBack={()=>sOpenQuiz(null)}/>,true);
   if(exam)return W(<ExamenFinal K={K} mob={mob} db={db} uid={uid} id={exam} ancien={sc[EXAMENS[exam].cle]} onRetour={()=>sExam(null)}/>);
@@ -5068,7 +5072,7 @@ function AA({onOut}){
       {c.status!=="rejected"&&<button onClick={()=>{const r=window.prompt("Motif du rejet (visible par le formateur) :");if(r!==null)rejectContent(type,c.id,r);}} className="bt" style={b(K.er,K.erBg,K.erBd)}><i className="ti ti-x" style={{fontSize:13}}/>Rejeter</button>}
     </div>;
   };
-  return <div style={{minHeight:"100vh",background:K.bg,fontFamily:"'Outfit',sans-serif"}}>
+  return <div className={K.motif?"ec-fond":undefined} style={{minHeight:"100vh",background:K.motif?"transparent":K.bg,fontFamily:"'Outfit',sans-serif"}}>
     <style>{mCss(K)}</style>
     <AutoLogoutBanner warning={aaWarn} mob={mob}/>
     <StaffNav role="admin" nom="Administrateur" onOut={onOut} tabs={ADMIN_TABS} active={gAdmin} onTab={allerGroupeA} onProfil={()=>sT("param")}
