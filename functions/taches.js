@@ -10,6 +10,7 @@ const C = require("./src/auto/courriels");
 const { envoyerBrevo } = require("./api/_brevo");
 const { dateEnMs } = require("./src/essai/reglesEssai");
 const { SITE_URL } = require("./src/site");
+const { compteursCommunaute } = require("./src/communaute/compteurs");
 
 const OPTIONS = { region: "europe-west1", timeZone: "Africa/Kinshasa", memory: "256MiB", timeoutSeconds: 300, maxInstances: 1 };
 const AUTEUR = { auteur: "systeme", auteurNom: "Éco-Campus RDC" };
@@ -55,7 +56,7 @@ exports.tacheQuotidienne = onSchedule({ ...OPTIONS, schedule: "0 8 * * *" }, asy
   await journal("quotidienne", { actions: A.length, expires: A.filter(a => a.maj).length, mails, echecsMails: echecs });
 });
 
-// 2. Toutes les heures : récompenses de parrainage et alertes pour l'administrateur
+// 2. Toutes les heures : récompenses de parrainage, alertes pour l'administrateur et compteurs de la communauté
 exports.tacheHoraire = onSchedule({ ...OPTIONS, schedule: "15 * * * *" }, async () => {
   const [users, cfg] = await Promise.all([lireUsers(), lireCfgEssai()]);
   let recompenses = 0;
@@ -81,7 +82,12 @@ exports.tacheHoraire = onSchedule({ ...OPTIONS, schedule: "15 * * * *" }, async 
     const gardees = Object.fromEntries(Object.entries(toutes).sort((x, y) => y[1] - x[1]).slice(0, 300));
     await etatRef.set({ envoyees: gardees }, { merge: false });
   }
-  await journal("horaire", { recompenses, alertes: A.length });
+  // Compteurs de la communauté (src/communaute/compteurs.js) : totaux seulement, lus par les apprenants connectés.
+  // Recalculés à partir des comptes déjà lus pour cette tâche (aucune lecture de plus) ; un échec ne bloque rien.
+  let communaute = false;
+  try { await db().collection("config").doc("communaute").set(compteursCommunaute(users, Date.now())); communaute = true; }
+  catch (e) { console.log("compteurs communauté", e.message); }
+  await journal("horaire", { recompenses, alertes: A.length, communaute });
 });
 
 // 3. Chaque lundi à 7 h : rapport de la semaine pour l'administrateur
