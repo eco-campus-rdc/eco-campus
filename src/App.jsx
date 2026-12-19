@@ -228,10 +228,11 @@ const useK=()=>useContext(Ctx).K;
 const mCss=K=>`@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700;9..144,800&family=Outfit:wght@500;700;800;900&family=JetBrains+Mono:wght@500&display=swap');
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
 body{background:${K.bg};color:${K.t1};font-family:'Outfit',sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden;}
+/* Thème Éco-Campus : halo bleu et doré, filigrane inspiré des tissus en raphia kuba (Kasaï), qui s'efface en descendant */
 .ec-fond{position:relative;}
-.ec-fond::before{content:"";position:absolute;left:0;right:0;top:0;height:640px;z-index:-1;pointer-events:none;
-  background-image:radial-gradient(900px 420px at 50% -60px,rgba(30,79,163,.16),transparent 70%),radial-gradient(520px 360px at 100% 40px,rgba(242,169,59,.15),transparent 70%),linear-gradient(rgba(10,42,92,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(10,42,92,.055) 1px,transparent 1px);
-  background-size:auto,auto,28px 28px,28px 28px;-webkit-mask-image:linear-gradient(#000 35%,transparent);mask-image:linear-gradient(#000 35%,transparent);}
+.ec-fond::before{content:"";position:absolute;left:0;right:0;top:0;height:700px;z-index:-1;pointer-events:none;
+  background-image:radial-gradient(900px 420px at 50% -60px,rgba(30,79,163,.14),transparent 70%),radial-gradient(520px 360px at 100% 40px,rgba(242,169,59,.14),transparent 70%),url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'><g fill='none' stroke='%230A2A5C' stroke-opacity='.10' stroke-width='1.2'><path d='M28 4 52 28 28 52 4 28Z'/><path d='M28 14 42 28 28 42 14 28Z'/><path d='M0 0 8 8M56 0 48 8M0 56 8 48M56 56 48 48'/></g><circle cx='28' cy='28' r='2' fill='%23B7791F' fill-opacity='.22'/></svg>");
+  background-size:auto,auto,56px 56px;-webkit-mask-image:linear-gradient(#000 35%,transparent);mask-image:linear-gradient(#000 35%,transparent);}
 ::-webkit-scrollbar{width:4px;}::-webkit-scrollbar-thumb{background:${K.b1};border-radius:9px;}
 @keyframes up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
 @keyframes sc{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}
