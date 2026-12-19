@@ -1,0 +1,48 @@
+# Contrôles avant fusion : à chaque demande de modification (pull request) vers main, et à chaque mise à jour de main,
+# on installe les dépendances exactes (package-lock.json), on lance tous les tests et on construit l'application.
+# Rien n'est déployé ici. Si ce contrôle échoue, la PR ne doit pas être fusionnée.
+# Pour l'imposer : Settings › Branches (ou Rules › Rulesets) › règle sur main › « Require status checks to pass »
+# et cocher le contrôle « Tests et construction ».
+name: Contrôles avant fusion
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: controles-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  verifier:
+    name: Tests et construction
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Installer les dépendances exactes
+        run: npm ci --no-audit --no-fund
+
+      - name: Vérifier la liste des voix (manifeste à jour)
+        run: MAJ_VOIX=1 CI=true npx react-scripts test --watchAll=false src/voix
+
+      - name: Lancer tous les tests
+        run: CI=true npx react-scripts test --watchAll=false
+
+      - name: Construire l'application
+        run: npm run build
+
+      - name: Vérifier les dépendances des fonctions serveur
+        run: npm install --prefix functions --omit=dev --no-audit --no-fund
