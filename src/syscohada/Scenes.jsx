@@ -1,4 +1,5 @@
 import React from"react";
+import{Fond}from"../ethique/Decor";
 import{Perso,Bulle,ENCRE,Billets,geste}from"../ethique/Caricature";
 
 // ══════════════════ CARICATURES ANIMÉES : SYSCOHADA NIVEAU 1 ══════════════════
@@ -13,7 +14,6 @@ const eo=x=>1-Math.pow(1-x,3);
 const mix=(a,b,p)=>a+(b-a)*p;
 const fc=n=>String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g," ");
 const Fade=({t,a,b=a+0.5,children})=>{const o=L(t,a,b);return o<=0?null:<g opacity={o}>{children}</g>;};
-const Fond=({ciel="#EEF2FF",sol="#CBD5E1",h=176})=><><rect width={320} height={200} fill={ciel}/><rect y={h} width={320} height={200-h} fill={sol}/></>;
 const Tampon=({x,y,texte,col="#16A34A",r=-8})=><g transform={`translate(${x} ${y}) rotate(${r})`}><rect x={-texte.length*2.6-6} y={-9} width={texte.length*5.2+12} height={18} rx={3} fill="#fff" stroke={col} strokeWidth={2}/><text x={0} y={4} textAnchor="middle" fontSize={8.5} fontWeight={900} fill={col}>{texte}</text></g>;
 const Cartouche=({x,y,texte,col="#1D4ED8"})=><g><rect x={x} y={y} width={texte.length*4.6+14} height={15} rx={7.5} fill={col}/><text x={x+7} y={y+10.5} fontSize={7.8} fontWeight={900} fill="#fff">{texte}</text></g>;
 
