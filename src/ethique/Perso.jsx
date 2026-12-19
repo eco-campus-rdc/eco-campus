@@ -36,6 +36,15 @@ export function geste(t,etapes,duree=0.6){
 const rad=d=>d*Math.PI/180;
 const fonce=(hex,f=.78)=>{const n=parseInt(hex.slice(1),16);const c=[n>>16,(n>>8)&255,n&255].map(v=>Math.round(v*f));return`rgb(${c.join(",")})`;};
 
+// Main : paume allongée dans le prolongement de l'avant-bras, pouce sur le côté
+function Main({x,y,angle,cote,peau}){
+  return <g transform={`translate(${x} ${y}) rotate(${angle})`}>
+    <ellipse cx={1} cy={0} rx={5.4} ry={4.3} fill={peau}/>
+    <ellipse cx={-0.6} cy={-3.6*cote} rx={2.6} ry={1.7} fill={peau} transform={`rotate(${-28*cote} -0.6 ${-3.6*cote})`}/>
+    <path d={`M3.4,-1.6 L5.6,-1.6 M3.6,1.1 L5.8,1.1`} stroke="rgba(0,0,0,.18)" strokeWidth={.7} strokeLinecap="round"/>
+  </g>;
+}
+
 function Bras({cote,a1,a2,col,peau}){
   // cote : 1 = bras droit (devant, côté du geste), -1 = bras gauche
   const ex=16*cote,ey=-80,l1=22,l2=20;
@@ -45,7 +54,7 @@ function Bras({cote,a1,a2,col,peau}){
     <path d={`M${ex},${ey} L${cx},${cy}`} stroke={col} strokeWidth={9} strokeLinecap="round"/>
     <path d={`M${cx},${cy} L${mx},${my}`} stroke={col} strokeWidth={8} strokeLinecap="round"/>
     <path d={`M${cx+(mx-cx)*.78},${cy+(my-cy)*.78} L${mx},${my}`} stroke={peau} strokeWidth={6.5} strokeLinecap="round"/>
-    <circle cx={mx+Math.sin(rad(a2))*2*cote} cy={my+Math.cos(rad(a2))*2} r={4.6} fill={peau}/>
+    <Main x={mx+Math.sin(rad(a2))*2*cote} y={my+Math.cos(rad(a2))*2} angle={Math.atan2(my-cy,mx-cx)*180/Math.PI} cote={cote} peau={peau}/>
   </g>;
 }
 
@@ -71,7 +80,10 @@ function Visage({expr,lunettes,cligne,bouche}){
     inquiet:["M-10,-6 L-3,-9","M3,-9 L10,-6"],choque:["M-10,-10 Q-6.5,-12 -3,-10","M3,-10 Q6.5,-12 10,-10"],content:["M-10,-8 Q-6.5,-10 -3,-8","M3,-8 Q6.5,-10 10,-8"]}[expr]||["M-10,-8 L-3,-8","M3,-8 L10,-8"];
   const ouvert=expr==="choque"?1.25:1;
   const yeux=cligne?<><path d="M-9,-2 Q-6.5,-0.5 -4,-2" stroke={ENCRE} strokeWidth={1.4} fill="none"/><path d="M4,-2 Q6.5,-0.5 9,-2" stroke={ENCRE} strokeWidth={1.4} fill="none"/></>
-    :<>{[-6.5,6.5].map(cx=><g key={cx}><ellipse cx={cx} cy={-2} rx={3.4} ry={2.6*ouvert} fill="#fff"/><circle cx={cx+.4} cy={-1.8} r={1.7} fill={ENCRE}/><circle cx={cx+1} cy={-2.4} r={.5} fill="#fff"/></g>)}</>;
+    :<>{[-6.5,6.5].map(cx=><g key={cx}><ellipse cx={cx} cy={-2} rx={3.9} ry={3.2*ouvert} fill="#fff"/>
+      <circle cx={cx+.4} cy={-1.7} r={2.3} fill="#4A2A14"/><circle cx={cx+.4} cy={-1.7} r={1.2} fill="#120A05"/>
+      <circle cx={cx+1.3} cy={-2.8} r={.85} fill="#fff"/><circle cx={cx-.5} cy={-.8} r={.4} fill="#fff" opacity={.8}/>
+      <path d={`M${cx-3.9},${-2.4*ouvert-1.2} Q${cx},${-5.2*ouvert-.4} ${cx+3.9},${-2.4*ouvert-1.2}`} stroke={ENCRE} strokeWidth={.9} fill="none" strokeLinecap="round"/></g>)}</>;
   // Bouche : forme selon l'expression ; quand le personnage parle, elle s'ouvre (bouche = 0 à 1)
   const formes={content:"M-5.5,7 Q0,11.5 5.5,7",inquiet:"M-5,10 Q0,6.5 5,10",malin:"M-5,8.5 Q1,11 6,6.5",neutre:"M-4.5,8.5 L4.5,8.5",severe:"M-5,9 L5,8"};
   return <g>
@@ -83,6 +95,7 @@ function Visage({expr,lunettes,cligne,bouche}){
     {expr==="choque"?<ellipse cx={0} cy={9} rx={3} ry={3.8} fill="#4B1D1D"/>
       :bouche>0.08?<ellipse cx={0} cy={8.5} rx={3.8} ry={0.8+2.6*bouche} fill="#4B1D1D"/>
       :<path d={formes[expr]||formes.neutre} stroke="#4B1D1D" strokeWidth={1.8} fill="none" strokeLinecap="round"/>}
+    {(expr==="content"||expr==="malin")&&<>{[-9.5,9.5].map(v=><ellipse key={v} cx={v} cy={4} rx={3} ry={1.7} fill="#F87171" opacity={.22}/>)}</>}
     {expr==="inquiet"&&<path d="M13,-12 Q16.5,-6 13,-3.5 Q9.5,-6 13,-12 Z" fill="#60A5FA"/>}
   </g>;
 }
@@ -111,26 +124,29 @@ export function Perso({x,y,s=1,peau=0,haut="#2563EB",bas="#1F2937",expr="neutre"
     m.der=[a1,a2];
   }else{mem.current.cle=typeof bras==="string"?bras:null;mem.current.der=[a1,a2];}
   const wax=`wax${String(haut).slice(1)}`;
+  const larg=[1,1.1,.94,1.05][[...String(haut)].reduce((a,c)=>a+c.charCodeAt(0),peau*7)%4];
   return <g transform={`translate(${x} ${y}) scale(${miroir?-s:s} ${s})`}>
     {robe&&<defs><pattern id={wax} width={9} height={9} patternUnits="userSpaceOnUse"><rect width={9} height={9} fill={haut}/><circle cx={4.5} cy={4.5} r={2.3} fill="none" stroke="#FDE68A" strokeWidth={1.1}/><circle cx={0} cy={0} r={1.2} fill="#FDE68A"/><circle cx={9} cy={9} r={1.2} fill="#FDE68A"/></pattern></defs>}
     {/* ombre au sol (reste fixe quand le personnage marche) */}
     <ellipse cx={0} cy={0.5} rx={23} ry={4.2} fill="#0A2A5C" opacity={.16}/>
     {/* jambes et chaussures */}
     <g transform={`translate(0 ${rebond})`}>
-    <g transform={`rotate(${pas*16} -8 -46)`}>{robe?<rect x={-9} y={-20} width={6.5} height={18} rx={3} fill={P}/>:<path d="M-14,-46 L-2,-46 L-3,-3 L-12,-3 Z" fill={bas}/>}<ellipse cx={-8.5} cy={-1.5} rx={8} ry={3.4} fill={ENCRE}/></g>
-    <g transform={`rotate(${-pas*16} 8 -46)`}>{robe?<rect x={2.5} y={-20} width={6.5} height={18} rx={3} fill={P}/>:<path d="M2,-46 L14,-46 L12,-3 L3,-3 Z" fill={bas}/>}<ellipse cx={8.5} cy={-1.5} rx={8} ry={3.4} fill={ENCRE}/></g>
+    <g transform={`scale(${larg} 1)`}>
+    <g transform={`rotate(${pas*16} -8 -46)`}>{robe?<rect x={-9} y={-20} width={6.5} height={18} rx={3} fill={P}/>:<path d="M-14,-46 L-2,-46 L-3,-3 L-12,-3 Z" fill={bas}/>}<ellipse cx={-8.5} cy={-1.5} rx={8} ry={3.4} fill={ENCRE}/><ellipse cx={-11} cy={-3} rx={3} ry={1} fill="#fff" opacity={.22}/></g>
+    <g transform={`rotate(${-pas*16} 8 -46)`}>{robe?<rect x={2.5} y={-20} width={6.5} height={18} rx={3} fill={P}/>:<path d="M2,-46 L14,-46 L12,-3 L3,-3 Z" fill={bas}/>}<ellipse cx={8.5} cy={-1.5} rx={8} ry={3.4} fill={ENCRE}/><ellipse cx={11} cy={-3} rx={3} ry={1} fill="#fff" opacity={.22}/></g>
     <g transform={`translate(0 ${souffle*.4})`}>
       {/* bras arrière (gauche), légèrement plus sombre */}
       <Bras cote={-1} a1={8-pas*18} a2={4-pas*10} col={fonce(haut,.85)} peau={P}/>
       {/* buste */}
       {robe?<path d="M-15,-84 Q-17,-60 -13,-48 L-21,-18 Q0,-13 21,-18 L13,-48 Q17,-60 15,-84 Q0,-89 -15,-84 Z" fill={`url(#${wax})`} stroke={fonce(haut,.7)} strokeWidth={.8}/>
         :<path d="M-16,-84 Q-18,-62 -14,-44 L14,-44 Q18,-62 16,-84 Q0,-89 -16,-84 Z" fill={haut}/>}
+      <path d="M-16,-84 Q-18,-62 -14,-44 L-8,-44 Q-11,-62 -10,-84 Z" fill="#000" opacity={robe?.08:.12}/>
       {!robe&&<path d="M-14,-46 L14,-46" stroke={fonce(bas,.8)} strokeWidth={3}/>}
       {!robe&&<path d="M-6,-86 L0,-78 L6,-86" fill="#fff" stroke={fonce(haut,.7)} strokeWidth={.8}/>}
       {cravate&&<path d="M0,-79 L-3,-75 L-1.5,-58 L0,-55 L1.5,-58 L3,-75 Z" fill={cravate} stroke={fonce(cravate,.7)} strokeWidth={.6}/>}
       {/* cou et tête */}
-      <rect x={-4.5} y={-93} width={9} height={9} rx={3} fill={P}/>
-      <g transform={`rotate(${tete} 0 -92)`}>
+      <rect x={-4.5} y={-93} width={9} height={9} rx={3} fill={P}/><rect x={-4.5} y={-93} width={9} height={4} rx={2} fill="#000" opacity={.18}/>
+      <g transform={`scale(${1/larg} 1) rotate(${tete} 0 -92) translate(0 -92) scale(1.12) translate(0 92)`}>
         <ellipse cx={-14.5} cy={-105} rx={3} ry={4} fill={P}/><ellipse cx={14.5} cy={-105} rx={3} ry={4} fill={P}/>
         <ellipse cx={0} cy={-107} rx={14.5} ry={16.5} fill={P}/>
         <Cheveux coiffure={coif} foulard={foulard}/>
@@ -138,6 +154,7 @@ export function Perso({x,y,s=1,peau=0,haut="#2563EB",bas="#1F2937",expr="neutre"
       </g>
       {/* bras avant (droit) : celui des gestes */}
       <Bras cote={1} a1={a1+(bras==='bas'?pas*18:0)} a2={a2+(bras==='bas'?pas*10:0)} col={haut} peau={P}/>
+    </g>
     </g>
     </g>
   </g>;

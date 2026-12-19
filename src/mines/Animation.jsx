@@ -6,7 +6,7 @@ import{useEcranAllume,useAuRetour}from"../audio/veille";
 import{SCENES_COMMERCE}from"../commerce/Scenes";
 import{SCENES_GESTION}from"../gestion/Scenes";
 import{SCENES_SYS1}from"../syscohada/Scenes";
-import{Lumiere,STYLE_VIGNETTE}from"../ethique/Rendu";
+import{Lumiere,STYLE_VIGNETTE,Agrandissable}from"../ethique/Rendu";
 
 // ══════════════════ CARICATURES ANIMÉES (CODE MINIER) ══════════════════
 // Schéma de leçon { type: "schema", kind: "animation", scene, etapes: [{ t, texte }] } : une petite scène dessinée qui se joue
@@ -189,9 +189,9 @@ export function CaricatureAnimee({K,col,scene,etapes=[],legende}){
   const bouton={display:"inline-flex",alignItems:"center",gap:6,border:"none",borderRadius:99,padding:"7px 13px",fontWeight:800,fontSize:13,cursor:"pointer",fontFamily:"'Outfit',sans-serif"};
   return <figure style={{margin:0}}>
     <div style={{position:"relative",maxWidth:560,margin:"0 auto"}}>
-      <svg viewBox="0 0 320 200" width="100%" role="img" aria-label={`Caricature animée : ${legende||scene}`} style={STYLE_VIGNETTE}><VieContext.Provider value={lecture&&!reduit?{h}:null}>{S.dessin(t)}</VieContext.Provider><Lumiere/></svg>
-      {!lancee&&<button onClick={jouer} className="bt" aria-label="Lancer l'animation" style={{position:"absolute",inset:0,background:"rgba(15,23,42,.35)",border:"none",borderRadius:16,cursor:"pointer",display:"flex",alignItems:"center",justifyContent:"center"}}>
-        <span style={{...bouton,background:"#fff",color:col||ENCRE,fontSize:15,padding:"11px 20px",boxShadow:"0 8px 24px rgba(0,0,0,.3)"}}><i className="ti ti-player-play" style={{fontSize:18}}/>Lancer l'animation</span></button>}
+      <Agrandissable titre="l'animation" superpose={!lancee&&<button onClick={jouer} className="bt" aria-label="Lancer l'animation" style={{position:"absolute",inset:0,background:"rgba(15,23,42,.35)",border:"none",borderRadius:16,cursor:"pointer",display:"flex",alignItems:"center",justifyContent:"center"}}>
+        <span style={{...bouton,background:"#fff",color:col||ENCRE,fontSize:15,padding:"11px 20px",boxShadow:"0 8px 24px rgba(0,0,0,.3)"}}><i className="ti ti-player-play" style={{fontSize:18}}/>Lancer l'animation</span></button>}><svg viewBox="0 0 320 200" width="100%" role="img" aria-label={`Caricature animée : ${legende||scene}`} style={STYLE_VIGNETTE}><VieContext.Provider value={lecture&&!reduit?{h}:null}>{S.dessin(t)}</VieContext.Provider><Lumiere/></svg></Agrandissable>
+      
     </div>
     <div style={{maxWidth:560,margin:"8px auto 0"}}>
       <div style={{height:5,background:K.c2,borderRadius:99,overflow:"hidden"}}><div style={{width:`${100*t/S.duree}%`,height:"100%",background:col||K.em}}/></div>

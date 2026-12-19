@@ -1,13 +1,12 @@
 import React from"react";
 import{Perso,ENCRE}from"../ethique/Perso";
-import{Bulle,Bureau,Billets}from"../ethique/Decor";
+import{Bulle,Bureau,Billets,Fond}from"../ethique/Decor";
 
 // ══════════════════ RECOUVREMENT DES CRÉANCES : CARICATURES ══════════════════
 // Dessins de presse originaux (SVG 320 × 200), affichés par le schéma « caricature » de l'Éthique
 // (src/ethique/Caricature.jsx cherche dans ses scènes, puis dans celles de la Fraude, puis ici). Personnages génériques :
 // aucune personne ni entreprise réelle n'est visée. Couleurs fixes, lisibles en thème clair comme sombre.
 
-const Fond=({ciel,sol,h=174})=><><rect width={320} height={200} fill={ciel}/><rect y={h} width={320} height={200-h} fill={sol}/></>;
 const Panneau=({x,y,w,h=22,texte,fond="#fff",col=ENCRE,taille=9.5,r=0})=><g transform={`translate(${x} ${y}) rotate(${r})`}>
   <rect x={-w/2} y={-h/2} width={w} height={h} rx={3} fill={fond} stroke={ENCRE} strokeWidth={1.3}/>
   <text x={0} y={taille*.36} textAnchor="middle" fontSize={taille} fontWeight={900} fill={col}>{texte}</text></g>;

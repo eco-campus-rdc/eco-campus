@@ -1,4 +1,5 @@
 import React from"react";
+import{Fond}from"../ethique/Decor";
 import{Perso,Bulle,ENCRE,Billets,geste}from"../ethique/Caricature";
 
 // ══════════════════ CARICATURES ANIMÉES : LES DOCUMENTS COMMERCIAUX ══════════════════
@@ -51,7 +52,6 @@ const Qr=({x,y,s=1})=><g transform={`translate(${x} ${y}) scale(${s})`}><rect wi
   {[[2,2],[14,2],[2,14]].map(([a,b],i)=><g key={i}><rect x={a} y={b} width={6} height={6} fill={ENCRE}/></g>)}
   {[[10,4],[11,10],[15,11],[9,15],[16,16],[12,18],[18,13]].map(([a,b],i)=><rect key={i} x={a} y={b} width={2.5} height={2.5} fill={ENCRE}/>)}</g>;
 const Ligne=({x,y,g,d,t,a,gras,col=ENCRE})=><Fade t={t} a={a}><text x={x} y={y} fontSize={8} fontWeight={gras?900:700} fill={col}>{g}</text><text x={x+150} y={y} textAnchor="end" fontSize={8} fontWeight={gras?900:700} fill={col}>{d}</text></Fade>;
-const Fond=({ciel="#E0F2FE",sol="#D6D3D1",h=168})=><><rect width={320} height={200} fill={ciel}/><rect y={h} width={320} height={200-h} fill={sol}/></>;
 
 export const SCENES_COMMERCE={
   // DC1 : la chaîne des documents
