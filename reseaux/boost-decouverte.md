@@ -1,7 +1,7 @@
 # Boost « Offre découverte » — texte et réglages
 
 Visuel : `eco-campus-boost-decouverte.png` (1080 × 1350, format 4:5 du fil d'actualité), source `boost-decouverte.html`.
-Palette : vert forêt, corail et crème (pas de jaune ni de bleu).
+Palette : bleu marine Éco-Campus, corail et crème (pas de jaune).
 
 **Avant de publier, vérifier :** prix en vigueur (12 $ / 40 $, réglables par l'admin), offre toujours active,
 date de fin éventuelle (l'ajouter au texte si elle existe).
