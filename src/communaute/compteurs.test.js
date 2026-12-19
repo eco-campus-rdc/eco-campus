@@ -17,6 +17,12 @@ test("compte les apprenants d'un parcours et ceux qui y ont validé un module ce
   expect(c.majLe).toBe(new Date(maintenant).toISOString());
 });
 
+test("la plateforme compte tous les comptes inscrits, même sans cours commencé", () => {
+  const c = compteursCommunaute([...apprenantsPaie(2, 0), ...Array.from({ length: 4 }, (_, i) => ({ mail: `n${i}@ex.cd` }))], maintenant);
+  expect(c.apprenants).toBe(6);
+  expect(c.parcours.PAIE).toBeUndefined();
+});
+
 test("exclut l'administrateur, les formateurs et les comptes regroupés", () => {
   const users = [...apprenantsPaie(5, 0),
     { mail: "admin@accessplus.com", scores: { "PA-PA1": { pct: 90, date: iso(1) } } },
@@ -53,7 +59,11 @@ test("libellés : accords, seuils et document périmé", () => {
   const c = compteursCommunaute([...apprenantsPaie(48, 12)], maintenant);
   expect(libellesParcours(c, "PAIE", maintenant).map(l => l.texte)).toEqual([
     "48 apprenants suivent ce parcours", "12 ont validé un module ces 7 derniers jours"]);
-  expect(libellesParcours(c, "FISC", maintenant)).toEqual([]);
+  // parcours trop peu suivi : le nombre de comptes inscrits sur la plateforme le remplace
+  expect(libellesParcours(c, "FISC", maintenant).map(l => l.texte)).toEqual(["Vous apprenez avec 48 apprenants sur Éco-Campus"]);
+  expect(libellesParcours(c, "FISC", maintenant, { repli: false })).toEqual([]);
+  const petit = compteursCommunaute(apprenantsPaie(SEUILS.inscrits - 1, 0), maintenant);
+  expect(libellesParcours(petit, "FISC", maintenant)).toEqual([]);
   expect(libellesPlateforme(c, maintenant).map(l => l.texte)).toEqual([
     "Vous apprenez avec 48 apprenants sur Éco-Campus", "12 ont validé un module ces 7 derniers jours"]);
   expect(compteursFrais(c, maintenant + 2 * J)).toBe(true);

@@ -26,7 +26,7 @@ export function PastillesParcours({db,id}){
 
 // Ligne discrète sous une carte de « Mes formations »
 export function LigneParcours({K,db,id,col}){
-  const L=libellesParcours(useCompteurs(db),id);
+  const L=libellesParcours(useCompteurs(db),id,Date.now(),{repli:false});
   if(!L.length)return null;
   return <div style={{display:"flex",gap:10,flexWrap:"wrap",fontSize:12,color:K.t2,fontWeight:700}}>
     {L.map(l=><span key={l.ico}><i className={`ti ti-${l.ico}`} style={{color:col,marginRight:3}}/>{l.texte}</span>)}</div>;

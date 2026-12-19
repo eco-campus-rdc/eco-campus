@@ -1,6 +1,7 @@
 // ══════════════════ COMPTEURS DE LA COMMUNAUTÉ (« VOUS N'ÊTES PAS SEUL ») ══════════════════
 // Chiffres affichés aux apprenants connectés : combien suivent chaque parcours, combien y ont validé un module
-// ces 7 derniers jours, et les mêmes chiffres pour toute la plateforme. Des chiffres qui ne font que monter
+// ces 7 derniers jours, et pour toute la plateforme le nombre de comptes inscrits (même sans cours commencé)
+// et de ceux qui ont validé un module. Des chiffres qui ne font que monter
 // (pas de compteur « en ligne », qui découragerait tant que la communauté est petite).
 //
 // Calcul : côté serveur, par la tâche horaire (functions/taches.js), qui lit déjà tous les comptes. Le résultat,
@@ -78,11 +79,15 @@ const compteursFrais = (c, maintenant = Date.now()) => !!c && tempsDe(c.majLe) !
 const nb = n => Number(n).toLocaleString("fr-FR");
 const pl = (n, s, p) => (n > 1 ? p : s);
 
-// Libellés d'un parcours : [{ ico, texte }] (vide si rien à afficher)
-function libellesParcours(c, id, maintenant = Date.now()) {
+// Libellés d'un parcours : [{ ico, texte }] (vide si rien à afficher).
+// Tant que le parcours compte trop peu d'apprenants pour être affiché, on montre à la place le nombre de comptes
+// inscrits sur toute la plateforme (chiffre réel, plus élevé, qui compte aussi ceux qui n'ont pas encore commencé).
+// repli: false (cartes de « Mes formations ») : pas de remplacement, le bandeau de la page l'affiche déjà.
+function libellesParcours(c, id, maintenant = Date.now(), { repli = true } = {}) {
   if (!compteursFrais(c, maintenant)) return [];
   const x = (c.parcours || {})[id] || {}, out = [];
   if (x.inscrits != null) out.push({ ico: "users", texte: `${nb(x.inscrits)} ${pl(x.inscrits, "apprenant suit", "apprenants suivent")} ce parcours` });
+  else if (repli && c.apprenants != null) out.push({ ico: "users-group", texte: `Vous apprenez avec ${nb(c.apprenants)} apprenants sur Éco-Campus` });
   if (x.validesSemaine != null) out.push({ ico: "flame", texte: `${nb(x.validesSemaine)} ${pl(x.validesSemaine, "a validé", "ont validé")} un module ces ${c.fenetreJours || FENETRE_JOURS} derniers jours` });
   return out;
 }
