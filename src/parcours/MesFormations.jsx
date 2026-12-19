@@ -4,6 +4,7 @@ import{PARCOURS,EXAMENS,SEUIL_ELEMENT,SEUIL_MOYENNE,etatParcours,evaluer}from"..
 import{LIB_ACCES}from"../acces/plateforme";
 import Objectifs from"./Objectifs";
 import{demanderOuverture,parcoursCommence}from"./reprise";
+import{PastillesPlateforme,LigneParcours}from"../communaute/Compteurs";
 
 // ══════════════════ MES FORMATIONS : LES PARCOURS CERTIFIANTS ══════════════════
 // Une carte par parcours (même présentation pour tous) : niveau, durée, progression et bouton « prochaine étape »
@@ -70,7 +71,7 @@ export function prochaineEtape(id, et, ev) {
   return { lib: "Voir le parcours", ico: "arrow-right", go: x.vue };
 }
 
-export default function MesFormations({ K, mob, user, mods, ok, onGo, onExam, onSub, onRaz }) {
+export default function MesFormations({ K, mob, db, user, mods, ok, onGo, onExam, onSub, onRaz }) {
   // Recommencer un parcours à zéro : confirmation dans la carte, puis effacement (src/parcours/reprise.js)
   const [raz, sRaz] = useState(null), [razEnCours, sRazEnCours] = useState(false), [razMsg, sRazMsg] = useState(null);
   const confirmerRaz = async id => {
@@ -113,6 +114,7 @@ export default function MesFormations({ K, mob, user, mods, ok, onGo, onExam, on
         <span style={{ opacity: .8 }}>Ordre conseillé :</span>
         {lignes.map(({ p }, i) => <React.Fragment key={p.id}><span style={{ background: "rgba(255,255,255,.16)", borderRadius: 99, padding: "4px 10px" }}>{p.court}</span>{i < lignes.length - 1 && <i className="ti ti-chevron-right" style={{ opacity: .6 }} />}</React.Fragment>)}
       </div>
+      <PastillesPlateforme db={db} />
     </div>
 
     {!ok && <div style={{ display: "flex", alignItems: "center", gap: 10, background: K.waBg, border: `1px solid ${K.waBd}`, borderRadius: 14, padding: "11px 14px", marginBottom: 14, flexWrap: "wrap" }}>
@@ -140,6 +142,7 @@ export default function MesFormations({ K, mob, user, mods, ok, onGo, onExam, on
           <div style={{ fontWeight: 800, fontSize: 15.5, color: K.t1, lineHeight: 1.3 }}>{p.titre}</div>
           <div style={{ fontSize: 13, color: K.t3, lineHeight: 1.5, flex: 1 }}>{f.resume}</div>
           <Objectifs K={K} id={f.id} col={f.col} compact />
+          <LigneParcours K={K} db={db} id={f.id} col={f.col} />
           <div>
             <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, color: K.t2, marginBottom: 4 }}>
               <span>{fait} / {n + 1} étapes réussies</span><span>{ev.moyenne != null ? `moyenne ${ev.moyenne} %` : "pas encore de note"}</span>

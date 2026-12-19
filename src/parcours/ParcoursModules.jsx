@@ -11,6 +11,7 @@ import Jeux from"../anglais/Jeux";
 import Ressources from"../ressources/Ressources";
 import{essaisDe,resumeEssais}from"./essais";
 import{lireOuverture}from"./reprise";
+import{PastillesParcours}from"../communaute/Compteurs";
 
 // ══════════════════ PAGE D'UN PARCOURS À MODULES (SYCEBNL, comptabilité bancaire…) ══════════════════
 // Chemin vertical : modules ouverts dans l'ordre (le suivant à SEUIL_ELEMENT %, acquis conservés), leçon en blocs, schémas,
@@ -145,6 +146,7 @@ export default function ParcoursModules({cfg,K,mob,db,uid,scores={},progress={},
         <span style={{background:"rgba(255,255,255,.16)",borderRadius:99,padding:"6px 12px",fontWeight:800,fontSize:13}}>{nbModsReussis} / {MODS.length} modules réussis</span>
         <span style={{background:"rgba(255,255,255,.16)",borderRadius:99,padding:"6px 12px",fontWeight:800,fontSize:13}}>Moyenne des modules : {moyFaites==null?"—":`${moyFaites} %`}</span>
         <span style={{background:"rgba(255,255,255,.16)",borderRadius:99,padding:"6px 12px",fontWeight:800,fontSize:13}}><i className="ti ti-headphones" style={{marginRight:4}}/>Cours audio</span>
+        <PastillesParcours db={db} id={cfg.id}/>
       </div>
     </div>
     <Objectifs K={K} id={cfg.id}/>
