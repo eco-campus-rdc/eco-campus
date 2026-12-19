@@ -49,3 +49,8 @@ Aucune publication sans l'accord explicite de Gédéon (post par post ou lot val
    Préparer la série de la semaine (lundi comptabilité/finance, mercredi droit/fiscalité, vendredi extrait vidéo
    d'un diaporama, dimanche anglais/compétences), la faire valider, puis publier ou programmer
    (`POST /{page-id}/photos` avec `published=false` + `scheduled_publish_time`).
+
+## Boost « Inscription gratuite » (19 déc. 2026)
+- Visuel `eco-campus-boost-decouverte.png` et texte `boost-decouverte.md` **validés par Gédéon le 19 déc.**
+- Budget prévu : 12 USD (3 USD/jour × 4 jours), objectif visites du site → inscriptions, lancé par Gédéon dans Business Suite.
+- 19 déc. : le jeton de FB_PAGE_TOKEN (jeton utilisateur) est **toujours actif** → à révoquer après usage.
