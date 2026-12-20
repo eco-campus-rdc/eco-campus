@@ -25,7 +25,7 @@ export default {
       puces: [
         "**Salaire de base** : la rémunération convenue au contrat, jamais inférieure au SMIG de la catégorie.",
         "**Primes et gratifications** (rendement, ancienneté, 13e mois…) : imposables et soumises aux cotisations (art. 47).",
-        "**Indemnité de logement** : immunisée jusqu'à **30 % du salaire de base** ; l'excédent devient imposable et cotisable (art. 48).",
+        "**Indemnité de logement** : immunisée d'IPR jusqu'à **30 % du salaire de base** ; l'excédent devient imposable (art. 48). Pour la CNSS, le logement est **entièrement** hors assiette, même au-delà de 30 % (arrêté n° 146 du 10 novembre 2018, art. 17).",
         "**Indemnité de transport** : immunisée si elle couvre le coût réel du déplacement, dans la limite fixée par l'administration (art. 48).",
         "**Allocations familiales** : immunisées dans la limite des taux légaux ; leur minimum est fixé par le même décret que le SMIG.",
         "**Retenues** : CNSS salarié (5 %), IPR, et le cas échéant avances ou acomptes déjà versés (compte 421).",
@@ -38,7 +38,7 @@ export default {
       etapes: [
         { op: "", l: "Rémunération brute du mois", d: "Salaire de base, primes, logement, transport, allocations familiales" },
         { op: "−", l: "Éléments immunisés", d: "Logement ≤ 30 % du salaire de base, transport, allocations familiales légales" },
-        { op: "=", l: "Assiette des cotisations et de l'IPR", d: "Salaire de base + primes + excédent de logement", fort: true },
+        { op: "=", l: "Assiette de l'IPR", d: "Salaire de base + primes + excédent de logement ; la CNSS, l'INPP et l'ONEM se calculent sans aucun logement", fort: true },
         { op: "−", l: "CNSS salarié : 5 %", d: "Cotisation de pension obligatoire, déductible pour l'IPR (art. 50)" },
         { op: "=", l: "Revenu imposable du mois", d: "Arrondi à la dizaine de FC (art. 88)" },
         { op: "→", l: "IPR : barème, plafond, charges de famille", d: "3 %, 15 %, 30 %, 40 % ; plafond 30 % ; − 2 % par personne à charge (9 au plus) ; minimum 2 000 FC" },
@@ -139,17 +139,16 @@ export default {
         "Mme NSIMBA, assistante administrative chez ETS MAMA NZINGA, a un salaire de base de 800 000 FC, une indemnité de logement de 400 000 FC et 60 000 FC de transport. Elle a **2 personnes à charge**. Le logement n'est immunisé que jusqu'à 30 % × 800 000 = 240 000 FC.",
       lignes: [
         ["Salaire de base", 800000],
+        ["− CNSS salarié : 5 % × 800 000 (le logement n'est pas cotisable)", -40000],
         ["+ Excédent de logement imposable : 400 000 − 240 000", 160000],
-        ["= Assiette CNSS et IPR", 960000, "total"],
-        ["− CNSS salarié : 5 % × 960 000", -48000],
-        ["= Revenu imposable du mois", 912000, "total"],
-        ["IPR selon le barème : 4 860 + (912 000 − 162 000) × 15 %", 117360],
-        ["− Réduction : 2 × 2 % = 4 % × 117 360 (4 694,40)", -4694],
-        ["= IPR retenu", 112666, "total"],
-        ["Net à payer : 1 260 000 − 48 000 − 112 666", 1099334, "resultat"],
+        ["= Revenu imposable du mois : 800 000 − 40 000 + 160 000", 920000, "total"],
+        ["IPR selon le barème : 4 860 + (920 000 − 162 000) × 15 %", 118560],
+        ["− Réduction : 2 × 2 % = 4 % × 118 560 (4 742,40)", -4742],
+        ["= IPR retenu", 113818, "total"],
+        ["Net à payer : 1 260 000 − 40 000 − 113 818", 1106182, "resultat"],
       ],
       conclusion:
-        "Sans le dépassement, l'assiette serait de 800 000 FC. Les 160 000 FC excédentaires supportent à la fois la CNSS, l'IPR et les charges patronales : mieux vaut caler l'indemnité de logement sur 30 % du salaire de base.",
+        "Les 160 000 FC excédentaires supportent l'IPR, mais ni la CNSS ni les charges patronales : l'arrêté n° 146 de 2018 (art. 17) exclut tout le logement de l'assiette des cotisations. Pour l'impôt, mieux vaut caler l'indemnité de logement sur 30 % du salaire de base.",
     },
     {
       type: "exemple",
@@ -223,7 +222,7 @@ export default {
       type: "pieges",
       puces: [
         "Calculer l'IPR sur le brut **sans déduire la CNSS salariale de 5 %** : l'impôt est alors surévalué.",
-        "Oublier que le logement **au-delà de 30 % du salaire de base** devient imposable et cotisable.",
+        "Oublier que le logement **au-delà de 30 % du salaire de base** devient imposable, ou à l'inverse le soumettre à la CNSS : aucun logement n'est cotisable.",
         "Utiliser en 2026 les **anciens taux** : INPP 3 % / 2 % / 1 %, ONEM 0,2 %, SMIG 7 075 ou 14 500 FC.",
         "Appliquer le barème annuel de l'IPR à un salaire mensuel **sans diviser les tranches par 12**.",
         "Compter plus de **9 personnes à charge**, ou une réduction sur l'IPR forfaitaire des micro-entreprises.",
@@ -249,6 +248,7 @@ export default {
       type: "articles",
       refs: [
         "Art. 47 et 48 — O.-L. n° 69/009 : rémunérations imposables et immunités (logement ≤ 30 %, transport, allocations familiales)",
+        "Art. 17 — arrêté ministériel n° 146/CAB/MINETAT/MTEPS/01/2018 du 10 novembre 2018 : rémunération soumise aux cotisations CNSS, sans le logement, le transport ni les allocations familiales légales",
         "Art. 50 — O.-L. n° 69/009 : déduction des cotisations de pension obligatoires",
         "Art. 84, 88 et 89 — O.-L. n° 69/009 : barème, plafond de 30 %, minimum, arrondi, charges de famille",
         "Art. 17 — L. n° 004/2003 : déclaration et versement de l'IPR retenu",
@@ -267,7 +267,7 @@ export default {
     { q: "Quel est le taux de la contribution ONEM depuis le 5 août 2025 ?", r: ["0,2 %", "0,5 %", "1 %", "1,5 %"], b: 1, e: "L'ONEM est passé de 0,2 % à 0,5 % de la rémunération, à la seule charge de l'employeur.", art: "Arrêté n° 30/CAB/MIN.ET/EAN/JDO/8/2025" },
     { q: "Quel est le SMIG journalier du manœuvre ordinaire à partir de la paie de janvier 2026 ?", r: ["7 075 FC", "14 500 FC", "21 500 FC", "25 000 FC"], b: 2, e: "Le Décret n° 25/22 du 30 mai 2025 a fixé le SMIG à 21 500 FC par jour à partir de la paie de janvier 2026.", art: "Décret n° 25/22 du 30 mai 2025" },
     { q: "Avant d'appliquer le barème de l'IPR, que retire-t-on de l'assiette du salarié ?", r: ["Sa cotisation CNSS de 5 %", "La CNSS employeur de 13 %", "L'INPP et l'ONEM", "Rien : l'IPR se calcule sur le brut"], b: 0, e: "Les cotisations de pension obligatoires versées par le salarié sont déductibles (art. 50). Les charges patronales ne concernent pas le salarié.", art: "art. 50 O.-L. n° 69/009" },
-    { q: "Salaire de base de 1 000 000 FC et indemnité de logement de 350 000 FC : quelle part du logement est imposable ?", r: ["0 FC", "50 000 FC", "350 000 FC", "300 000 FC"], b: 1, e: "Le logement est immunisé jusqu'à 30 % × 1 000 000 = 300 000 FC. L'excédent de 50 000 FC est imposable et cotisable.", art: "art. 48 O.-L. n° 69/009" },
+    { q: "Salaire de base de 1 000 000 FC et indemnité de logement de 350 000 FC : quelle part du logement est imposable ?", r: ["0 FC", "50 000 FC", "350 000 FC", "300 000 FC"], b: 1, e: "Le logement est immunisé jusqu'à 30 % × 1 000 000 = 300 000 FC. L'excédent de 50 000 FC est imposable ; il reste hors de l'assiette CNSS (arrêté n° 146, art. 17).", art: "art. 48 O.-L. n° 69/009" },
     { q: "Sur une paie mensuelle, jusqu'à quel montant de revenu imposable s'applique le taux de 3 % ?", r: ["1 944 000 FC", "162 000 FC", "1 800 000 FC", "524 160 FC"], b: 1, e: "La 1re tranche annuelle (1 944 000 FC) divisée par 12 donne 162 000 FC par mois.", art: "art. 84 O.-L. n° 69/009" },
     { q: "Revenu imposable mensuel de 662 000 FC, sans personne à charge : quel est l'IPR du mois ?", r: ["19 860 FC", "75 000 FC", "79 860 FC", "99 300 FC"], b: 2, e: "162 000 × 3 % = 4 860 FC ; (662 000 − 162 000) × 15 % = 75 000 FC ; total 79 860 FC.", art: "art. 84 O.-L. n° 69/009" },
     { q: "Un salarié a 4 personnes à charge et un IPR de 100 000 FC selon le barème. Quel IPR est retenu ?", r: ["92 000 FC", "96 000 FC", "100 000 FC", "60 000 FC"], b: 0, e: "Réduction de 4 × 2 % = 8 %, soit 8 000 FC : 100 000 − 8 000 = 92 000 FC.", art: "art. 89 O.-L. n° 69/009" },

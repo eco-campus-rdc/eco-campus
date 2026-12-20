@@ -4,8 +4,11 @@
 //        risques professionnels 1,5 % et prestations familiales 6,5 % à charge de l'employeur ;
 //   ONEM : 0,5 % employeur (depuis le 5 août 2025) ; INPP 2026 : 3,5 % / 3 % / 2 % selon l'effectif, 4 % public ;
 //   IPR : barème annuel du Code des impôts mis à jour au 31 mars 2021 (art. 84, 88, 89 O.-L. n° 69/009).
-// Assiette des cotisations retenue : rémunération hors immunités (logement ≤ 30 % du salaire de base,
-// transport, allocations familiales légales) ; le logement au-delà de 30 % est imposable et cotisable.
+// Deux assiettes distinctes :
+//   - assiette des cotisations (CNSS, INPP, ONEM) : rémunération sans aucun logement, ni transport, ni
+//     allocations familiales légales (arrêté ministériel n° 146 du 10 novembre 2018, art. 17) ;
+//   - assiette fiscale : le logement n'y est immunisé que jusqu'à 30 % du salaire de base (art. 48 O.-L. n° 69/009),
+//     l'excédent est imposable mais ne supporte pas les cotisations.
 export const TAUX_PAIE = {
   cnssSalarie: 5, cnssPensionEmployeur: 5, cnssRisques: 1.5, cnssFamiliales: 6.5,
   onem: 0.5, logementMax: 30, iprPlafond: 30, iprMinMois: 2000, reductionParCharge: 2, chargesMax: 9,
@@ -51,14 +54,15 @@ export function calculPaie({ base = 0, primes = 0, logement = 0, transport = 0, 
   const logementImmunise = Math.min(logement, Math.round(base * TAUX_PAIE.logementMax / 100));
   const logementImposable = logement - logementImmunise;
   const brut = base + primes + logement + transport + allocations;
-  const assiette = base + primes + logementImposable;
-  const cnssSalarie = pct(assiette, TAUX_PAIE.cnssSalarie);
+  const assietteCotisations = base + primes;
+  const assiette = assietteCotisations + logementImposable;
+  const cnssSalarie = pct(assietteCotisations, TAUX_PAIE.cnssSalarie);
   const imposable = arrondiDizaine(assiette - cnssSalarie);
   const ipr = iprMensuel(imposable, charges);
   const net = brut - cnssSalarie - ipr;
   const tauxInpp = (INPP.find(x => x.k === taille) || INPP[0]).taux;
-  const cnssEmployeur = pct(assiette, TAUX_PAIE.cnssPensionEmployeur + TAUX_PAIE.cnssRisques + TAUX_PAIE.cnssFamiliales);
-  const inpp = pct(assiette, tauxInpp), onem = pct(assiette, TAUX_PAIE.onem);
-  return { brut, logementImmunise, logementImposable, assiette, cnssSalarie, imposable, ipr, net,
+  const cnssEmployeur = pct(assietteCotisations, TAUX_PAIE.cnssPensionEmployeur + TAUX_PAIE.cnssRisques + TAUX_PAIE.cnssFamiliales);
+  const inpp = pct(assietteCotisations, tauxInpp), onem = pct(assietteCotisations, TAUX_PAIE.onem);
+  return { brut, logementImmunise, logementImposable, assietteCotisations, assiette, cnssSalarie, imposable, ipr, net,
     tauxInpp, cnssEmployeur, inpp, onem, coutEmployeur: brut + cnssEmployeur + inpp + onem };
 }
