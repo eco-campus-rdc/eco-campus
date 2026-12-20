@@ -4,6 +4,7 @@ import{PARCOURS,EXAMENS,SEUIL_ELEMENT,SEUIL_MOYENNE,etatParcours,evaluer}from"..
 import{LIB_ACCES}from"../acces/plateforme";
 import Objectifs from"./Objectifs";
 import{demanderOuverture,parcoursCommence}from"./reprise";
+import{PastillesPlateforme,LigneParcours}from"../communaute/Compteurs";
 
 // ══════════════════ MES FORMATIONS : LES PARCOURS CERTIFIANTS ══════════════════
 // Une carte par parcours (même présentation pour tous) : niveau, durée, progression et bouton « prochaine étape »
@@ -58,19 +59,45 @@ export const OUTILS = [
 const vueElement = (id, cle) => (id === "SYS-N2" ? (cle === "JRN-ZAO" ? "jrn" : "cpt") : EXAMENS[id].vue);
 const sansNumero = t => String(t || "").replace(/^[A-Z]+\d+\s·\s/, "");
 
-// Prochaine étape d'un parcours : { lib, ico, go: vue | "exam" | "res", v }
+// Prochaine étape d'un parcours : { lib, court, sous, ico, go: vue | "exam" | "res", v }
+// lib : libellé complet ; court + sous : bouton sur deux lignes (action courte, puis le module concerné en petit)
 export function prochaineEtape(id, et, ev) {
   const x = EXAMENS[id];
-  if (ev.reussite) return { lib: "Obtenir mon certificat", ico: "certificate", go: "res" };
-  if (et.final != null && et.final >= SEUIL_ELEMENT) { const a = ev.elements.find(e => e.evalue && e.pct != null && !e.final && e.pct < 95) || {}; return { lib: `Améliorer mes notes (moyenne ${ev.moyenne} % pour ${SEUIL_MOYENNE} %)`, ico: "trending-up", go: vueElement(id, a.cle), cle: a.cle }; }
-  if (et.finalOuvert) return { lib: et.final != null ? "Repasser l'examen final" : "Passer l'examen final", ico: "certificate", go: "exam", v: x.vue };
+  if (ev.reussite) return { lib: "Obtenir mon certificat", court: "Obtenir mon certificat", ico: "certificate", go: "res" };
+  if (et.final != null && et.final >= SEUIL_ELEMENT) { const a = ev.elements.find(e => e.evalue && e.pct != null && !e.final && e.pct < 95) || {}; return { lib: `Améliorer mes notes (moyenne ${ev.moyenne} % pour ${SEUIL_MOYENNE} %)`, court: "Améliorer mes notes", sous: `Moyenne ${ev.moyenne} % pour ${SEUIL_MOYENNE} % exigés`, ico: "trending-up", go: vueElement(id, a.cle), cle: a.cle }; }
+  if (et.finalOuvert) { const l = et.final != null ? "Repasser l'examen final" : "Passer l'examen final"; return { lib: l, court: l, ico: "certificate", go: "exam", v: x.vue }; }
   const e = et.elements.find(e => !e.reussi && e.ouvert);
-  if (e) return { lib: `${e.pct != null || e.fait ? "Reprendre" : et.nReussis ? "Continuer" : "Commencer"} : ${sansNumero(e.titre)}`, ico: e.pct != null ? "refresh" : "player-play", go: vueElement(id, e.cle), cle: e.cle };
-  if (et.tousReussis) return { lib: `Moyenne ${et.moyenne} % : portez-la à ${SEUIL_MOYENNE} % pour l'examen`, ico: "trending-up", go: vueElement(id, et.elements[0] && et.elements[0].cle) };
-  return { lib: "Voir le parcours", ico: "arrow-right", go: x.vue };
+  if (e) {
+    const verbe = e.pct != null || e.fait ? "Reprendre" : et.nReussis ? "Continuer" : "Commencer";
+    return { lib: `${verbe} : ${sansNumero(e.titre)}`, court: { Reprendre: "Reprendre le module", Continuer: "Continuer le parcours", Commencer: "Commencer le parcours" }[verbe], sous: sansNumero(e.titre),
+      ico: e.pct != null ? "refresh" : "player-play", go: vueElement(id, e.cle), cle: e.cle };
+  }
+  if (et.tousReussis) return { lib: `Moyenne ${et.moyenne} % : portez-la à ${SEUIL_MOYENNE} % pour l'examen`, court: "Améliorer ma moyenne", sous: `${et.moyenne} % : portez-la à ${SEUIL_MOYENNE} % pour l'examen`, ico: "trending-up", go: vueElement(id, et.elements[0] && et.elements[0].cle) };
+  return { lib: "Voir le parcours", court: "Voir le parcours", ico: "arrow-right", go: x.vue };
 }
 
-export default function MesFormations({ K, mob, user, mods, ok, onGo, onExam, onSub, onRaz }) {
+// Avancement d'un parcours : étapes réussies sur le total (modules ou exercices, plus l'examen final)
+export function avancement(et) {
+  const n = et.elements.length, fait = et.nReussis + (et.final != null && et.final >= SEUIL_ELEMENT ? 1 : 0);
+  return { n, fait, pct: Math.round(fait / (n + 1) * 100) };
+}
+
+// Parcours à mettre en avant sur l'accueil : celui où l'apprenant a été actif le plus récemment (et pas encore réussi),
+// sinon le premier commencé, sinon le premier de l'ordre conseillé (SYSCOHADA N1).
+const dateDe = x => { const t = x && Date.parse(x.date); return isNaN(t) ? 0 : t; };
+export function parcoursEnCours(mods, user) {
+  const s = (user && user.scores) || {};
+  const L = FORMATIONS.map(f => {
+    const et = etatParcours(f.id, mods, user), ev = evaluer(f.id, mods, user);
+    const recent = Math.max(0, ...et.elements.map(e => Math.max(dateDe(s[e.cle]), dateDe(s[e.cle] && s[e.cle].derniere))));
+    return { f, p: PARCOURS.find(x => x.id === f.id), et, ev, etape: prochaineEtape(f.id, et, ev), ...avancement(et), commence: parcoursCommence(f.id, user), recent };
+  });
+  const actifs = L.filter(l => l.commence && !l.ev.reussite);
+  if (actifs.length) return actifs.reduce((a, b) => (b.recent > a.recent ? b : a));
+  return L.find(l => !l.ev.reussite) || L[0];
+}
+
+export default function MesFormations({ K, mob, db, user, mods, ok, onGo, onExam, onSub, onRaz }) {
   // Recommencer un parcours à zéro : confirmation dans la carte, puis effacement (src/parcours/reprise.js)
   const [raz, sRaz] = useState(null), [razEnCours, sRazEnCours] = useState(false), [razMsg, sRazMsg] = useState(null);
   const confirmerRaz = async id => {
@@ -113,6 +140,7 @@ export default function MesFormations({ K, mob, user, mods, ok, onGo, onExam, on
         <span style={{ opacity: .8 }}>Ordre conseillé :</span>
         {lignes.map(({ p }, i) => <React.Fragment key={p.id}><span style={{ background: "rgba(255,255,255,.16)", borderRadius: 99, padding: "4px 10px" }}>{p.court}</span>{i < lignes.length - 1 && <i className="ti ti-chevron-right" style={{ opacity: .6 }} />}</React.Fragment>)}
       </div>
+      <PastillesPlateforme db={db} />
     </div>
 
     {!ok && <div style={{ display: "flex", alignItems: "center", gap: 10, background: K.waBg, border: `1px solid ${K.waBd}`, borderRadius: 14, padding: "11px 14px", marginBottom: 14, flexWrap: "wrap" }}>
@@ -125,8 +153,8 @@ export default function MesFormations({ K, mob, user, mods, ok, onGo, onExam, on
     {enTuiles && <GrilleTuiles K={K} mob={mob} tuiles={tuiles} onClic={ouvrirTuile} />}
     {!enTuiles && <div style={{ display: "grid", gridTemplateColumns: mob ? "1fr" : "repeat(2,minmax(0,1fr))", gap: 12 }}>
       {lignes.map(({ f, p, et, ev, etape }, i) => {
-        const n = et.elements.length, fait = et.nReussis + (et.final != null && et.final >= SEUIL_ELEMENT ? 1 : 0), pct = Math.round(fait / (n + 1) * 100);
-        const verrou = !ok && !f.libre;
+        const { n, fait, pct } = avancement(et);
+        const verrou = !ok && !f.libre, nouveau = fait === 0 && ev.moyenne == null && !parcoursCommence(f.id, user);
         return <div key={f.id} style={{ ...carte, padding: "15px 16px", display: "flex", flexDirection: "column", gap: 8, borderTop: `4px solid ${f.col}` }}>
           <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
             <div style={{ width: 42, height: 42, borderRadius: 12, background: `${f.col}16`, border: `1px solid ${f.col}35`, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}><i className={`ti ti-${f.ico}`} style={{ fontSize: 21, color: f.col }} /></div>
@@ -140,15 +168,26 @@ export default function MesFormations({ K, mob, user, mods, ok, onGo, onExam, on
           <div style={{ fontWeight: 800, fontSize: 15.5, color: K.t1, lineHeight: 1.3 }}>{p.titre}</div>
           <div style={{ fontSize: 13, color: K.t3, lineHeight: 1.5, flex: 1 }}>{f.resume}</div>
           <Objectifs K={K} id={f.id} col={f.col} compact />
-          <div>
-            <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, color: K.t2, marginBottom: 4 }}>
-              <span>{fait} / {n + 1} étapes réussies</span><span>{ev.moyenne != null ? `moyenne ${ev.moyenne} %` : "pas encore de note"}</span>
+          <LigneParcours K={K} db={db} id={f.id} col={f.col} />
+          {nouveau
+            ? <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", fontSize: 12.5, color: K.t2, fontWeight: 700 }}>
+              <span style={{ background: `${f.col}16`, color: f.col, border: `1px solid ${f.col}35`, borderRadius: 99, padding: "3px 10px", fontWeight: 800, fontSize: 11.5, textTransform: "uppercase", letterSpacing: .5 }}>Nouveau</span>
+              <span><i className="ti ti-clock" style={{ marginRight: 3 }} />{ev.heures} h</span>
+              <span><i className="ti ti-certificate" style={{ marginRight: 3, color: f.col }} />Certificat à la clé</span>
             </div>
-            <div style={{ height: 7, background: K.c2, borderRadius: 99, overflow: "hidden" }}><div style={{ width: `${pct}%`, height: "100%", background: ev.reussite ? K.em : f.col, borderRadius: 99 }} /></div>
-          </div>
+            : <div>
+              <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, color: K.t2, marginBottom: 4 }}>
+                <span>{fait} / {n + 1} étapes réussies</span><span>{ev.moyenne != null ? `moyenne ${ev.moyenne} %` : "pas encore de note"}</span>
+              </div>
+              <div style={{ height: 7, background: K.c2, borderRadius: 99, overflow: "hidden" }}><div style={{ width: `${pct}%`, height: "100%", background: ev.reussite ? K.em : f.col, borderRadius: 99 }} /></div>
+            </div>}
           <button onClick={() => verrou ? onSub && onSub() : agir(f.id, etape)} className="bt" style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 7, minHeight: 42, borderRadius: 11, fontWeight: 800, fontSize: 13.5, cursor: "pointer", fontFamily: "'Outfit',sans-serif", textAlign: "center", lineHeight: 1.3, padding: "8px 12px",
             ...(verrou ? { background: K.c2, color: K.t1, border: `1px solid ${K.b1}` } : { background: `linear-gradient(135deg,${f.col},${f.col}CC)`, color: "#fff", border: "none" }) }}>
-            <i className={`ti ti-${verrou ? "lock" : etape.ico}`} style={{ fontSize: 16, flexShrink: 0 }} /><span>{verrou ? LIB_ACCES : etape.lib}</span></button>
+            <i className={`ti ti-${verrou ? "lock" : etape.ico}`} style={{ fontSize: 16, flexShrink: 0 }} />
+            <span style={{ minWidth: 0, display: "flex", flexDirection: "column", alignItems: "center" }}>
+              <span>{verrou ? LIB_ACCES : etape.court || etape.lib}</span>
+              {!verrou && etape.sous && <span title={etape.sous} style={{ fontSize: 11.5, fontWeight: 600, opacity: .85, maxWidth: "100%", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{etape.sous}</span>}
+            </span></button>
           {razMsg && razMsg.id === f.id && <div role="status" style={{ fontSize: 12.5, fontWeight: 700, color: razMsg.ok ? K.em : K.er }}>{razMsg.ok ? "Parcours remis à zéro : vous repartez du premier module." : "La remise à zéro n'a pas abouti. Vérifiez votre connexion et réessayez."}</div>}
           {onRaz && !verrou && parcoursCommence(f.id, user) && (raz !== f.id
             ? <button onClick={() => { sRaz(f.id); sRazMsg(null); }} className="bt" style={{ alignSelf: "center", background: "none", border: "none", color: K.t3, fontSize: 12.5, fontWeight: 700, cursor: "pointer", fontFamily: "'Outfit',sans-serif", display: "inline-flex", alignItems: "center", gap: 5, padding: "4px 6px" }}><i className="ti ti-rotate" style={{ fontSize: 14 }} />Recommencer ce parcours à zéro</button>

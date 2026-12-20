@@ -85,7 +85,9 @@ import{pctQcm,resumeCpt,fusionScore,CLES_CPT,moyenne}from"./ef/syscohada/scores"
 import MesAttestations from"./attest/MesAttestations";
 import{SEUIL_ELEMENT,EXAMENS,PARCOURS,etatParcours}from"./attest/regles";
 import{CarteExamenFinal,ExamenFinal}from"./parcours/ExamenFinal";
-import MesFormations,{FORMATIONS}from"./parcours/MesFormations";
+import MesFormations,{FORMATIONS,parcoursEnCours}from"./parcours/MesFormations";
+import{useCompteurs}from"./communaute/Compteurs";
+import{compteursFrais}from"./communaute/compteurs";
 import{GrilleTuiles,tuilesAdmin}from"./parcours/Tuiles";
 import Objectifs,{ObjectifsModule}from"./parcours/Objectifs";
 import{useLecture,dureeMinLecture,FinLecon}from"./parcours/lecture";
@@ -109,6 +111,9 @@ import{lignesBrevo,csvBrevo}from"./admin/segments";
 import{useVerifMail,BandeauVerifMail,BlocVerifMail,envoyerLienVerification}from"./acces/BandeauVerifMail";
 
 // ── FIREBASE CONFIG ───────────────────────────────────────────────────────────
+// Prénom affiché dans « Bonjour, … » : premier mot du nom, avec une majuscule (« gedeon nkuli » → « Gedeon »)
+const prenom=nom=>{const p=String(nom||"").trim().split(/\s+/)[0]||"";return p.charAt(0).toLocaleUpperCase("fr")+p.slice(1);};
+
 const FB_CONFIG={
   apiKey:"AIzaSyAO2IfWpqgxFB5jyykCugrxu1fvNRwZMcU",
   // Sur le domaine professionnel, la connexion Google/Facebook passe par ce domaine (Firebase Hosting sert /__/auth) : plus fiable sur iPhone
@@ -217,12 +222,17 @@ const CARD_PALETTES={
 };
 const TILE_COLORS={modules:["#1E4FA3","#4F7FD6"],qcm:["#4F46E5","#8B7CF6"],pres:["#D97706","#F5B342"],stages:["#0D7A6B","#19B39B"],videos:["#C2410C","#F2733F"],ef:["#1D4ED8","#4F8DF7"],fisc:["#A3122A","#E0475F"],jrn:["#0D7A6B","#2BB39B"],cpt:["#7C3AED","#A78BFA"],audio:["#0E7490","#22B8CF"],parcours:["#0A2A5C","#B7791F"],res:["#B45309","#F2A93B"]};
 const getCardPalette=(tid,idx)=>{const p=CARD_PALETTES[tid]||CARD_PALETTES.dark;return p[idx%p.length];};
-const bK=id=>{const t=TH[id]||TH.eco;const sombre=["dark","blue","green","purple"].includes(id);return{sh:sombre?"0 8px 22px rgba(0,0,0,.28)":"0 1px 2px rgba(10,42,92,.04),0 8px 22px rgba(10,42,92,.07)",bg:t.bg,card:t.ca,c2:t.c2,b0:t.b0,b1:t.b1,t1:t.t1,t2:t.t2,t3:t.t3,...ACC,...(sombre?ACC_SOMBRE:{})};};
+const bK=id=>{const t=TH[id]||TH.eco;const sombre=["dark","blue","green","purple"].includes(id);return{motif:!TH[id]||id==="eco",sh:sombre?"0 8px 22px rgba(0,0,0,.28)":"0 1px 2px rgba(10,42,92,.04),0 8px 22px rgba(10,42,92,.07)",bg:t.bg,card:t.ca,c2:t.c2,b0:t.b0,b1:t.b1,t1:t.t1,t2:t.t2,t3:t.t3,...ACC,...(sombre?ACC_SOMBRE:{})};};
 const Ctx=createContext({K:bK("dark"),tid:"dark",setT:()=>{}});
 const useK=()=>useContext(Ctx).K;
 const mCss=K=>`@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700;9..144,800&family=Outfit:wght@500;700;800;900&family=JetBrains+Mono:wght@500&display=swap');
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
 body{background:${K.bg};color:${K.t1};font-family:'Outfit',sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden;}
+/* Thème Éco-Campus : halo bleu et doré, filigrane inspiré des tissus en raphia kuba (Kasaï), qui s'efface en descendant */
+.ec-fond{position:relative;}
+.ec-fond::before{content:"";position:absolute;left:0;right:0;top:0;height:700px;z-index:-1;pointer-events:none;
+  background-image:radial-gradient(900px 420px at 50% -60px,rgba(30,79,163,.14),transparent 70%),radial-gradient(520px 360px at 100% 40px,rgba(242,169,59,.14),transparent 70%),url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'><g fill='none' stroke='%230A2A5C' stroke-opacity='.10' stroke-width='1.2'><path d='M28 4 52 28 28 52 4 28Z'/><path d='M28 14 42 28 28 42 14 28Z'/><path d='M0 0 8 8M56 0 48 8M0 56 8 48M56 56 48 48'/></g><circle cx='28' cy='28' r='2' fill='%23B7791F' fill-opacity='.22'/></svg>");
+  background-size:auto,auto,56px 56px;-webkit-mask-image:linear-gradient(#000 35%,transparent);mask-image:linear-gradient(#000 35%,transparent);}
 ::-webkit-scrollbar{width:4px;}::-webkit-scrollbar-thumb{background:${K.b1};border-radius:9px;}
 @keyframes up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
 @keyframes sc{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}
@@ -1202,7 +1212,7 @@ function Onboarding({u,onDone,mods}){
   const K=useK();const{mob}=useW();
   const[step,setStep]=useState(0);
   const steps=[
-    {ico:"rocket",col:"#1E4FA3",title:`Bienvenue, ${(u.nom||"").split(" ")[0]} ! 🎉`,
+    {ico:"rocket",col:"#1E4FA3",title:`Bienvenue${prenom(u.nom)?`, ${prenom(u.nom)}`:""} ! 🎉`,
      desc:"Votre espace de formation est prêt. Découvrons ensemble comment en tirer le meilleur."},
     {ico:"book-2",col:"#3B82F6",title:"10 modules structurés",
      desc:"Du fondamental à l'avancé — chaque module contient des leçons, QCM et exercices pratiques alignés sur le plan comptable OHADA."},
@@ -1369,7 +1379,7 @@ function StaffNav({role,nom,onOut,tabs,active,onTab,extra,onProfil}){
         <div style={{display:"flex",alignItems:"center",gap:7,padding:"3px 4px 3px 3px",background:K.c2,border:`1px solid ${K.b0}`,borderRadius:99}}>
           <div onClick={onProfil} title="Paramètres" className="bt" style={{display:"flex",alignItems:"center",gap:7,cursor:"pointer"}}>
             <div style={{width:30,height:30,borderRadius:"50%",background:`linear-gradient(135deg,${c1},${c2})`,display:"flex",alignItems:"center",justifyContent:"center",color:"#fff",fontWeight:800,fontSize:13}}>{(nom||"?")[0].toUpperCase()}</div>
-            {!mob&&<span style={{fontSize:13,fontWeight:700,color:K.t2}}>{(nom||"").split(" ")[0]}</span>}
+            {!mob&&<span style={{fontSize:13,fontWeight:700,color:K.t2}}>{prenom(nom)}</span>}
             <i className="ti ti-settings" style={{fontSize:15,color:K.t3}}/>
           </div>
           <button onClick={onOut} className="bt" title="Se déconnecter" style={{display:"flex",alignItems:"center",gap:4,background:K.card,border:`1px solid ${K.b0}`,color:K.t2,borderRadius:99,padding:"5px 10px",cursor:"pointer",fontSize:12,fontWeight:700,fontFamily:"'Outfit',sans-serif"}}>
@@ -1691,7 +1701,7 @@ function FA({uid,onOut}){
   const ALLER_FA={msg:"fmsg",videos:"vids"};
   const allerFA=v=>sV(VUES_FORMATEUR.includes(v)?v:ALLER_FA[v]||"home");
 
-  const W=ch=><div style={{minHeight:"100vh",background:K.bg,fontFamily:"'Outfit',sans-serif"}}>
+  const W=ch=><div className={K.motif?"ec-fond":undefined} style={{minHeight:"100vh",background:K.motif?"transparent":K.bg,fontFamily:"'Outfit',sans-serif"}}>
     <style>{mCss(K)}</style>
     <AutoLogoutBanner warning={faWarn} mob={mob}/>
     <StaffNav role="formateur" nom={fData.nom} onOut={onOut} tabs={FA_TABS} active={gFA} onTab={allerGroupeFA} onProfil={()=>sV("param")} extra={<Cloche K={K} db={db} uid={uid} role="formateur" user={fData} mob={mob} onGo={allerFA}/>}/>
@@ -1704,7 +1714,7 @@ function FA({uid,onOut}){
 
   // ── HOME ──────────────────────────────────────────────────────────────────
   if(vue==="home")return W(<div style={{animation:"fadeIn .35s ease"}}>
-    <StaffHero role="formateur" label="Espace formateur" title={<>Bonjour, {(fData.nom||"").split(" ")[0]} 👋</>}
+    <StaffHero role="formateur" label="Espace formateur" title={<>Bonjour{prenom(fData.nom)?`, ${prenom(fData.nom)}`:""} 👋</>}
       sub="Créez du contenu de qualité pour vos apprenants et suivez leur progression."
       stats={[[`${myMods.length}`,"Modules créés","book-2",()=>sV("mods")],[`${myVids.length}`,"Vidéos","video",()=>sV("vids")],[`${esp.groupe.length}`,"Mon groupe","users-group",()=>sV("groupe")],[avgScore==null?"—":`${avgScore}%`,"Score moyen","chart-line",()=>sV("stats")]]}/>
 
@@ -3069,7 +3079,7 @@ function UA({uid,onOut}){
   const nTotN1=MODULES_SYS1.length,nd=etatN1.elements.filter(e=>e.cle.startsWith("SY-")&&e.reussi).length,gp=Math.round(nd/nTotN1*100);
   const save=async(modId,s,t)=>{try{await saveProgress(uid,modId,{s,t,pct:Math.round(s/t*100)});}catch(e){alert("Score non enregistré (connexion ?). Repassez l'évaluation une fois en ligne.");}};
   const markDoneNoEval=async modId=>{await updateDoc(doc(db,"users",uid),{[`progress.${modId}`]:"done"});sM(null);sV("res");};
-  const W=(ch,hideNav)=><div style={{minHeight:"100vh",background:K.bg,fontFamily:"'Outfit',sans-serif"}}><style>{mCss(K)}</style>{!hideNav&&<Nav u={uData} vue={vue} sV={v=>{sV(v);sM(null);sExam(null);}} ok={abonne} essai={!abonne&&essai.enCours?essai.joursRestants:null} onSub={()=>sSub(true)} onOut={onOut} live={live.on} uid={uid}/>}<main className="mp" style={{maxWidth:1060,margin:"0 auto",padding:hideNav?"14px":undefined,paddingBottom:hideNav?20:(mob?80:20)}}>{ch}</main>{sub&&<SubM onClose={()=>sSub(false)} uid={uid} u={uData} verif={verifMail}/>}{showOnboarding&&<Onboarding u={uData} onDone={doneOnboarding} mods={aMods}/>}{!showOnboarding&&<FinEssai K={K} uid={uid} essai={essai} abonne={abonne} reussites={reussites} pret={cfgEssai.charge} onSub={()=>sSub(true)}/>}<AutoLogoutBanner warning={uaWarn} mob={mob}/></div>;
+  const W=(ch,hideNav)=><div className={K.motif?"ec-fond":undefined} style={{minHeight:"100vh",background:K.motif?"transparent":K.bg,fontFamily:"'Outfit',sans-serif"}}><style>{mCss(K)}</style>{!hideNav&&<Nav u={uData} vue={vue} sV={v=>{sV(v);sM(null);sExam(null);}} ok={abonne} essai={!abonne&&essai.enCours?essai.joursRestants:null} onSub={()=>sSub(true)} onOut={onOut} live={live.on} uid={uid}/>}<main className="mp" style={{maxWidth:1060,margin:"0 auto",padding:hideNav?"14px":undefined,paddingBottom:hideNav?20:(mob?80:20)}}>{ch}</main>{sub&&<SubM onClose={()=>sSub(false)} uid={uid} u={uData} verif={verifMail}/>}{showOnboarding&&<Onboarding u={uData} onDone={doneOnboarding} mods={aMods}/>}{!showOnboarding&&<FinEssai K={K} uid={uid} essai={essai} abonne={abonne} reussites={reussites} pret={cfgEssai.charge} onSub={()=>sSub(true)}/>}<AutoLogoutBanner warning={uaWarn} mob={mob}/></div>;
   if(quiz)return W(<QZ mod={quiz} onDone={async(s,t)=>{await save(quiz.id,s,t);sQ(null);sM(null);sV("res");}} onBack={()=>sQ(null)}/>);
   if(openQuiz)return W(<OpenQuiz mod={openQuiz} uid={uid} uNom={uData.nom} onDone={()=>{sOpenQuiz(null);sM(null);sV("res");}} onBack={()=>sOpenQuiz(null)}/>,true);
   if(exam)return W(<ExamenFinal K={K} mob={mob} db={db} uid={uid} id={exam} ancien={sc[EXAMENS[exam].cle]} onRetour={()=>sExam(null)}/>);
@@ -3079,18 +3089,18 @@ function UA({uid,onOut}){
     {vue==="home"&&uData.abonnement==="demande"&&uData.activationCode&&!uData.codeValide&&<CodePret K={K} mob={mob} code={uData.activationCode} duree={DUR.find(d=>d.id===uData.dureeId)?.l} expiration={uData.dateExpiration?fD(uData.dateExpiration):null}
       onActiver={async()=>{const r=await activerCode(uid,uData.activationCode);if(r&&r.ok)window.location.reload();return r;}}/>}
     {vue==="home"&&<BandeauVerifMail K={K} mob={mob} v={verifMail}/>}
-    {vue==="home"&&<BandeauEssai K={K} mob={mob} essai={essai} abonne={abonne} reussites={reussites} onSub={()=>sSub(true)}/>}
     {vue==="home"&&estObs&&<button onClick={()=>sV("tdb")} className="bt" style={{width:"100%",display:"flex",alignItems:"center",gap:12,textAlign:"left",background:"linear-gradient(135deg,#011B33,#1E4FA3)",color:"#fff",border:"none",borderRadius:16,padding:"14px 16px",marginBottom:14,cursor:"pointer",fontFamily:"'Outfit',sans-serif"}}>
       <i className="ti ti-chart-dots" style={{fontSize:26,flexShrink:0}}/><span style={{flex:1}}><span style={{display:"block",fontWeight:800,fontSize:15}}>Tableau de bord Éco-Campus</span><span style={{display:"block",fontSize:13,opacity:.85}}>Accès en lecture seule accordé par l'administration</span></span><i className="ti ti-chevron-right" style={{fontSize:20}}/></button>}
     {vue==="tdb"&&(estObs?<TableauLecture K={K} mob={mob}/>:<div style={{textAlign:"center",color:K.t3,padding:30}}>Votre compte n'a pas accès au tableau de bord.</div>)}
-    {vue==="home"&&<CarteParrainage K={K} mob={mob} uid={uid} gagnes={uData.parrainageGagnes||0} cfg={cfgEssai} onVoir={()=>sV("filleuls")}/>}
     {vue==="filleuls"&&<MesFilleuls K={K} mob={mob} uid={uid} cfg={cfgEssai}/>}
-    {vue==="home"&&<Home u={uData} pr={pr} sc={sc} gp={gp} nd={nd} nTot={nTotN1} ok={ok} mods={aMods} vids={vids} onOpen={ouvrirModule} onSub={()=>sSub(true)} onVid={()=>sV("videos")} onPres={()=>sV("pres")} onStages={()=>sV("stages")} onEf={()=>sV("ef")} onFisc={()=>sV("fisc")} onFin={()=>sV("fin")} onJrn={()=>sV("jrn")} onCpt={()=>sV("cpt")} onAudio={()=>sV("audio")} live={live} presCount={allPres.filter(estPublie).length} uid={uid} onGo={sV}/>}
+    {vue==="home"&&<Home u={uData} pr={pr} sc={sc} gp={gp} nd={nd} nTot={nTotN1} ok={ok} mods={aMods} vids={vids} onOpen={ouvrirModule} onSub={()=>sSub(true)} onVid={()=>sV("videos")} onPres={()=>sV("pres")} onStages={()=>sV("stages")} onEf={()=>sV("ef")} onFisc={()=>sV("fisc")} onFin={()=>sV("fin")} onJrn={()=>sV("jrn")} onCpt={()=>sV("cpt")} onAudio={()=>sV("audio")} live={live} presCount={allPres.filter(estPublie).length} uid={uid} onGo={sV} onExam={sExam} reussites={reussites}
+      apresBanniere={<BandeauEssai K={K} mob={mob} essai={essai} abonne={abonne} reussites={reussites} onSub={()=>sSub(true)}/>}
+      parrainage={<CarteParrainage K={K} mob={mob} uid={uid} gagnes={uData.parrainageGagnes||0} cfg={cfgEssai} onVoir={()=>sV("filleuls")}/>}/>}
     {vue==="videos"&&<VidsPage ok={ok} onSub={()=>sSub(true)} vids={vids} live={live}/>}
     {vue==="pres"&&<PresPage ok={ok} onSub={()=>sSub(true)} pres={allPres.filter(estPublie)}/>
     }{vue==="stages"&&<StagePage stages={allStages} plats={allPlats} ok={ok}/>
     }{vue==="services"&&<ServicesPage user={uData}/>}
-    {vue==="form"&&<MesFormations K={K} mob={mob} user={uData} mods={aMods} ok={ok} onGo={sV} onExam={sExam} onSub={()=>sSub(true)} onRaz={async id=>{const ch=champsRemiseAZero(id,uData);if(ch.length)await updateDoc(doc(db,"users",uid),Object.fromEntries(ch.map(c=>[c,deleteField()])));nettoyerAppareil(id,uid);}}/>}
+    {vue==="form"&&<MesFormations K={K} mob={mob} db={db} user={uData} mods={aMods} ok={ok} onGo={sV} onExam={sExam} onSub={()=>sSub(true)} onRaz={async id=>{const ch=champsRemiseAZero(id,uData);if(ch.length)await updateDoc(doc(db,"users",uid),Object.fromEntries(ch.map(c=>[c,deleteField()])));nettoyerAppareil(id,uid);}}/>}
     {vue==="mods"&&<SyscohadaN1 K={K} mob={mob} db={db} uid={uid} scores={sc} progress={pr} ok={ok} onSub={()=>sSub(true)} onGo={sV} onExo={k=>{sExoCpt(k);sV("cpt");window.scrollTo({top:0});}}
       apres={aMods.length>0&&<div style={{marginTop:18}}><ModulesCours mods={aMods} pr={pr} sc={sc} ok={ok} vids={vids} onOpen={ouvrirModule} uid={uid} onSub={()=>sSub(true)} complement/></div>}/>}
     {vue==="res"&&<MesResultats pr={pr} sc={sc} gp={gp} nd={nd} nTot={nTotN1} ok={ok} abonne={abonne} mods={aMods} u={uData} uid={uid} onSub={()=>sSub(true)} onGo={sV} verif={verifMail}/>}
@@ -3735,7 +3745,7 @@ function Nav({u,vue,sV,ok,essai,onSub,onOut,live,uid}){
       </button>
       <div onClick={()=>sV("param")} title="Paramètres" style={{display:"flex",alignItems:"center",gap:7,padding:"4px 9px 4px 5px",background:K.c2,border:`1px solid ${K.b1}`,borderRadius:99,cursor:"pointer"}} className="bt">
         <div style={{width:26,height:26,borderRadius:"50%",background:`linear-gradient(135deg,${K.emD},${K.em})`,display:"flex",alignItems:"center",justifyContent:"center",color:"#FFFFFF",fontWeight:800,fontSize:12}}>{(u.nom||"U")[0].toUpperCase()}</div>
-        <span style={{color:K.t2,fontSize:13,fontWeight:600}}>{(u.nom||"").split(" ")[0]}</span>
+        <span style={{color:K.t2,fontSize:13,fontWeight:600}}>{prenom(u.nom)}</span>
         <i className="ti ti-settings" style={{fontSize:14,color:K.t3}}/>
       </div>
     </div>
@@ -3743,8 +3753,12 @@ function Nav({u,vue,sV,ok,essai,onSub,onOut,live,uid}){
   </nav>;
 }
 
-function Home({u,pr,sc,gp,nd,nTot=12,ok,mods,vids,onOpen,onSub,onVid,onPres,onStages,onEf,onFisc,onFin,onJrn,onCpt,onAudio,live,presCount=0,uid,onGo}){
+function Home({u,pr,sc,gp,nd,nTot=12,ok,mods,vids,onOpen,onSub,onVid,onPres,onStages,onEf,onFisc,onFin,onJrn,onCpt,onAudio,live,presCount=0,uid,onGo,onExam,reussites=0,apresBanniere,parrainage}){
   const K=useK();const{mob}=useW();const jr=jR(u.dateExpiration);
+  // Parcours mis en avant et sa prochaine étape (même règle que les cartes de « Mes formations »)
+  const enCours=useMemo(()=>parcoursEnCours(mods,u),[mods,u]);
+  const comm=useCompteurs(db),nComm=compteursFrais(comm)?comm.apprenants:null;
+  const reprendre=()=>{const s=enCours.etape;if(s.go==="exam"){if(onExam&&(enCours.f.id==="SYS-N1"||enCours.f.id==="SYS-N2"))onExam(enCours.f.id);else aller(s.v);return;}demanderOuverture(s.cle);aller(s.go);};
   const{tid}=useContext(Ctx);
   const[showCode,sShowCode]=useState(false);
   const rHc=useRef();
@@ -3768,7 +3782,7 @@ function Home({u,pr,sc,gp,nd,nTot=12,ok,mods,vids,onOpen,onSub,onVid,onPres,onSt
   // Raccourcis : le menu donne accès à tout le reste (src/nav/navigation.js)
   const aller=v=>onGo&&onGo(v);
   const features=[
-    {key:"parcours",ico:"certificate",label:"Mes formations",desc:"14 parcours certifiants : SYSCOHADA N1 et N2, Documents commerciaux, Fiscalité, Finance, Banque, SYCEBNL, IFRS, Administration des entreprises, Droit du travail, Éthique, Code minier, Éducation financière, Anglais (phrasal verbs)",action:()=>aller("form")},
+    {key:"parcours",ico:"certificate",label:"Mes formations",desc:`${PARCOURS.length} parcours certifiants : ${PARCOURS.map(p=>p.court).join(", ")}`,action:()=>aller("form")},
     {key:"modules",ico:"tools",label:"Outils pratiques",desc:"Atelier États financiers et Guide des comptes SYSCOHADA",action:()=>aller("ef")},
     {key:"audio",ico:"headphones",label:"Écouter les cours",desc:"Leçons en audio, à écouter partout",action:()=>aller("audio")},
     {key:"res",ico:"trophy",label:"Mes résultats",desc:"Scores de tous vos QCM, badges et attestations",action:()=>aller("res")},
@@ -3798,22 +3812,28 @@ function Home({u,pr,sc,gp,nd,nTot=12,ok,mods,vids,onOpen,onSub,onVid,onPres,onSt
       {mob&&<div style={{position:"absolute",top:18,right:18,opacity:.13,fontSize:84,lineHeight:1,pointerEvents:"none"}}><i className="ti ti-school"/></div>}
       <div style={{position:"relative",display:"flex",gap:18,alignItems:"center",justifyContent:"space-between",flexWrap:mob?"wrap":"nowrap"}}>
         <div style={{flex:1,minWidth:0}}>
-          <div style={{display:"inline-flex",alignItems:"center",gap:6,fontSize:12,fontWeight:700,letterSpacing:.4,textTransform:"uppercase",background:"rgba(255,255,255,.14)",border:"1px solid rgba(255,255,255,.22)",borderRadius:99,padding:"5px 11px",marginBottom:12}}><i className="ti ti-sparkles" style={{fontSize:14}}/>Tableau de bord</div>
-          <div style={{fontFamily:"'Fraunces',serif",fontSize:mob?27:34,fontWeight:800,marginBottom:6,letterSpacing:"-.4px",lineHeight:1.15}}>Bonjour, {(u.nom||"").split(" ")[0]} 👋</div>
-          <div style={{fontSize:mob?15:16,color:"rgba(255,255,255,.86)",marginBottom:18,lineHeight:1.55,maxWidth:520}}>{!ok?"Abonnez-vous pour accéder à tous les cours.":nd===0?"Commencez votre parcours de formation dès aujourd'hui.":`${nd} module${nd>1?"s":""} SYSCOHADA sur ${nTot} réussi${nd>1?"s":""}. Continuez sur votre lancée !`}</div>
+          <div style={{display:"inline-flex",alignItems:"center",gap:6,fontSize:12,fontWeight:700,letterSpacing:.4,textTransform:"uppercase",background:"rgba(255,255,255,.14)",border:"1px solid rgba(255,255,255,.22)",borderRadius:99,padding:"5px 11px",marginBottom:12,maxWidth:"100%"}}><i className={`ti ti-${enCours.f.ico}`} style={{fontSize:14}}/><span style={{overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{enCours.commence?"Parcours en cours":"Parcours conseillé"} · {enCours.p.court}</span></div>
+          <div style={{fontFamily:"'Fraunces',serif",fontSize:mob?27:34,fontWeight:800,marginBottom:6,letterSpacing:"-.4px",lineHeight:1.15}}>Bonjour{prenom(u.nom)?`, ${prenom(u.nom)}`:""} 👋</div>
+          <div style={{fontSize:mob?15:16,color:"rgba(255,255,255,.86)",marginBottom:16,lineHeight:1.55,maxWidth:520}}>{!ok?"Abonnez-vous pour accéder à tous les cours.":enCours.etape.sous?<>Prochaine étape : <b style={{color:"#fff"}}>{enCours.etape.sous}</b></>:<>Prochaine étape : <b style={{color:"#fff"}}>{enCours.etape.court||enCours.etape.lib}</b></>}</div>
           <div style={{display:"flex",gap:8,flexWrap:"wrap",marginBottom:18}}>
-            {[[`${nd}/${nTot}`,"Modules SYSCOHADA","book-2"],[`${gp}%`,"Progression","trending-up"],[`${PARCOURS.length}`,"Parcours certifiants","certificate"]].map(([v,l,ic])=><div key={l} style={{background:"rgba(255,255,255,.13)",backdropFilter:"blur(8px)",borderRadius:14,padding:"10px 14px",border:"1px solid rgba(255,255,255,.2)",minWidth:mob?0:96,flex:mob?1:"0 0 auto"}}>
+            {[mob&&[`${enCours.pct} %`,"du parcours","route"],
+              [`${reussites}`,reussites>1?"évaluations réussies":"évaluation réussie","circle-check"],
+              nComm!=null?[nComm.toLocaleString("fr-FR"),"apprenants avec vous","users-group"]:[`${PARCOURS.length}`,"parcours certifiants","certificate"]
+            ].filter(Boolean).map(([v,l,ic])=><div key={l} style={{background:"rgba(255,255,255,.13)",backdropFilter:"blur(8px)",borderRadius:14,padding:"10px 14px",border:"1px solid rgba(255,255,255,.2)",minWidth:mob?0:96,flex:mob?1:"0 0 auto"}}>
               <div style={{fontSize:mob?20:22,fontWeight:900,lineHeight:1.1}}>{v}</div>
-              <div style={{fontSize:12,color:"rgba(255,255,255,.78)",marginTop:3,display:"flex",alignItems:"center",gap:4}}><i className={`ti ti-${ic}`} style={{fontSize:13}}/>{l}</div>
+              <div style={{fontSize:12,color:"rgba(255,255,255,.78)",marginTop:3,display:"flex",alignItems:"center",gap:4}}><i className={`ti ti-${ic}`} style={{fontSize:13,flexShrink:0}}/>{l}</div>
             </div>)}
           </div>
-          <button onClick={ok?()=>aller("mods"):onSub} className="bt" style={{background:"#fff",color:"#0A2A5C",border:"none",borderRadius:12,padding:"12px 20px",fontSize:15,fontWeight:800,cursor:"pointer",fontFamily:"'Outfit',sans-serif",display:"inline-flex",alignItems:"center",gap:8,boxShadow:"0 6px 18px rgba(0,0,0,.18)"}}>
-            {ok?(nd===0?"Commencer":"Continuer mes cours"):LIB_ACCES}<i className="ti ti-arrow-right" style={{fontSize:17}}/>
+          <button onClick={ok?reprendre:onSub} className="bt" style={{background:"#fff",color:"#0A2A5C",border:"none",borderRadius:12,padding:"12px 20px",fontSize:15,fontWeight:800,cursor:"pointer",fontFamily:"'Outfit',sans-serif",display:"inline-flex",alignItems:"center",gap:8,boxShadow:"0 6px 18px rgba(0,0,0,.18)",maxWidth:"100%"}}>
+            <i className={`ti ti-${ok?enCours.etape.ico:"lock-open"}`} style={{fontSize:17,flexShrink:0}}/>{ok?(enCours.etape.court||enCours.etape.lib):LIB_ACCES}<i className="ti ti-arrow-right" style={{fontSize:17,flexShrink:0}}/>
           </button>
+          {ok&&<button onClick={()=>aller("form")} className="bt" style={{display:"block",background:"none",border:"none",color:"rgba(255,255,255,.8)",fontSize:13,fontWeight:700,cursor:"pointer",fontFamily:"'Outfit',sans-serif",padding:"10px 2px 0",textDecoration:"underline",textUnderlineOffset:3}}>Voir tous mes parcours</button>}
         </div>
-        {!mob&&<div style={{flexShrink:0,background:"rgba(255,255,255,.1)",borderRadius:"50%",padding:10,border:"1px solid rgba(255,255,255,.18)"}}><ProgressRing pct={gp} size={124} stroke={10} col="#fff" track="rgba(255,255,255,.18)" txt="#fff"/></div>}
+        {!mob&&<div style={{flexShrink:0,textAlign:"center"}}><div style={{background:"rgba(255,255,255,.1)",borderRadius:"50%",padding:10,border:"1px solid rgba(255,255,255,.18)"}}><ProgressRing pct={enCours.pct} size={124} stroke={10} col="#fff" track="rgba(255,255,255,.18)" txt="#fff"/></div><div style={{fontSize:12,color:"rgba(255,255,255,.78)",marginTop:8,fontWeight:700}}>{enCours.fait} / {enCours.n+1} étapes</div></div>}
       </div>
     </div>
+
+    {apresBanniere}
 
     {/* Bannière live */}
     {live.on&&<div onClick={onVid} className="hv" style={{background:`linear-gradient(135deg,${K.rdBg},${K.c2})`,border:`1px solid ${K.rdBd}`,borderRadius:13,padding:"13px 16px",marginBottom:14,cursor:"pointer",display:"flex",alignItems:"center",gap:12}}><div style={{width:42,height:42,borderRadius:12,background:K.rdBg,border:`1px solid ${K.rdBd}`,display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0}}><i className="ti ti-broadcast" style={{fontSize:20,color:K.rd,animation:"blink 1.5s ease-in-out infinite"}}/></div><div style={{flex:1}}><div style={{fontWeight:700,fontSize:14,color:K.t1,marginBottom:1}}>{live.titre||"Cours en direct"}</div><div style={{fontSize:12,color:K.t3}}>En cours maintenant · Rejoindre</div></div><Btn ch="▶ Rejoindre" v="r" sm sx={{flexShrink:0}}/></div>}
@@ -3821,6 +3841,7 @@ function Home({u,pr,sc,gp,nd,nTot=12,ok,mods,vids,onOpen,onSub,onVid,onPres,onSt
     {/* Recommandations personnalisées */}
     <Banniere K={K} mob={mob} db={db} uid={uid} user={u} onGo={v=>v==="acces"?onSub&&onSub():v==="fisc"?onFisc&&onFisc():v==="ef"?onEf&&onEf():v==="videos"?onVid&&onVid():v==="pres"?onPres&&onPres():onGo&&onGo(v)}/>
     <PourVous K={K} mob={mob} u={u} mods={mods} pr={pr} sc={sc} ok={ok} onOpen={onOpen} onSub={onSub} onEf={onEf} onFisc={onFisc} onGo={onGo}/>
+    {parrainage}
     {/* Cartes fonctionnalités */}
     <div style={{marginBottom:22}}>
       <div className="h-sec" style={{color:K.t1,marginBottom:12}}>Accès rapide</div>
@@ -5052,7 +5073,7 @@ function AA({onOut}){
       {c.status!=="rejected"&&<button onClick={()=>{const r=window.prompt("Motif du rejet (visible par le formateur) :");if(r!==null)rejectContent(type,c.id,r);}} className="bt" style={b(K.er,K.erBg,K.erBd)}><i className="ti ti-x" style={{fontSize:13}}/>Rejeter</button>}
     </div>;
   };
-  return <div style={{minHeight:"100vh",background:K.bg,fontFamily:"'Outfit',sans-serif"}}>
+  return <div className={K.motif?"ec-fond":undefined} style={{minHeight:"100vh",background:K.motif?"transparent":K.bg,fontFamily:"'Outfit',sans-serif"}}>
     <style>{mCss(K)}</style>
     <AutoLogoutBanner warning={aaWarn} mob={mob}/>
     <StaffNav role="admin" nom="Administrateur" onOut={onOut} tabs={ADMIN_TABS} active={gAdmin} onTab={allerGroupeA} onProfil={()=>sT("param")}
@@ -5153,7 +5174,7 @@ function AA({onOut}){
         return <div style={{animation:"fadeIn .35s ease"}}>
           <StaffHero role="admin" label="Administration" title="Tableau de bord"
             sub={`${nD} demande${nD>1?"s":""} d'accès en attente · ${nMsgNonLus} message${nMsgNonLus>1?"s":""} non lu${nMsgNonLus>1?"s":""} · ${modsAttente+presAttente+docsAttente+vidsAttente} contenu${modsAttente+presAttente+docsAttente+vidsAttente>1?"s":""} à valider`}
-            stats={[[`${users.length}`,"Inscrits","users",()=>sT("t")],[`${nD}`,"Demandes d'accès","clock",()=>sT("d")],[`${nA}`,"Actifs","circle-check",()=>sT("a")],[`${mods.filter(m=>m.on!==false).length}`,"Modules","book-2",()=>sT("m")]]}/>
+            stats={[[`${users.length}`,"Inscrits","users",()=>sT("t")],[`${nD}`,"Demandes d'accès","clock",()=>sT("d")],[`${nA}`,"Actifs","circle-check",()=>sT("a")],[`${mods.filter(m=>m.on!==false).length}`,"Modules formateurs","book-2",()=>sT("m")]]}/>
 
           {/* Une carte par rubrique du menu : écrans et compteurs (en rouge : à traiter) */}
           {(()=>{const T_=Object.fromEntries(dashTiles.map(t=>[t.k,t]));return <div style={{display:"grid",gridTemplateColumns:mob?"1fr":"repeat(auto-fill,minmax(250px,1fr))",gap:10,marginBottom:26}}>

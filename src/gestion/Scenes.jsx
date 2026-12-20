@@ -1,4 +1,5 @@
 import React from"react";
+import{Fond}from"../ethique/Decor";
 import{Perso,Bulle,ENCRE}from"../ethique/Caricature";
 
 // ══════════════════ CARICATURES ANIMÉES : ADMINISTRATION DES ENTREPRISES ══════════════════
@@ -13,7 +14,6 @@ const mix=(a,b,p)=>a+(b-a)*p;
 // Apparition douce : fondu et léger glissement vers le haut (plus de rebond)
 const Pop=({t,a,children,x=0,y=0})=>{const p=eo(L(t,a,a+0.7));return p<=0?null:<g transform={`translate(${x} ${y+(1-p)*6})`} opacity={p}>{children}</g>;};
 const Fade=({t,a,b=a+0.5,children})=>{const o=L(t,a,b);return o<=0?null:<g opacity={o}>{children}</g>;};
-const Fond=({ciel="#E0F2FE",sol="#D6D3D1",h=170})=><><rect width={320} height={200} fill={ciel}/><rect y={h} width={320} height={200-h} fill={sol}/></>;
 
 // ── Personnages ──
 const Lisanga=p=><Perso peau={2} haut="#0E7490" foulard="#F59E0B" {...p}/>;

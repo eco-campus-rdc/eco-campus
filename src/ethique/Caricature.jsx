@@ -1,6 +1,7 @@
 import React from"react";
 import{Perso,PEAUX,ENCRE,VieContext,geste}from"./Perso";
 import{Bulle,Bureau,Enveloppe,Billets}from"./Decor";
+import{Lumiere,STYLE_VIGNETTE,Agrandissable}from"./Rendu";
 import{SCENES_FRAUDE}from"../fraude/Scenes";
 import{SCENES_RECOUVREMENT}from"../recouvrement/Scenes";
 import{SCENES_PAIE}from"../paie/Scenes";
@@ -115,8 +116,8 @@ export function Caricature({K,scene,legende}){
   const S=SCENES[scene]||SCENES_FRAUDE[scene]||SCENES_RECOUVREMENT[scene]||SCENES_PAIE[scene]; // Éthique, Fraude et corruption, Recouvrement, puis Paie
   if(!S)return null;
   return <figure style={{margin:0}}>
-    <svg viewBox="0 0 320 200" width="100%" role="img" aria-label={`Caricature : ${legende||scene}`} style={{display:"block",maxWidth:560,margin:"0 auto",borderRadius:14,border:`2px solid ${ENCRE}`,fontFamily:"'Outfit',sans-serif"}}><S/></svg>
-    {legende&&<figcaption style={{textAlign:"center",fontSize:13.5,color:K.t2,fontStyle:"italic",lineHeight:1.5,marginTop:8,maxWidth:560,marginLeft:"auto",marginRight:"auto"}}><T t={legende}/></figcaption>}
+    <Agrandissable titre="la caricature"><svg viewBox="0 0 320 200" width="100%" role="img" aria-label={`Caricature : ${legende||scene}`} style={STYLE_VIGNETTE}><S/><Lumiere/></svg></Agrandissable>
+    {legende&&<figcaption style={{textAlign:"center",fontSize:13.5,color:K.t2,fontStyle:"italic",lineHeight:1.5,marginTop:12,maxWidth:560,marginLeft:"auto",marginRight:"auto"}}><T t={legende}/></figcaption>}
   </figure>;
 }
 export const SCENES_CARICATURES=Object.keys(SCENES);
