@@ -1,10 +1,11 @@
 // ══════════════════ ANGLAIS PROFESSIONNEL POUR LA FINANCE : MODULES DU PARCOURS ══════════════════
 // Nouveau parcours (identifiant prévu : APF) pour les comptables, contrôleurs et agents de banque qui travaillent
-// avec une maison mère, un auditeur ou une banque anglophone. Plan prévu en 6 modules :
+// avec une maison mère, un auditeur ou une banque anglophone. Plan prévu en 7 modules :
 //   APF1 vocabulaire comptable et correspondance SYSCOHADA · APF2 lire des états financiers en anglais ·
-//   APF3 anglais bancaire (KYC, AML, compliance, crédit documentaire) · APF4 écrits professionnels (e-mails, rapports) ·
-//   APF5 audit et contrôle interne (findings, recommandations) · APF6 carrière (CV et entretien en anglais).
-// APF1 et APF2 sont rédigés. Le parcours n'est pas encore branché dans l'application (App.jsx, MesFormations, regles.js,
+//   APF3 cas pratique ZAO IMMO SARL (états financiers présentés en anglais) ·
+//   APF4 anglais bancaire (KYC, AML, compliance, crédit documentaire) · APF5 écrits professionnels (e-mails, rapports) ·
+//   APF6 audit et contrôle interne (findings, recommandations) · APF7 carrière (CV et entretien en anglais).
+// APF1, APF2 et APF3 sont rédigés. Le parcours n'est pas encore branché dans l'application (App.jsx, MesFormations, regles.js,
 // examens.js, Tuiles, lecture audio) : on le branchera quand plusieurs modules seront prêts et relus.
 // Format : celui des parcours à modules (src/parcours/ParcoursModules.jsx) ; le jeu des paires vient du parcours
 // d'anglais (src/anglais/Lecon.jsx, kind « memoire ») et le journal de SYSCOHADA N1 (src/syscohada/Journal.jsx).
@@ -12,7 +13,8 @@
 // src/anglaisfin/anglaisfin.test.js. Il n'existe pas de traduction anglaise unique du plan : les termes retenus sont ceux
 // de l'usage international (Cadre conceptuel de l'IASB, IFRS, pratique britannique et américaine).
 // Entreprise fil rouge fictive : Lisanga Distribution SARL (Kinshasa), filiale d'un groupe dont le siège est à
-// Johannesburg. Aucune personne ni société réelle n'est visée.
+// Johannesburg ; APF3 reprend la société fictive ZAO IMMO SARL des cas de l'application. Aucune personne ni société
+// réelle n'est visée.
 
 const VERT = "#0F766E";
 
@@ -341,14 +343,219 @@ const APF2 = {
   ],
 };
 
-export const MODULES_ANGLAIS_FIN = [APF1, APF2];
+// ─────────────────────────────── APF3 · CAS PRATIQUE ZAO IMMO SARL ───────────────────────────────
+// Monographie de l'atelier « Tenue comptable » (src/journal/zao.js) et de l'outil États financiers (cas « zao-immo »),
+// présentée en anglais. Tous les montants sont ceux du corrigé de l'application (corrigeComplet) : le test
+// src/anglaisfin/anglaisfin.test.js les recalcule et les compare ligne par ligne.
+const APF3 = {
+  id: "APF3",
+  titre: "Cas pratique : les états financiers de ZAO IMMO SARL présentés en anglais",
+  court: "Cas ZAO IMMO",
+  ico: "building-skyscraper",
+  col: VERT,
+  duree: "60 min",
+  libre: false,
+  resume: "La monographie ZAO IMMO SARL (exercice 2021), du bilan au tableau des flux de trésorerie, présentée en anglais à un investisseur : les écritures de clôture en dollars, les quatre points qu'il va relever et le commentaire de gestion.",
+  objectifs: [
+    "Présenter en anglais le bilan, le compte de résultat et le tableau des flux de trésorerie d'une société congolaise tenue en SYSCOHADA, en gardant les références (AD à DZ, TA à XI, ZA à ZH).",
+    "Expliquer en anglais les écarts avec les IFRS : écart de conversion-actif, provision pour perte de change, avances sur immobilisations, plus-value de cession hors activités ordinaires.",
+    "Rédiger le commentaire de gestion d'un exercice à partir des ratios : marges, liquidité, délai clients, trésorerie nette.",
+  ],
+  blocs: [
+    { type: "essentiel", texte: "Présenter des comptes SYSCOHADA en anglais, ce n'est pas les refaire : on **traduit les intitulés**, on **garde les références** (AD à DZ, TA à XI, ZA à ZH) pour que l'auditeur retrouve chaque ligne dans les comptes statutaires, et on **explique les écarts** avec les IFRS. Chez ZAO IMMO, quatre écarts reviennent : l'**unrealised exchange loss** inscrite à l'actif (écart de conversion, 4784), que les IFRS passent directement en résultat (IAS 21) ; la **provision for exchange losses** (194) qui la couvre ; les **down payments on property, plant and equipment** (avances et acomptes, 252) versés pour le nouveau siège ; et la **gain on disposal** du véhicule, hors activités ordinaires (HAO) en SYSCOHADA, mais dans l'**operating profit** du groupe. Trois réflexes : **1)** l'en-tête dit tout : nom, état, date, unité (« as at 31 December 2021 », « in CDF ») ; **2)** chaque sous-total se vérifie par une addition ; **3)** un chiffre surprenant appelle une phrase d'explication dans le **management commentary**." },
+    { type: "texte", p: [
+      "**ZAO IMMO SARL** (société fictive) loue des bureaux, des appartements et des chambres à la nuitée dans la commune de la Gombe, à Kinshasa. En 2021, elle lance la construction d'un nouveau siège de cinq niveaux avec l'entreprise COGECO, financée en partie par un **emprunt Rawbank de 100 000 $**. Vous avez passé ses 35 écritures dans l'atelier « Tenue comptable » et établi ses états financiers dans l'outil « États financiers » (Monographie ZAO IMMO SARL).",
+      "Un investisseur étranger demande ces comptes **en anglais**. Les montants sont en **francs congolais (CDF)**, pour l'exercice clos le **31 décembre 2021** : opérations converties à 2 000 FC pour 1 $, emprunt actualisé au cours de clôture de 2 350 FC.",
+    ] },
+    { type: "schema", kind: "tableau", titre: "La fiche d'identité en anglais (company profile)", entetes: ["Rubrique", "En anglais", "ZAO IMMO SARL"], lignes: [
+      ["Forme juridique", "Legal form", "SARL : **private limited company** (Acte uniforme OHADA sur les sociétés commerciales)"],
+      ["Activité", "Principal activity", "**Property development and letting** : offices, flats and short stays"],
+      ["Siège", "Registered office", "Gombe, Kinshasa, Democratic Republic of the Congo"],
+      ["Centre des impôts", "Tax office", "DGE : **Large Taxpayers Directorate**"],
+      ["TVA", "VAT registration", "**VAT-registered**, standard rate 16 %"],
+      ["Monnaie de tenue", "Functional currency", "Congolese franc (**CDF**)"],
+      ["Exercice", "Financial year", "**Year ended 31 December 2021** (12 months)"],
+      ["Référentiel", "Accounting framework", "**SYSCOHADA revised**, normal system (AUDCIF 2017)"],
+    ] },
+    { type: "schema", kind: "tableau", titre: "Les opérations clés de 2021, dites en anglais", entetes: ["Opération chez ZAO", "En anglais", "Compte SYSCOHADA"], lignes: [
+      ["Autorisation de construire le nouveau siège, payée 3 000 $", "Building permit capitalised in **buildings under construction**", "2391"],
+      ["Acomptes versés à COGECO (1 930 $ et 75 000 $)", "**Down payments on property, plant and equipment**", "252"],
+      ["Emprunt Rawbank de 100 000 $ sur 5 ans à 6,5 %", "**Bank loan in USD**, five years at 6.5 %", "1621"],
+      ["Caution de 20 000 $ reçue de Total RDC", "**Security deposit received** from a tenant", "165"],
+      ["Vente d'un véhicule de liaison pour 4 500 $", "**Disposal** of a company car (proceeds and carrying amount)", "822 et 812"],
+      ["Achat de deux Mazda, TVA non récupérable", "Purchase of two cars; **VAT not recoverable** on passenger cars", "24510"],
+      ["Créance de 2020 dépréciée à 100 %, finalement payée", "**Reversal of impairment** on a receivable recovered", "7594"],
+      ["Litige avec un ancien employé", "**Provision for litigation**", "1911"],
+      ["Assurance payée pour un an le 28/06", "**Prepaid expenses** (six months relate to 2022)", "476"],
+    ] },
+    { type: "schema", kind: "journal", titre: "Les écritures de clôture en dollars et la cession du véhicule, lues en anglais", ecritures: [
+      { date: "31/12", libelle: "1 $ = 2 350 FC : l'emprunt de 100 000 $ passe de 200 000 000 à 235 000 000 FC. En anglais : retranslation of a foreign currency loan at the closing rate", lignes: [
+        { c: "4784", l: "Écart de conversion-actif (Unrealised exchange loss)", d: 35000000 },
+        { c: "1621", l: "Emprunt bancaire en dollars (Bank loan in USD)", cr: 35000000 }] },
+      { date: "31/12", libelle: "La perte latente est couverte par une provision. En anglais : provision for exchange losses", lignes: [
+        { c: "6971", l: "Dotations aux provisions financières (Financial provision expense)", d: 35000000 },
+        { c: "194", l: "Provisions pour pertes de change (Provision for exchange losses)", cr: 35000000 }] },
+      { date: "31/12", libelle: "Intérêts courus du 15/06 au 31/12 : 100 000 $ × 6,5 % × 6,5/12 × 2 350 FC. En anglais : accrued interest", lignes: [
+        { c: "6712", l: "Intérêts des emprunts (Interest expense)", d: 8273958 },
+        { c: "1662", l: "Intérêts courus sur emprunts (Accrued interest)", cr: 8273958 }] },
+      { date: "10/06", libelle: "Véhicule acquis 9 000 $ en 2018, vendu 4 500 $ par banque. En anglais : depreciation to date, derecognition and disposal", lignes: [
+        { c: "6813", l: "Dotations aux amortissements (Depreciation expense)", d: 1600000 },
+        { c: "2845", l: "Amortissements du matériel de transport (Accumulated depreciation)", cr: 1600000 },
+        { c: "2845", l: "Amortissements du matériel de transport (Accumulated depreciation, derecognised)", d: 10800000 },
+        { c: "812", l: "Valeur comptable des cessions (Carrying amount of the car sold)", d: 7200000 },
+        { c: "24510", l: "Véhicules de liaison (Company cars, at cost)", cr: 18000000 },
+        { c: "521", l: "Banques (Cash at bank)", d: 9000000 },
+        { c: "822", l: "Produits des cessions (Proceeds from disposal)", cr: 9000000 }] },
+    ] },
+    { type: "schema", kind: "tableau", titre: "Balance sheet as at 31 December 2021 (CDF)", entetes: ["Balance sheet", "REF SYSCOHADA", "CDF"], lignes: [
+      ["Intangible assets (concessions, licences, software, development costs)", "AD", "56 268 784 366"],
+      ["Property, plant and equipment", "AI", "7 357 804 574"],
+      ["Down payments on property, plant and equipment", "AP", "132 637 931"],
+      ["Financial assets (investments, loans)", "AQ", "1 156 722 939"],
+      ["**Total non-current assets**", "**AZ**", "**64 915 949 810**"],
+      ["Trade receivables", "BI", "198 446 000"],
+      ["Other receivables", "BJ", "3 700 000"],
+      ["**Total current assets**", "**BK**", "**202 146 000**"],
+      ["Cash at bank and in hand", "BT", "48 132 372 728"],
+      ["Unrealised exchange losses (translation adjustment)", "BU", "35 000 000"],
+      ["**Total assets**", "**BZ**", "**113 285 468 538**"],
+      ["Share capital", "CA", "61 619 662 280"],
+      ["Legal reserve", "CF", "5 052 307 667"],
+      ["Retained earnings", "CH", "45 380 769 004"],
+      ["Profit for the year", "CJ", "184 971 995"],
+      ["**Total equity**", "**CP**", "**112 237 710 946**"],
+      ["Borrowings, deposits received and accrued interest", "DA", "283 273 958"],
+      ["Provisions for risks and charges", "DC", "40 000 000"],
+      ["**Total financial liabilities**", "**DD**", "**323 273 958**"],
+      ["Trade payables", "DJ", "39 564 000"],
+      ["Tax liabilities (income tax and VAT payable)", "DK", "117 519 634"],
+      ["Short-term provisions for risks", "DN", "567 400 000"],
+      ["**Total current liabilities**", "**DP**", "**724 483 634**"],
+      ["**Total equity and liabilities**", "**DZ**", "**113 285 468 538**"],
+    ] },
+    { type: "schema", kind: "tableau", titre: "Income statement for the year ended 31 December 2021 (CDF)", entetes: ["Income statement", "REF SYSCOHADA", "CDF"], lignes: [
+      ["**Revenue** (rents and short-stay services)", "**XB** (TC)", "**325 678 018**"],
+      ["Other operating income (insurance compensation, reversal of impairment)", "TH", "21 800 000"],
+      ["Other purchases (supplies, water, electricity)", "RE", "(4 906 897)"],
+      ["External services (repairs, insurance, advertising, training)", "RH", "(8 706 897)"],
+      ["Other expenses (donation, counterfeit notes)", "RJ", "(2 400 000)"],
+      ["**Value added** (no IFRS equivalent)", "**XC**", "**331 464 224**"],
+      ["Staff costs (none recorded in the case)", "RK", "-"],
+      ["**Gross operating profit**", "**XD**", "**331 464 224**"],
+      ["Depreciation and operating provisions", "RL", "(15 758 844)"],
+      ["**Operating profit**", "**XE**", "**315 705 380**"],
+      ["Interest on borrowings", "RM", "(8 273 958)"],
+      ["Provision for exchange losses", "RN", "(35 000 000)"],
+      ["**Net finance result**", "**XF**", "**(43 273 958)**"],
+      ["**Profit from ordinary activities before tax**", "**XG**", "**272 431 422**"],
+      ["Proceeds from disposal of the car", "TN", "9 000 000"],
+      ["Carrying amount of the car sold", "RO", "(7 200 000)"],
+      ["**Non-ordinary result (HAO)**", "**XH**", "**1 800 000**"],
+      ["Income tax (IBP)", "RS", "(89 259 427)"],
+      ["**Profit for the year**", "**XI**", "**184 971 995**"],
+    ] },
+    { type: "schema", kind: "tableau", titre: "Statement of cash flows for the year ended 31 December 2021 (CDF)", entetes: ["Statement of cash flows", "REF SYSCOHADA", "CDF"], lignes: [
+      ["Opening net cash at 1 January 2021", "ZA", "47 930 152 228"],
+      ["Funds from operations (CAFG)", "FA", "233 930 839"],
+      ["Increase in receivables", "FD", "(179 706 000)"],
+      ["Increase in current liabilities", "FE", "131 793 592"],
+      ["**Net cash from operating activities**", "**ZB**", "**186 018 431**"],
+      ["Purchase of property, plant and equipment, including down payments", "FG", "(226 797 931)"],
+      ["Loan to an employee", "FH", "(6 000 000)"],
+      ["Proceeds from disposal of the car", "FI", "9 000 000"],
+      ["**Net cash used in investing activities**", "**ZC**", "**(223 797 931)**"],
+      ["New borrowing (Rawbank loan and tenant deposit)", "FO", "240 000 000"],
+      ["**Net cash from financing activities**", "**ZF**", "**240 000 000**"],
+      ["**Net increase in cash**", "**ZG**", "**202 220 500**"],
+      ["**Closing net cash at 31 December 2021**", "**ZH**", "**48 132 372 728**"],
+    ] },
+    { type: "schema", kind: "cartes", titre: "Les quatre questions de l'investisseur", cartes: [
+      { ico: "currency-dollar", t: "« What is the CDF 35 million asset? »", d: "C'est l'**unrealised exchange loss** (4784) sur l'emprunt en dollars. Le SYSCOHADA l'inscrit à l'actif et la couvre par une **provision for exchange losses** (194) ; les IFRS (IAS 21) passent directement la perte en résultat. Le résultat est le même ; seul le bilan est plus gros de 35 millions en SYSCOHADA." },
+      { ico: "building-skyscraper", t: "« What are the down payments? »", d: "Les **down payments on property, plant and equipment** (252) : 132,6 millions versés à COGECO pour le nouveau siège. Ce sont des investissements, présentés dans les **investing activities** du TFT, pas des charges." },
+      { ico: "car", t: "« Why is the gain on the car outside operating profit? »", d: "En SYSCOHADA, la cession est **hors activités ordinaires** (XH : 9 000 000 − 7 200 000 = 1 800 000). Dans un format IFRS, ce gain va en **other operating income**, dans l'operating profit (voir le module 2)." },
+      { ico: "percentage", t: "« Why is the operating margin 97 %? »", d: "Le cas ne comptabilise **aucune charge de personnel** et seulement les amortissements des opérations décrites (hypothèse H8). Il faut le dire : un investisseur ne croira pas une marge de 96,9 % sans explication." },
+    ] },
+    { type: "schema", kind: "tableau", titre: "Les ratios de ZAO IMMO en 2021", entetes: ["Ratio", "Calcul", "Résultat"], lignes: [
+      ["Operating margin", "Operating profit ÷ revenue = 315,7 ÷ 325,7 millions", "96,9 %"],
+      ["Net margin", "Profit for the year ÷ revenue = 185,0 ÷ 325,7 millions", "56,8 %"],
+      ["Return on equity (ROE)", "Profit for the year ÷ total equity = 185,0 millions ÷ 112 238 millions", "0,16 %"],
+      ["Current ratio", "(Current assets + cash) ÷ current liabilities = 48 334,5 ÷ 724,5 millions", "66,7"],
+      ["Days sales outstanding (DSO)", "Trade receivables ÷ (revenue × 1,16) × 365 = 198,4 ÷ 377,8 millions × 365", "192 jours"],
+      ["Net cash", "Cash − borrowings = 48 132,4 − 283,3 millions", "47 849,1 millions"],
+      ["Effective tax rate", "Income tax ÷ profit before tax = 89,3 ÷ 274,2 millions", "32,5 %"],
+    ] },
+    { type: "schema", kind: "tableau", titre: "Le commentaire de gestion : lire et vérifier", entetes: ["Ce que vous écrivez", "Ce que cela veut dire", "Ce qu'il faut vérifier"], lignes: [
+      ["Revenue for the year ended 31 December 2021 amounted to CDF 325.7 million, generated entirely by rents and short stays.", "Le chiffre d'affaires 2021 s'élève à 325,7 millions de FC, uniquement des loyers et des nuitées.", "XB du compte de résultat."],
+      ["The net finance result was a loss of CDF 43.3 million, mainly the provision for the unrealised exchange loss on the USD loan.", "Le résultat financier est une perte de 43,3 millions, surtout la provision pour perte de change.", "RN 35 000 000 et RM 8 273 958."],
+      ["Profit for the year was CDF 185.0 million after an income tax charge of CDF 89.3 million.", "Le résultat net est de 185,0 millions après un impôt de 89,3 millions.", "XI et RS ; taux effectif de 32,5 % car les provisions sont réintégrées."],
+      ["The company invested CDF 232.8 million, mainly down payments on the new head office and two cars.", "La société a investi 232,8 millions, surtout des acomptes sur le nouveau siège et deux véhicules.", "FG + FH du TFT : 226 797 931 + 6 000 000."],
+      ["Trade receivables represent about 192 days of revenue and should be followed up.", "Les créances clients représentent environ 192 jours de chiffre d'affaires et doivent être relancées.", "Les factures du 11/11 encore impayées : LEDYA, CFAO, LINDACARD, le solde de TRACTAFRIC."],
+    ] },
+    { type: "schema", kind: "memoire", titre: "Entraînement : le jeu des paires", consigne: "Retournez deux cartes : un terme anglais du cas ZAO et son équivalent SYSCOHADA.", paires: [
+      ["Down payments on PP&E", "Avances et acomptes sur immobilisations (252)"],
+      ["Buildings under construction", "Bâtiments en cours (2391)"],
+      ["Unrealised exchange loss", "Écart de conversion-actif (4784)"],
+      ["Provision for exchange losses", "Provisions pour pertes de change (194)"],
+      ["Accrued interest", "Intérêts courus (1662)"],
+      ["Security deposit received", "Dépôts et cautionnements reçus (165)"],
+      ["Proceeds from disposal", "Produits des cessions d'immobilisations (822)"],
+      ["Taxable profit", "Résultat fiscal"],
+    ] },
+    { type: "schema", kind: "dilemme", titre: "Cas pratique : l'investisseur veut un bilan « IFRS-like »", situation: "L'analyste de l'investisseur écrit : « Your balance sheet shows an asset of CDF 35 million called translation adjustment and a provision of the same amount. Under IFRS neither would exist. Please explain or restate. » Les comptes statutaires de ZAO, certifiés en SYSCOHADA, ne peuvent pas être modifiés.", options: [
+      { l: "Répondre que le SYSCOHADA l'impose et ne rien changer", pour: "Fidèle aux comptes statutaires certifiés, aucun travail supplémentaire", contre: "L'investisseur compare ZAO à d'autres sociétés en IFRS : un bilan gonflé de 35 millions à l'actif et au passif, sans explication, nourrit la méfiance" },
+      { l: "Garder les comptes statutaires et joindre au reporting un rapprochement : actif et provision retirés, perte de change présentée en finance costs", pour: "Le résultat ne change pas (35 millions de charge dans les deux cas) ; l'investisseur obtient la présentation qu'il connaît et la preuve du lien avec les comptes certifiés", contre: "Deux présentations coexistent : il faut documenter le rapprochement et le refaire à chaque clôture" },
+      { l: "Supprimer l'écriture de l'écart de conversion dans la comptabilité", pour: "Le bilan ressemble tout de suite à un bilan IFRS", contre: "Faux : la dette en dollars serait sous-évaluée de 35 millions et les comptes ne seraient plus conformes au SYSCOHADA ; le commissaire aux comptes ne pourrait pas les certifier" },
+    ], question: "Quelle réponse envoyer, et quelle phrase en anglais l'accompagne ?", piste: "La deuxième option. Les comptes statutaires restent en SYSCOHADA ; le reporting à l'investisseur comporte une note de rapprochement. Une phrase suffit : « Under SYSCOHADA, the CDF 35 million unrealised exchange loss on the USD loan is shown as an asset and fully covered by a provision; under IFRS it would be recognised directly in finance costs, so profit for the year is unchanged and total assets would be CDF 35 million lower. »" },
+    { type: "pieges", puces: [
+      "Traduire « écart de conversion-actif » par **translation reserve** : la translation reserve est une réserve de consolidation (conversion des comptes d'une filiale) ; ici, il s'agit d'une **unrealised exchange loss** sur une dette en devises.",
+      "Mettre l'écart de conversion (4784) dans les flux de trésorerie : c'est une perte latente, **non cash** ; l'emprunt nouveau (FO) se lit hors de ces 35 millions.",
+      "Présenter les **down payments** (252) en charges ou en créances d'exploitation : ce sont des investissements, dans les **non-current assets** et les **investing activities**.",
+      "Oublier les **accrued interest** (1662) : 8 273 958 FC d'intérêts courus font partie de la dette, même s'ils ne sont pas encore payés.",
+      "Laisser l'en-tête sans date ni unité : « Balance sheet as at 31 December 2021, in CDF » ; « Income statement for the year ended 31 December 2021 ».",
+      "Publier une marge de 96,9 % sans l'expliquer : précisez que le cas ne comptabilise aucune charge de personnel.",
+    ] },
+    { type: "articles", refs: [
+      "Acte uniforme relatif au droit comptable et à l'information financière (AUDCIF, 2017) et SYSCOHADA révisé : états financiers du système normal (bilan AD à DZ, compte de résultat TA à XI, TFT ZA à ZH), écarts de conversion sur dettes en devises et provision pour perte de change.",
+      "IAS 21, The Effects of Changes in Foreign Exchange Rates : éléments monétaires convertis au cours de clôture (§ 23) et écarts de change comptabilisés en résultat (§ 28). IAS 16, Property, Plant and Equipment. IAS 7, Statement of Cash Flows.",
+      "Cas ZAO IMMO SARL d'Éco-Campus : atelier « Tenue comptable » (35 écritures, hypothèses H1 à H10) et outil « États financiers », Monographie ZAO IMMO SARL. Société et personnes fictives.",
+    ] },
+  ],
+  narration: [
+    "Troisième module : un cas complet. Nous reprenons ZAO IMMO SARL, la société immobilière de la Gombe dont vous avez passé les écritures, et nous présentons ses comptes 2021 en anglais à un investisseur.",
+    "Premier principe : on ne refait pas les comptes, on les traduit. Chaque ligne garde sa référence SYSCOHADA, de AD à DZ pour le bilan, de TA à XI pour le compte de résultat, de ZA à ZH pour le tableau des flux. L'auditeur retrouve ainsi chaque montant dans les comptes certifiés.",
+    "Le bilan totalise cent treize milliards deux cent quatre-vingt-cinq millions de francs. Le chiffre d'affaires, le revenue, atteint trois cent vingt-cinq millions sept cent mille francs, et le résultat net, le profit for the year, cent quatre-vingt-cinq millions.",
+    "L'investisseur posera quatre questions. Qu'est-ce que l'actif de trente-cinq millions ? C'est l'unrealised exchange loss sur l'emprunt en dollars, couverte par une provision. Que sont les down payments ? Les acomptes versés pour le nouveau siège. Pourquoi la plus-value du véhicule est-elle hors de l'operating profit ? Parce qu'elle est hors activités ordinaires en SYSCOHADA.",
+    "Quatrième question : pourquoi une marge d'exploitation de quatre-vingt-dix-sept pour cent ? Parce que le cas ne comptabilise aucune charge de personnel. Un chiffre surprenant appelle toujours une phrase d'explication.",
+    "Enfin, le commentaire de gestion. Il cite le revenue, le résultat financier, le résultat net, les investissements et le délai clients, d'environ cent quatre-vingt-douze jours. Dans le module suivant, nous passerons à l'anglais bancaire.",
+  ],
+  qcm: [
+    { q: "Comment présente-t-on en anglais la forme juridique « SARL » de ZAO IMMO ?", r: ["Private limited company", "Public limited company", "Sole proprietorship", "General partnership"], b: 0, e: "La SARL correspond à la private limited company ; la SA à la public limited company." },
+    { q: "Quel en-tête convient au bilan de ZAO IMMO ?", r: ["Balance sheet as at 31 December 2021", "Balance sheet for the year ended 31 December 2021", "Trial balance as at 31 December 2021", "Balance sheet since 1 January 2021"], b: 0, e: "Le bilan est une photo à une date : as at. Le compte de résultat et le TFT couvrent une période : for the year ended." },
+    { q: "Pourquoi garder les références SYSCOHADA (AD, XI, ZH…) dans les états en anglais ?", r: ["Pour que l'auditeur retrouve chaque ligne dans les comptes statutaires", "Parce que les IFRS les imposent", "Pour remplacer les numéros de notes", "Parce que l'anglais n'a pas de mot pour ces rubriques"], b: 0, e: "La traduction ne doit jamais couper le lien avec les comptes certifiés." },
+    { q: "Comment dit-on « avances et acomptes versés sur immobilisations » (252) ?", r: ["Down payments on property, plant and equipment", "Prepaid expenses", "Advances received from customers", "Accrued income"], b: 0, e: "Les 132 637 931 FC versés à COGECO sont des investissements, dans les non-current assets." },
+    { q: "Que représente l'actif de 35 000 000 FC inscrit en BU ?", r: ["Une unrealised exchange loss sur l'emprunt en dollars", "Une créance sur Rawbank", "Un acompte versé à COGECO", "Une translation reserve de consolidation"], b: 0, e: "100 000 $ × (2 350 − 2 000) = 35 000 000 FC : écart de conversion-actif (4784), perte latente." },
+    { q: "Comment les IFRS (IAS 21) traitent-elles cette perte de change latente ?", r: ["Elle est comptabilisée directement en résultat", "Elle reste à l'actif sans provision", "Elle est portée en capitaux propres", "Elle n'est jamais comptabilisée"], b: 0, e: "IAS 21 : les éléments monétaires sont convertis au cours de clôture et l'écart passe en résultat ; il n'y a ni 4784 ni provision." },
+    { q: "La perte de change latente apparaît-elle dans le tableau des flux de trésorerie ?", r: ["Non : c'est un élément non monétaire (non cash)", "Oui, en investing activities", "Oui, en remboursement d'emprunt", "Oui, en new borrowings"], b: 0, e: "FO retient 240 000 000 FC encaissés (emprunt 200 000 000 et caution 40 000 000), hors les 35 000 000 d'écart." },
+    { q: "Comment dit-on « intérêts courus » (1662) ?", r: ["Accrued interest", "Interest income", "Prepaid interest", "Interest rate"], b: 0, e: "100 000 $ × 6,5 % × 6,5/12 × 2 350 FC = 8 273 958 FC d'accrued interest au 31 décembre." },
+    { q: "Comment traduit-on « dépôts et cautionnements reçus » (165) ?", r: ["Security deposits received", "Bank deposits", "Prepayments", "Guarantees given"], b: 0, e: "La caution de 20 000 $ versée par Total RDC est une dette envers le locataire." },
+    { q: "Dans le compte de résultat de ZAO, que regroupe « other operating income » (TH) ?", r: ["L'indemnité d'assurance et la reprise de dépréciation sur une créance", "Les loyers et les nuitées", "Le produit de cession du véhicule", "Les intérêts reçus"], b: 0, e: "5 100 000 (7582) + 16 700 000 (7594) = 21 800 000 FC ; les loyers sont le revenue." },
+    { q: "Quel est le « non-ordinary result » (XH) de ZAO en 2021 ?", r: ["1 800 000 FC : produit de cession 9 000 000 moins valeur comptable 7 200 000", "9 000 000 FC", "7 200 000 FC", "21 800 000 FC"], b: 0, e: "La plus-value du véhicule est hors activités ordinaires en SYSCOHADA ; en IFRS, elle irait en other operating income." },
+    { q: "Pourquoi la marge d'exploitation de ZAO (96,9 %) doit-elle être expliquée ?", r: ["Le cas ne comptabilise aucune charge de personnel", "Les loyers sont déclarés hors taxes", "La perte de change est incluse dans l'operating profit", "Les amortissements sont doublés"], b: 0, e: "Hypothèse H8 : seules les charges des opérations décrites sont passées ; un investisseur demandera pourquoi." },
+    { q: "Que signifie « trade receivables represent about 192 days of revenue » ?", r: ["Les créances clients représentent environ 192 jours de chiffre d'affaires", "Les clients paient à 192 jours selon le contrat", "Le chiffre d'affaires a augmenté de 192 %", "Les fournisseurs sont payés à 192 jours"], b: 0, e: "198 446 000 ÷ (325 678 018 × 1,16) × 365 ≈ 192 jours : les factures de novembre restent impayées." },
+    { q: "Où classe-t-on les acomptes versés à COGECO dans le statement of cash flows ?", r: ["Investing activities", "Operating activities", "Financing activities", "Ils n'y figurent pas"], b: 0, e: "FG : purchase of property, plant and equipment, acomptes compris : (226 797 931) FC." },
+    { q: "Le taux effectif d'impôt de ZAO (32,5 %) dépasse 30 %. Pourquoi ?", r: ["Les provisions sont réintégrées au résultat fiscal", "L'impôt minimum de 1 % s'applique", "La TVA est ajoutée à l'impôt", "La plus-value de cession est taxée à 50 %"], b: 0, e: "Résultat fiscal = 274 231 422 + 40 000 000 de provisions − 16 700 000 de reprise = 297 531 422 ; 30 % = 89 259 427 FC." },
+  ],
+};
+
+export const MODULES_ANGLAIS_FIN = [APF1, APF2, APF3];
 
 // Plan du parcours (titres provisoires des modules à rédiger)
 export const PLAN_ANGLAIS_FIN = [
   ["APF1", "Le vocabulaire comptable anglais et sa correspondance SYSCOHADA"],
   ["APF2", "Lire des états financiers en anglais : balance sheet, income statement, cash flow"],
-  ["APF3", "L'anglais bancaire : KYC, AML, compliance, crédit documentaire et reporting au groupe"],
-  ["APF4", "Les écrits professionnels : e-mails, rapports mensuels, réponses aux auditeurs"],
-  ["APF5", "Audit et contrôle interne : findings, recommandations, plans d'action"],
-  ["APF6", "Carrière : CV et entretien en anglais pour un poste en finance"],
+  ["APF3", "Cas pratique : les états financiers de ZAO IMMO SARL présentés en anglais"],
+  ["APF4", "L'anglais bancaire : KYC, AML, compliance, crédit documentaire et reporting au groupe"],
+  ["APF5", "Les écrits professionnels : e-mails, rapports mensuels, réponses aux auditeurs"],
+  ["APF6", "Audit et contrôle interne : findings, recommandations, plans d'action"],
+  ["APF7", "Carrière : CV et entretien en anglais pour un poste en finance"],
 ];

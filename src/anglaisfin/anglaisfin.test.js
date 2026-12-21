@@ -1,14 +1,16 @@
 import { MODULES_ANGLAIS_FIN, PLAN_ANGLAIS_FIN } from "./modules";
 import { SCHEMAS } from "../fiscal/CodeImpots";
 import PLAN from "../ef/syscohada/plan.json";
+import * as ZAO from "../journal/zao";
+import { corrigeComplet } from "../journal/moteur";
 
 const COMPTES = Object.fromEntries(PLAN);
 const sansAccents = t => String(t).normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[’']/g, "'").replace(/\./g, "").toLowerCase();
 const APF1 = MODULES_ANGLAIS_FIN[0];
 const bloc = titre => APF1.blocs.find(b => (b.titre || "").startsWith(titre));
 
-test("plan du parcours en 6 modules ; APF1 rédigé, gratuit, aligné sur le plan", () => {
-  expect(PLAN_ANGLAIS_FIN.map(([id]) => id)).toEqual(["APF1", "APF2", "APF3", "APF4", "APF5", "APF6"]);
+test("plan du parcours en 7 modules ; APF1 rédigé, gratuit, aligné sur le plan", () => {
+  expect(PLAN_ANGLAIS_FIN.map(([id]) => id)).toEqual(["APF1", "APF2", "APF3", "APF4", "APF5", "APF6", "APF7"]);
   expect(MODULES_ANGLAIS_FIN.map(m => [m.id, m.titre])).toEqual(PLAN_ANGLAIS_FIN.slice(0, MODULES_ANGLAIS_FIN.length));
   expect(APF1.libre).toBe(true);
   expect(APF1.objectifs).toHaveLength(3);
@@ -111,4 +113,58 @@ test("APF2 : jeu des paires de 8 paires distinctes", () => {
   expect(p.paires).toHaveLength(8);
   expect(new Set(p.paires.map(([en]) => en)).size).toBe(8);
   expect(new Set(p.paires.map(([, fr]) => fr)).size).toBe(8);
+});
+
+// ── APF3 : chaque montant du cas ZAO IMMO est celui du corrigé de l'application ──
+const APF3 = MODULES_ANGLAIS_FIN.find(m => m.id === "APF3");
+const tableZ = titre => APF3.blocs.find(b => (b.titre || "").startsWith(titre)).lignes
+  .map(l => [l[1].replace(/\*/g, "").split(" ")[0], l[2] === "-" ? 0 : montant(l[2])]);
+
+test("APF3 : bilan, compte de résultat et TFT identiques au corrigé ZAO IMMO", () => {
+  const { R, ibp, fisc } = corrigeComplet(ZAO);
+  const N = R.N, P1 = R.P1, act = k => N.act[k].n;
+  tableZ("Balance sheet").forEach(([ref, v]) => {
+    const attendu = ref === "BT" ? act("BT") : /^[AB]/.test(ref) ? act(ref) : N.pas[ref];
+    expect([ref, v]).toEqual([ref, attendu]);
+  });
+  const SIGNE = { RA: -1, RB: -1, RC: -1, RD: -1, RE: -1, RF: -1, RG: -1, RH: -1, RI: -1, RJ: -1, RK: -1, RL: -1, RM: -1, RN: -1, RO: -1, RP: -1, RQ: -1, RS: -1 };
+  tableZ("Income statement").forEach(([ref, v]) => expect([ref, v]).toEqual([ref, (SIGNE[ref] || 1) * N.cr[ref] + 0]));
+  tableZ("Statement of cash flows").forEach(([ref, v]) => expect([ref, v]).toEqual([ref, R.tft[ref]]));
+  // flux non repris dans le tableau : tous nuls
+  ["FB", "FC", "FF", "FJ", "FK", "FL", "FM", "FN", "FP", "FQ"].forEach(k => expect(R.tft[k] + 0).toBe(0));
+  expect(P1.vide).toBeFalsy();
+  // IBP et taux effectif cités dans le module
+  expect(ibp).toBe(89259427);
+  expect(Math.round(fisc.rf)).toBe(297531422);
+  expect(Math.round(ibp / fisc.rai * 1000) / 10).toBe(32.5);
+});
+
+test("APF3 : écritures équilibrées, comptes du cas, montants du corrigé", () => {
+  const j = APF3.blocs.find(b => b.kind === "journal");
+  const ops = corrigeComplet(ZAO).ops;
+  const toutes = ops.flatMap(o => o.lignes.map(l => `${l.c}|${l.d}|${l.cr}`));
+  j.ecritures.forEach(e => {
+    const d = e.lignes.reduce((s, l) => s + (l.d || 0), 0), cr = e.lignes.reduce((s, l) => s + (l.cr || 0), 0);
+    expect(d).toBe(cr);
+    e.lignes.forEach(l => {
+      expect(ZAO.LIBELLES[l.c]).toBeTruthy();
+      expect(Object.keys(COMPTES).some(c => l.c.startsWith(c) && c.length >= 3)).toBe(true);
+    });
+  });
+  // montants repris des écritures du corrigé (opérations 12 et 32)
+  ["4784|35000000|0", "6971|35000000|0", "6712|8273958|0", "812|7200000|0", "822|0|9000000"].forEach(x => expect(toutes).toContain(x));
+});
+
+test("APF3 : jeu des paires de 8 paires distinctes, cartes et ratios cohérents", () => {
+  const p = APF3.blocs.find(b => b.kind === "memoire");
+  expect(p.paires).toHaveLength(8);
+  expect(new Set(p.paires.map(([en]) => en)).size).toBe(8);
+  expect(new Set(p.paires.map(([, fr]) => fr)).size).toBe(8);
+  const { R } = corrigeComplet(ZAO), N = R.N;
+  const pc = x => Math.round(x * 1000) / 10;
+  expect(pc(N.cr.XE / N.cr.XB)).toBe(96.9);
+  expect(pc(N.cr.XI / N.cr.XB)).toBe(56.8);
+  expect(Math.round(N.act.BI.n / (N.cr.XB * 1.16) * 365)).toBe(192);
+  expect(Math.round((N.act.BK.n + N.act.BT.n) / N.pas.DP * 10) / 10).toBe(66.7);
+  expect(-(R.tft.FG + R.tft.FH)).toBe(232797931);
 });
