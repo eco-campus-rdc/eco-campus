@@ -3,7 +3,6 @@ import { texteOral } from "../mines/voix";
 import { segmentsLangues } from "../anglais/langues";
 import { construireDiapos } from "../parcours/diapos";
 import { OBJECTIFS_MODULES } from "../parcours/objectifsModules";
-import { moduleEnAnglais, ANGLAIS, TEXTES_EN } from "../anglais/english";
 import { exempleSimple } from "../anglais/fiches";
 import { CFG_COMMERCE } from "../commerce/Commerce";
 import { CFG_GESTION } from "../gestion/Gestion";
@@ -22,7 +21,7 @@ import { CFG_ANGLAIS } from "../anglais/Anglais";
 import { CFG_FIN } from "../finance/FinanceEntreprise";
 import { CFG_FISC } from "../fiscal/CodeImpots";
 import { CFG_ANGLAIS_FIN } from "../anglaisfin/AnglaisFinance";
-import { segmentsTermes } from "../anglaisfin/termes";
+import { segmentsTermes, segmentsFrancais } from "../anglaisfin/termes";
 import { CFG_N2, PARCOURS_N2 } from "../journal/diaposN2";
 import { moduleClasse } from "../ef/diaposClasses";
 // Guide des comptes (SYSCOHADA N2) : un diaporama commenté par classe
@@ -62,14 +61,20 @@ export const CONSIGNES = {
 export const PARCOURS_VOIX = [CFG_SYS1, CFG_COMMERCE, CFG_BQ, CFG_RECOUV, CFG_SYC, CFG_IFRS, CFG_DT, CFG_PAIE, CFG_ETH, CFG_FRAUDE, CFG_MINES, CFG_GESTION, CFG_EF, CFG_ANGLAIS, CFG_ANGLAIS_FIN, CFG_FIN, CFG_FISC, CFG_N2, CFG_CLASSES];
 
 // Passages [langue, texte] envoyés à la synthèse pour un mode de lecture (voir src/voix/cle.js)
+// Abréviations comptables lues en toutes lettres par la voix anglaise (« Dr » n'est pas « Doctor »)
+const oralAnglais = t => t.trim().replace(/\bDr\b/g, "D R").replace(/\bCr\b/g, "C R").replace(/\bCDF m\b/g, "CDF million");
+
 export function passages(mode, texte) {
   const t = String(texte || "");
   if (mode === "en") return [["en", t.trim()]];
   if (mode === "fr") return [["fr", texteOral(t)]];
   if (mode === "fr0") return [["fr", t.trim()]];
-  if (mode === "bi" || mode === "bi0") return segmentsLangues(t).map(s => [s.en ? "en" : "fr", s.en ? s.t.trim() : (mode === "bi" ? texteOral(s.t) : s.t.trim())]);
+  // « bd », « bd0 » (et les anciens « bi », « bi0 ») : passages découpés, chaque passage lu par la voix de sa langue
+  if (/^b[id]0?$/.test(mode)) return segmentsLangues(t).map(s => [s.en ? "en" : "fr", s.en ? s.t.trim() : (mode.length === 2 ? texteOral(s.t) : s.t.trim())]);
   // termes anglais dans un texte français (anglais pour la finance) : chaque passage lu par la voix de sa langue
   if (mode === "te" || mode === "te0") return segmentsTermes(t).map(s => [s.en ? "en" : "fr", s.en ? s.t.trim() : (mode === "te" ? texteOral(s.t) : s.t.trim())]);
+  // version anglaise du diaporama (anglais pour la finance) : passages français entre ‹ ›, lus par la voix française
+  if (mode === "ef") return segmentsFrancais(t).map(s => [s.en ? "en" : "fr", s.en ? oralAnglais(s.t) : texteOral(s.t)]);
   throw new Error(`Mode de lecture inconnu : ${mode}`);
 }
 
@@ -84,7 +89,7 @@ export function construireManifeste(parcours = PARCOURS_VOIX) {
   };
   parcours.forEach(cfg => cfg.modules.forEach(m => {
     // mode de lecture du parcours : bilingue (phrasal verbs), termes anglais (anglais pour la finance) ou français
-    const oral = cfg.bilingue ? "bi" : cfg.termesAnglais ? "te" : "fr";
+    const oral = cfg.bilingue ? "bd" : cfg.termesAnglais ? "te" : "fr";
     // « Écouter le cours » (LecteurAudio) : segments déjà préparés pour l'oral
     cfg.audio(m).forEach(s => ajouter(`${oral}0`, s));
     // Caricatures animées : chaque étape lue par la voix off
@@ -93,8 +98,10 @@ export function construireManifeste(parcours = PARCOURS_VOIX) {
     if (cfg.diaporama) {
       construireDiapos(m, { parcours: cfg.hero.kicker, objectifs: OBJECTIFS_MODULES[m.id] || m.objectifs || [], textes: m.textes })
         .forEach(d => d.etapes.forEach(x => { ajouter(oral, x.dit); if (x.en) ajouter("en", x.en); }));
-      if (cfg.bilingue && ANGLAIS[m.id]) construireDiapos(moduleEnAnglais(m), { parcours: "English · phrasal verbs", objectifs: ANGLAIS[m.id].objectifs, textes: TEXTES_EN })
-        .forEach(d => d.etapes.forEach(x => { ajouter("en", x.dit); if (x.en) ajouter("en", x.en); }));
+      // version anglaise (bouton FR | EN du diaporama) : phrasal verbs (voix « en »), anglais pour la finance (« ef »)
+      const v = cfg.versionAnglaise, ma = v && v.module(m);
+      if (ma && ma !== m) construireDiapos(ma, { parcours: v.parcours, objectifs: v.objectifs(m.id), textes: v.textes })
+        .forEach(d => d.etapes.forEach(x => { ajouter(v.voix, x.dit); if (x.en) ajouter("en", x.en); }));
     }
     // Parcours d'anglais : boutons « Écouter » des fiches et des jeux
     (m.fiches || []).forEach(f => ajouter("en", exempleSimple(f.ex)));

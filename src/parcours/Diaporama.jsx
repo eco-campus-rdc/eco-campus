@@ -12,8 +12,8 @@ import{OBJECTIFS_MODULES}from"./objectifsModules";
 import{useEcranAllume,useAuRetour}from"../audio/veille";
 import{SCHEMAS}from"../fiscal/CodeImpots";
 import{Fiche}from"../anglais/Lecon";
-import{moduleEnAnglais,ANGLAIS,TEXTES_EN}from"../anglais/english";
-import{parlerAnglais,parlerBilingue,parlerTermes}from"../mines/voix";
+import{parlerAnglais,parlerBilingue,parlerTermes,parlerAnglaisTermes}from"../mines/voix";
+import{sansChevrons}from"../anglaisfin/termes";
 import{lirePosition,ecrirePosition}from"./reprise";
 
 // ══════════════════ DIAPORAMA COMMENTÉ D'UN MODULE ══════════════════
@@ -24,7 +24,7 @@ import{lirePosition,ecrirePosition}from"./reprise";
 
 const ENCRE="#1F2937";
 const gras=t=>String(t||"").split("**").map((s,i)=>i%2?<b key={i}>{s}</b>:<React.Fragment key={i}>{s}</React.Fragment>);
-const fc=n=>String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g," ");
+const fc=(n,sep=" ")=>String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,sep);
 const scene=s=>SCENES_ANIMEES[s]||SCENES_COMMERCE[s]||SCENES_GESTION[s]||SCENES_SYS1[s];
 
 // ── Contenu d'une diapositive (k : étape en cours, les étapes précédentes restent visibles) ──
@@ -76,8 +76,8 @@ function Contenu({K,d,k,col,mob,actions}){
       <table style={{width:"100%",borderCollapse:"collapse",fontSize:mob?12:14.5,fontVariantNumeric:"tabular-nums"}}><tbody>{e.lignes.map((l,m)=><tr key={m}>
         <td style={{padding:mob?"4px 8px":"5px 12px",width:mob?44:60,color:"#64748B",fontWeight:700}}>{l.c}</td>
         <td style={{padding:mob?"4px 8px":"5px 12px",color:ENCRE,paddingLeft:l.cr?(mob?22:40):undefined}}>{l.l}</td>
-        <td style={{padding:mob?"4px 8px":"5px 12px",textAlign:"right",color:ENCRE,whiteSpace:"nowrap"}}>{l.d?fc(l.d):""}</td>
-        <td style={{padding:mob?"4px 8px":"5px 12px",textAlign:"right",color:ENCRE,whiteSpace:"nowrap"}}>{l.cr?fc(l.cr):""}</td></tr>)}</tbody></table>
+        <td style={{padding:mob?"4px 8px":"5px 12px",textAlign:"right",color:ENCRE,whiteSpace:"nowrap"}}>{l.d?fc(l.d,d.milliers):""}</td>
+        <td style={{padding:mob?"4px 8px":"5px 12px",textAlign:"right",color:ENCRE,whiteSpace:"nowrap"}}>{l.cr?fc(l.cr,d.milliers):""}</td></tr>)}</tbody></table>
     </div>)}
   </div>;
   if(d.type==="fiches"){const f=(d.etapes[k]||d.etapes[0]).fiche;return <div key={f.v} style={{animation:"fadeIn .45s ease",maxWidth:820,margin:"0 auto"}}><Fiche K={K} f={f} col={col} grand={!mob}/></div>;}
@@ -91,26 +91,26 @@ function Contenu({K,d,k,col,mob,actions}){
   if(d.type==="arbre")return <div style={{display:"flex",flexDirection:"column",gap:mob?8:11}}>
     <div style={{alignSelf:"center",background:col,color:"#fff",borderRadius:99,padding:mob?"8px 16px":"10px 22px",fontWeight:800,fontSize:mob?15:19}}>{d.question}</div>
     {d.branches.map((x,j)=>j<k&&<div key={j} {...A(j===k-1)} style={{animation:"fadeIn .45s ease",display:"grid",gridTemplateColumns:mob?"1fr":"1.2fr auto 1fr",gap:mob?4:12,alignItems:"center",background:j===k-1?`${col}12`:"#F8FAFC",border:`1.5px solid ${j===k-1?`${col}66`:"#E2E8F0"}`,borderRadius:14,padding:mob?"9px 11px":"12px 16px"}}>
-      <div style={{fontSize:mob?13.5:16,color:ENCRE}}><b>Si</b> {gras(x.si)}</div>
+      <div style={{fontSize:mob?13.5:16,color:ENCRE}}><b>{d.si||"Si"}</b> {gras(x.si)}</div>
       <i className="ti ti-arrow-right" style={{color:col,fontSize:20,display:mob?"none":"block"}}/>
       <div><div style={{fontWeight:800,fontSize:mob?14.5:17,color:col}}>{x.alors}</div><div style={{fontSize:mob?13:15,color:"#475569",lineHeight:1.45}}>{gras(x.d)}</div></div>
     </div>)}
   </div>;
   if(d.type==="schema"){const S=SCHEMAS[d.bloc.kind];if(!S)return null;
     return <div style={{maxWidth:820,margin:"0 auto"}}>
-      {d.interactif&&<div style={{display:"inline-flex",alignItems:"center",gap:6,fontSize:12.5,fontWeight:800,color:col,background:`${col}14`,borderRadius:99,padding:"4px 11px",marginBottom:10}}><i className="ti ti-hand-finger"/>Interactif : essayez, puis appuyez sur Suivant</div>}
+      {d.interactif&&<div style={{display:"inline-flex",alignItems:"center",gap:6,fontSize:12.5,fontWeight:800,color:col,background:`${col}14`,borderRadius:99,padding:"4px 11px",marginBottom:10}}><i className="ti ti-hand-finger"/>{d.badge||"Interactif : essayez, puis appuyez sur Suivant"}</div>}
       <S K={K} col={col} {...d.bloc}/>
       {d.bloc.note&&<div style={{fontSize:13,color:"#64748B",marginTop:10,lineHeight:1.5}}>{gras(d.bloc.note)}</div>}
     </div>;}
   if(d.type==="dilemme"){const et=d.etapes[k]||{},nOpt=d.etapes.slice(0,k+1).filter(e=>e.partie==="option").length;
     return <div style={{display:"flex",flexDirection:"column",gap:mob?9:12}}>
-      <div style={{background:et.partie==="situation"?`${col}12`:"#F8FAFC",border:`1.5px solid ${et.partie==="situation"?col:"#E2E8F0"}`,borderRadius:14,padding:mob?"10px 12px":"13px 16px",fontSize:fs,color:ENCRE,lineHeight:1.55}}><b>Situation. </b>{d.situation}</div>
+      <div style={{background:et.partie==="situation"?`${col}12`:"#F8FAFC",border:`1.5px solid ${et.partie==="situation"?col:"#E2E8F0"}`,borderRadius:14,padding:mob?"10px 12px":"13px 16px",fontSize:fs,color:ENCRE,lineHeight:1.55}}><b>{(d.etiquettes||{}).situation||"Situation."} </b>{gras(d.situation)}</div>
       <div style={{display:"grid",gridTemplateColumns:mob?"1fr":"1fr 1fr",gap:mob?8:12}}>{d.options.slice(0,nOpt).map((o,j)=><div key={j} style={{...apparition,border:`1.5px solid ${et.option===j?col:"#E2E8F0"}`,borderRadius:14,padding:mob?"9px 11px":"12px 14px",background:"#fff"}}>
-        <div style={{fontWeight:800,fontSize:mob?14:16,color:ENCRE,marginBottom:6}}>Option {j+1} : {o.l}</div>
-        <div style={{fontSize:mob?13:15,color:"#15803D",lineHeight:1.5}}><i className="ti ti-thumb-up"/> {o.pour}</div>
-        <div style={{fontSize:mob?13:15,color:"#B91C1C",lineHeight:1.5,marginTop:4}}><i className="ti ti-thumb-down"/> {o.contre}</div>
+        <div style={{fontWeight:800,fontSize:mob?14:16,color:ENCRE,marginBottom:6}}>{(d.etiquettes||{}).option||"Option"} {j+1}{(d.etiquettes||{}).deuxPoints||" : "}{gras(o.l)}</div>
+        <div style={{fontSize:mob?13:15,color:"#15803D",lineHeight:1.5}}><i className="ti ti-thumb-up"/> {gras(o.pour)}</div>
+        <div style={{fontSize:mob?13:15,color:"#B91C1C",lineHeight:1.5,marginTop:4}}><i className="ti ti-thumb-down"/> {gras(o.contre)}</div>
       </div>)}</div>
-      {et.partie==="piste"&&<div style={{...apparition,background:"#ECFDF5",border:"1.5px solid #6EE7B7",borderRadius:14,padding:mob?"10px 12px":"13px 16px",fontSize:fs,color:ENCRE,lineHeight:1.55}}><b>{d.question}</b><br/>{d.piste}</div>}
+      {et.partie==="piste"&&<div style={{...apparition,background:"#ECFDF5",border:"1.5px solid #6EE7B7",borderRadius:14,padding:mob?"10px 12px":"13px 16px",fontSize:fs,color:ENCRE,lineHeight:1.55}}><b>{gras(d.question)}</b><br/>{gras(d.piste)}</div>}
     </div>;}
   return null;
 }
@@ -143,16 +143,21 @@ function Scene({d,k,joue,onArrivee}){
   return <svg viewBox="0 0 320 200" role="img" aria-label={d.titre} style={{display:"block",width:"100%",height:"100%",maxHeight:"100%",fontFamily:"'Outfit',sans-serif"}}><VieContext.Provider value={joue&&!reduit?{h}:null}>{S.dessin(t)}</VieContext.Provider><Lumiere/></svg>;
 }
 
+// Affichage : chevrons ‹ › (passages français de la version anglaise, pour la voix) retirés partout sauf dans le texte dit
+const affichage=d=>{const net=(v,cle)=>cle==="dit"?v:typeof v==="string"?sansChevrons(v):Array.isArray(v)?v.map(x=>net(x)):v&&typeof v==="object"&&!React.isValidElement(v)?Object.fromEntries(Object.entries(v).map(([c,x])=>[c,net(x,c)])):v;return net(d);};
+
 // bilingue : textes mêlant français et anglais (parcours d'anglais), chaque passage est lu avec sa voix
 // termes : textes français aux termes anglais (anglais pour la finance), chaque passage est lu avec la voix de sa langue
-export default function Diaporama({K,mob,mod,cle,parcours,col,onFermer,onFin,onEval,bilingue,termes}){
+// anglais : version anglaise du parcours (bouton FR | EN) : { module, parcours, objectifs, textes, voix } ;
+//   voix « en » (tout en anglais) ou « ef » (anglais, passages français entre ‹ › lus par la voix française)
+export default function Diaporama({K,mob,mod,cle,parcours,col,onFermer,onFin,onEval,bilingue,termes,anglais}){
   const c=col||mod.col||K.em;
-  // Parcours d'anglais : explications en français ou tout en anglais (immersion), choix mémorisé sur l'appareil
-  const[langue,sLangue]=useState(()=>{if(!bilingue)return"fr";try{return localStorage.getItem("ec_diapo_langue")==="en"?"en":"fr";}catch(e){return"fr";}});
-  const en=bilingue&&langue==="en";
-  const modAff=useMemo(()=>en?moduleEnAnglais(mod):mod,[mod,en]);
-  const diapos=useMemo(()=>construireDiapos(modAff,en?{parcours:"English · phrasal verbs",objectifs:(ANGLAIS[mod.id]||{}).objectifs||[],textes:TEXTES_EN}
-    :{parcours,objectifs:OBJECTIFS_MODULES[mod.id]||mod.objectifs||[],textes:mod.textes}).map(d=>d.type==="couverture"?{...d,resume:modAff.resume}:d),[modAff,mod.id,parcours,en]);
+  // Parcours avec une version anglaise : explications en français ou tout en anglais (immersion), choix mémorisé sur l'appareil
+  const[langue,sLangue]=useState(()=>{if(!anglais)return"fr";try{return localStorage.getItem("ec_diapo_langue")==="en"?"en":"fr";}catch(e){return"fr";}});
+  const en=!!anglais&&langue==="en",voixEn=en&&anglais.voix==="ef"?"ef":"en";
+  const modAff=useMemo(()=>en?anglais.module(mod):mod,[mod,en,anglais]);
+  const diapos=useMemo(()=>construireDiapos(modAff,en?{parcours:anglais.parcours,objectifs:anglais.objectifs(mod.id),textes:anglais.textes}
+    :{parcours,objectifs:OBJECTIFS_MODULES[mod.id]||mod.objectifs||[],textes:mod.textes}).map(d=>d.type==="couverture"?{...d,resume:modAff.resume}:d).map(affichage),[modAff,mod.id,parcours,en,anglais]);
   // Reprise : on repart de la dernière diapositive vue de ce module (gardée sur l'appareil), jamais de la dernière
   const[depart]=useState(()=>{const n=cle?lirePosition(cle):0;return n>0&&n<diapos.length-1?n:0;});
   const[i,sI]=useState(depart),[k,sK]=useState(0),[joue,sJoue]=useState(false),[lance,sLance]=useState(false);
@@ -188,9 +193,9 @@ export default function Diaporama({K,mob,mod,cle,parcours,col,onFermer,onFin,onE
       if(r>0){attente.current=setTimeout(()=>{if(j===jeton.current){voixFinie.current=true;avancerSiPret.current();}},r);return;}
       voixFinie.current=true;avancerSiPret.current();};
     // Voix HD : on télécharge d'avance les 3 étapes suivantes pour enchaîner sans attente du réseau
-    if(son){const m=en?"en":bilingue?"bi":termes?"te":"fr",apres=[];for(let a=i,b=k+1;apres.length<3&&a<diapos.length;b=0,a++)for(;b<diapos[a].etapes.length&&apres.length<3;b++)apres.push(diapos[a].etapes[b]);
+    if(son){const m=en?voixEn:bilingue?"bd":termes?"te":"fr",apres=[];for(let a=i,b=k+1;apres.length<3&&a<diapos.length;b=0,a++)for(;b<diapos[a].etapes.length&&apres.length<3;b++)apres.push(diapos[a].etapes[b]);
       if(e.en)prechargerHD(e.en,"en");apres.forEach(x=>{prechargerHD(x.dit,m);if(x.en)prechargerHD(x.en,"en");});}
-    if(son){window.dispatchEvent(new CustomEvent(EVT_AUDIO,{detail:idAudio.current}));annuler.current=(en?parlerAnglais:bilingue?parlerBilingue:termes?parlerTermes:parler)(e.dit,e.en?()=>{if(j!==jeton.current)return;annuler.current=parlerAnglais(e.en,fini);}:fini);}
+    if(son){window.dispatchEvent(new CustomEvent(EVT_AUDIO,{detail:idAudio.current}));annuler.current=(en?(voixEn==="ef"?parlerAnglaisTermes:parlerAnglais):bilingue?parlerBilingue:termes?parlerTermes:parler)(e.dit,e.en?()=>{if(j!==jeton.current)return;annuler.current=parlerAnglais(e.en,fini);}:fini);}
     else{attente.current=setTimeout(()=>{if(j===jeton.current){voixFinie.current=true;avancerSiPret.current();}},dureeSecours(e.dit+(e.en?` ${e.en}`:""))*1000);}
     return()=>{annuler.current();clearTimeout(attente.current);};
   },[joue,i,k,son]);
@@ -244,7 +249,7 @@ export default function Diaporama({K,mob,mod,cle,parcours,col,onFermer,onFin,onE
     <div style={{display:"flex",alignItems:"center",gap:10,padding:mob?"8px 10px":"10px 18px",background:c,color:"#fff"}}>
       <i className="ti ti-presentation" style={{fontSize:20}}/>
       <div style={{flex:1,minWidth:0}}>
-        <div style={{fontSize:mob?11:12,fontWeight:800,letterSpacing:.8,textTransform:"uppercase",opacity:.85,whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>{en?"English · phrasal verbs":parcours} | {mod.textes&&mod.textes.module?`${mod.textes.module} ${String(mod.id).replace(/^[A-Z]+/,"")}`:`Module ${mod.id}`}</div>
+        <div style={{fontSize:mob?11:12,fontWeight:800,letterSpacing:.8,textTransform:"uppercase",opacity:.85,whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>{en?anglais.parcours:parcours} | {mod.textes&&mod.textes.module?`${mod.textes.module} ${String(mod.id).replace(/^[A-Z]+/,"")}`:`Module ${mod.id}`}</div>
         <div style={{fontWeight:800,fontSize:mob?14:16,whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>{modAff.titre}</div>
       </div>
       <span style={{fontWeight:800,fontSize:13,background:"rgba(255,255,255,.18)",borderRadius:99,padding:"5px 11px",whiteSpace:"nowrap"}}>{i+1} / {diapos.length}</span>
@@ -276,7 +281,7 @@ export default function Diaporama({K,mob,mod,cle,parcours,col,onFermer,onFin,onE
     </div>
 
     {/* Sous-titres */}
-    {cc&&lance&&e&&<div aria-live="polite" style={{margin:mob?"0 8px 6px":"0 auto 8px",maxWidth:980,width:mob?"auto":"calc(100% - 36px)",background:"rgba(0,0,0,.72)",color:"#fff",borderRadius:10,padding:mob?"7px 10px":"9px 16px",fontSize:mob?13.5:16,lineHeight:1.45,textAlign:"center",maxHeight:mob?88:96,overflowY:"auto"}}>{e.dit}{e.en&&<><br/><i style={{color:"#FDBA74"}}>{e.en}</i></>}</div>}
+    {cc&&lance&&e&&<div aria-live="polite" style={{margin:mob?"0 8px 6px":"0 auto 8px",maxWidth:980,width:mob?"auto":"calc(100% - 36px)",background:"rgba(0,0,0,.72)",color:"#fff",borderRadius:10,padding:mob?"7px 10px":"9px 16px",fontSize:mob?13.5:16,lineHeight:1.45,textAlign:"center",maxHeight:mob?88:96,overflowY:"auto"}}>{sansChevrons(e.dit)}{e.en&&<><br/><i style={{color:"#FDBA74"}}>{e.en}</i></>}</div>}
 
     {/* Barre de commandes */}
     <div style={{display:"flex",alignItems:"center",justifyContent:"center",gap:mob?6:10,padding:mob?"6px 8px 10px":"8px 18px 14px",flexWrap:"wrap"}}>
@@ -285,7 +290,7 @@ export default function Diaporama({K,mob,mod,cle,parcours,col,onFermer,onFin,onE
       <button onClick={()=>{sJoue(false);sLance(true);aller(i+1);}} disabled={derniere} className="bt" aria-label="Diapositive suivante" title="Diapositive suivante" style={{...rond,opacity:derniere?.4:1}}><i className="ti ti-player-skip-forward" style={{fontSize:19}}/></button>
       <span style={{width:1,height:26,background:"rgba(255,255,255,.2)",margin:"0 2px"}}/>
       <button onClick={()=>sCc(!cc)} className="bt" aria-pressed={cc} aria-label={cc?"Masquer les sous-titres":"Afficher les sous-titres"} title="Sous-titres" style={{...rond,background:cc?"#fff":"rgba(255,255,255,.12)",color:cc?ENCRE:"#fff",fontSize:13,fontWeight:900}}>CC</button>
-      {bilingue&&<button onClick={basculerLangue} className="bt" aria-label={en?"Explications en anglais : passer en français":"Explications en français : passer en anglais"} title={en?"Explanations in English":"Explications en français"}
+      {anglais&&<button onClick={basculerLangue} className="bt" aria-label={en?"Explications en anglais : passer en français":"Explications en français : passer en anglais"} title={en?"Explanations in English":"Explications en français"}
         style={{...btn,background:"rgba(255,255,255,.12)",color:"#fff",gap:4,padding:"8px 12px"}}><span style={{opacity:en?.55:1,fontWeight:en?600:900}}>FR</span><span style={{opacity:.5}}>|</span><span style={{opacity:en?1:.55,fontWeight:en?900:600}}>EN</span></button>}
       {synthese()&&<button onClick={basculerSon} className="bt" aria-pressed={son} aria-label={son?"Couper la voix":"Activer la voix"} title={son?"Couper la voix":"Activer la voix"} style={rond}><i className={`ti ti-${son?"volume":"volume-off"}`} style={{fontSize:19}}/></button>}
       {synthese()&&son&&<button onClick={basculerVoix} className="bt" aria-label={`Voix ${mode==="femme"?"de femme":"d'homme"} : changer`} title="Changer de voix" style={{...btn,background:"rgba(255,255,255,.12)",color:"#fff"}}><i className={`ti ti-${mode==="femme"?"woman":"man"}`} style={{fontSize:17}}/>{mob?"":mode==="femme"?"Femme":"Homme"}</button>}
