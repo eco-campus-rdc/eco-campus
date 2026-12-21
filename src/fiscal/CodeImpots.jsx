@@ -89,11 +89,13 @@ function Arbre({K,col,question,branches}){
     </div>
   </div>;
 }
+// Cellule purement chiffrée (« 113 285 468 538 », « (43 273 958) », « 96,9 % », « 192 jours ») : jamais coupée sur plusieurs lignes
+export const estMontant=c=>typeof c==="string"&&/^[\s(−–-]*\d[\d\s\u00a0\u202f.,]*\)?\s*(%|FC|CDF|\$|millions|milliards|jours)?\s*$/.test(c.replace(/\*\*/g,""));
 function Tableau({K,col,entetes,lignes}){
   return <div style={{overflowX:"auto",WebkitOverflowScrolling:"touch",borderRadius:10,border:`1px solid ${K.b0}`}}>
     <table style={{width:"100%",borderCollapse:"collapse",fontSize:13.5,minWidth:entetes.length>3?460:0}}>
       <thead><tr>{entetes.map((h,i)=><th key={i} style={{background:col,color:"#fff",textAlign:"left",padding:"8px 10px",fontWeight:800,whiteSpace:"nowrap"}}>{h}</th>)}</tr></thead>
-      <tbody>{lignes.map((l,i)=><tr key={i} style={{background:i%2?K.c2:K.card}}>{l.map((c,j)=><td key={j} style={{padding:"8px 10px",color:j?K.t2:K.t1,fontWeight:j?500:700,borderTop:`1px solid ${K.b0}`,lineHeight:1.4,verticalAlign:"top"}}><T t={c}/></td>)}</tr>)}</tbody>
+      <tbody>{lignes.map((l,i)=><tr key={i} style={{background:i%2?K.c2:K.card}}>{l.map((c,j)=><td key={j} style={{padding:"8px 10px",color:j?K.t2:K.t1,fontWeight:j?500:700,borderTop:`1px solid ${K.b0}`,lineHeight:1.4,verticalAlign:"top",whiteSpace:estMontant(c)?"nowrap":undefined}}><T t={c}/></td>)}</tr>)}</tbody>
     </table>
   </div>;
 }
