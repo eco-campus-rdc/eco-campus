@@ -10,7 +10,7 @@ export const GROUPES_APPRENANT = [
   { k: "parcours", ico: "certificate", label: "Mes formations", court: "Formations", vues: [
     ["form", "layout-grid", "Vue d'ensemble"], ["mods", "book-2", "SYSCOHADA · Niveau 1"], ["dcom", "file-invoice", "Documents commerciaux"], ["jrn", "notebook", "SYSCOHADA · Niveau 2"],
     ["fisc", "receipt-tax", "Fiscalité RDC"], ["fin", "chart-pie", "Finance d'entreprise"], ["banq", "building-bank", "Comptabilité bancaire"], ["recouv", "gavel", "Recouvrement des créances"],
-    ["syc", "building-community", "SYCEBNL"], ["dtrav", "scale", "Droit du travail"], ["paie", "receipt", "La paie en RDC"], ["ethique", "compass", "Éthique"], ["fraude", "shield-x", "Fraude et corruption"], ["mines", "pick", "Code minier"], ["ifrs", "world", "IFRS"], ["gest", "building-store", "Administration des entreprises"], ["eduf", "pig-money", "Éducation financière"], ["angl", "language", "Anglais · phrasal verbs"],
+    ["syc", "building-community", "SYCEBNL"], ["dtrav", "scale", "Droit du travail"], ["paie", "receipt", "La paie en RDC"], ["ethique", "compass", "Éthique"], ["fraude", "shield-x", "Fraude et corruption"], ["mines", "pick", "Code minier"], ["ifrs", "world", "IFRS"], ["gest", "building-store", "Administration des entreprises"], ["eduf", "pig-money", "Éducation financière"], ["angl", "language", "Anglais · phrasal verbs"], ["anglf", "file-dollar", "Anglais pour la finance"],
   ] },
   { k: "apprendre", ico: "tools", label: "Ressources", vues: [
     ["ef", "report-money", "Atelier États financiers"], ["cpt", "books", "Guide des comptes"], ["modeles", "file-spreadsheet", "Modèles Excel"], ["audio", "headphones", "Écouter les cours"],
@@ -33,7 +33,7 @@ export const ouvreAbonnement = search => { try { return new URLSearchParams(sear
 export const PARCOURS_ADMIN = [
   ["sysn1", "book-2", "SYSCOHADA · Niveau 1"], ["sysn2", "notebook", "SYSCOHADA · Niveau 2"],
   ["ef", "report-money", "États financiers"], ["modeles", "file-spreadsheet", "Modèles Excel"], ["dcom", "file-invoice", "Documents commerciaux"], ["fisc", "receipt-tax", "Code des impôts"], ["fin", "chart-pie", "Finance d'entreprise"],
-  ["syc", "building-community", "SYCEBNL"], ["banq", "building-bank", "Comptabilité bancaire"], ["recouv", "gavel", "Recouvrement des créances"], ["dtrav", "scale", "Droit du travail"], ["paie", "receipt", "La paie en RDC"], ["ethique", "compass", "Éthique"], ["fraude", "shield-x", "Fraude et corruption"], ["mines", "pick", "Code minier"], ["ifrs", "world", "IFRS"], ["gest", "building-store", "Administration des entreprises"], ["eduf", "pig-money", "Éducation financière"], ["angl", "language", "Anglais · phrasal verbs"],
+  ["syc", "building-community", "SYCEBNL"], ["banq", "building-bank", "Comptabilité bancaire"], ["recouv", "gavel", "Recouvrement des créances"], ["dtrav", "scale", "Droit du travail"], ["paie", "receipt", "La paie en RDC"], ["ethique", "compass", "Éthique"], ["fraude", "shield-x", "Fraude et corruption"], ["mines", "pick", "Code minier"], ["ifrs", "world", "IFRS"], ["gest", "building-store", "Administration des entreprises"], ["eduf", "pig-money", "Éducation financière"], ["angl", "language", "Anglais · phrasal verbs"], ["anglf", "file-dollar", "Anglais pour la finance"],
   ["parcs", "trees", "Parcs de la RDC"],
 ];
 // Administrateur : 7 rubriques (« À traiter » regroupe tout ce qui attend une action)
@@ -75,7 +75,7 @@ export const GROUPES_FORMATEUR = [
     ["sysn1", "book-2", "SYSCOHADA · Niveau 1"], ["sysn2", "notebook", "SYSCOHADA · Niveau 2"], ["dcom", "file-invoice", "Documents commerciaux"],
     ["fisc", "receipt-tax", "Code des impôts"], ["fin", "chart-pie", "Finance d'entreprise"], ["syc", "building-community", "SYCEBNL"],
     ["banq", "building-bank", "Comptabilité bancaire"], ["recouv", "gavel", "Recouvrement des créances"], ["dtrav", "scale", "Droit du travail"], ["paie", "receipt", "La paie en RDC"], ["ethique", "compass", "Éthique"], ["fraude", "shield-x", "Fraude et corruption"], ["mines", "pick", "Code minier"],
-    ["ifrs", "world", "IFRS"], ["gest", "building-store", "Administration des entreprises"], ["eduf", "pig-money", "Éducation financière"], ["angl", "language", "Anglais · phrasal verbs"],
+    ["ifrs", "world", "IFRS"], ["gest", "building-store", "Administration des entreprises"], ["eduf", "pig-money", "Éducation financière"], ["angl", "language", "Anglais · phrasal verbs"], ["anglf", "file-dollar", "Anglais pour la finance"],
   ] },
   { k: "ress", ico: "tools", label: "Ressources", vues: [
     ["ef", "report-money", "Atelier États financiers"], ["cpt", "books", "Guide des comptes"], ["modeles", "file-spreadsheet", "Modèles Excel"],

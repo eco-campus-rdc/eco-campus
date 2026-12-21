@@ -15,11 +15,12 @@ import { CFG_BQ } from "../banque/Banque";
 import { CFG_RECOUV } from "../recouvrement/Recouvrement";
 import { CFG_SYC } from "../sycebnl/Sycebnl";
 import { CFG_ANGLAIS } from "../anglais/Anglais";
+import { CFG_ANGLAIS_FIN } from "../anglaisfin/AnglaisFinance";
 import { CFG_FIN } from "../finance/FinanceEntreprise";
 import { CFG_FISC } from "../fiscal/CodeImpots";
 
 test("la mention « Diaporama » des tuiles suit la configuration des parcours", () => {
-  const cfgs = [CFG_COMMERCE, CFG_GESTION, CFG_MINES, CFG_ETH, CFG_FRAUDE, CFG_DT, CFG_PAIE, CFG_IFRS, CFG_EF, CFG_SYS1, CFG_BQ, CFG_RECOUV, CFG_SYC, CFG_ANGLAIS, CFG_FIN, CFG_FISC];
+  const cfgs = [CFG_COMMERCE, CFG_GESTION, CFG_MINES, CFG_ETH, CFG_FRAUDE, CFG_DT, CFG_PAIE, CFG_IFRS, CFG_EF, CFG_SYS1, CFG_BQ, CFG_RECOUV, CFG_SYC, CFG_ANGLAIS, CFG_ANGLAIS_FIN, CFG_FIN, CFG_FISC];
   expect(cfgs.filter(c => c.diaporama).map(c => c.id).sort()).toEqual([...AVEC_DIAPORAMA].sort());
 });
 
