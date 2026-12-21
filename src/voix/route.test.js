@@ -42,8 +42,8 @@ test("clé inconnue : 404, aucune synthèse", async () => {
   expect(r.code).toBe(404); expect(appels).toHaveLength(0);
 });
 
-test("texte bilingue : une seule synthèse Gemini Pro (voix Orus) d'une traite, son resserré, mis en cache puis relu", async () => {
-  const k = cle(p => p.length >= 3 && p.some(([l]) => l === "en"));
+test("texte français : une seule synthèse Gemini Pro (voix Orus) d'une traite, son resserré, mis en cache puis relu", async () => {
+  const k = Object.keys(MANIFESTE.e).find(x => /^v2-fr0-/.test(x) && MANIFESTE.e[x][0][1].length > 150);
   const r = await lire(k);
   expect(r.code).toBe(200);
   expect(r.h["Content-Type"]).toBe("audio/mpeg");
@@ -51,7 +51,7 @@ test("texte bilingue : une seule synthèse Gemini Pro (voix Orus) d'une traite, 
   expect(appels).toHaveLength(1);
   expect(appels[0].voice).toEqual({ languageCode: "fr-FR", name: "Orus", modelName: "gemini-2.5-pro-tts" });
   expect(appels[0].audioConfig.audioEncoding).toBe("LINEAR16");
-  expect(appels[0].input.prompt).toMatch(/accent anglais britannique/);
+  expect(appels[0].input.prompt).toMatch(/professeur bienveillant/);
   expect(appels[0].input.text).toBe(MANIFESTE.e[k].map(([, t]) => t).join(" "));
   expect(appels[0].auth).toBe("Bearer jeton-test");
   expect(r.corps.toString().startsWith("MP3|[gemini-2.5-pro-tts/Orus/fr-FR:")).toBe(true);
@@ -76,8 +76,8 @@ test("texte anglais : anglais britannique, consigne en anglais ; anglais standar
   expect(r.corps.toString()).toMatch(/^MP3\|\[gemini-2.5-pro-tts\/Orus\/en-US:/);
 });
 
-test("anglais pour la finance (« te ») : voix Chirp de même timbre par langue, passages raccordés et mis en cache, sans Gemini", async () => {
-  const k = Object.keys(MANIFESTE.e).find(x => /^v2-te0-/.test(x) && MANIFESTE.e[x].length >= 3);
+test.each([["anglais pour la finance", "te0"], ["phrasal verbs", "bd0"], ["phrasal verbs, diaporama", "bd"]])("%s (« %s ») : voix Chirp de même timbre par langue, passages raccordés et mis en cache, sans Gemini", async (_, mode) => {
+  const k = Object.keys(MANIFESTE.e).find(x => x.startsWith(`v2-${mode}-`) && MANIFESTE.e[x].length >= 3);
   const r = await lire(k);
   expect(r.code).toBe(200);
   expect(r.h["X-Voix"]).toBeUndefined();
@@ -89,7 +89,7 @@ test("anglais pour la finance (« te ») : voix Chirp de même timbre par langue
 
 test("Gemini en panne : voix Chirp de secours, servie sans cache pour retenter Gemini ensuite", async () => {
   panneGemini = 429;
-  const k2 = Object.keys(MANIFESTE.e).filter(x => MANIFESTE.e[x].length >= 2 && MANIFESTE.e[x].some(([l]) => l === "en"))[1];
+  const k2 = Object.keys(MANIFESTE.e).filter(x => /^v2-fr0?-/.test(x))[1];
   const r = await lire(k2);
   expect(r.code).toBe(200);
   expect(r.h["X-Voix"]).toBe("secours");

@@ -67,7 +67,8 @@ export function passages(mode, texte) {
   if (mode === "en") return [["en", t.trim()]];
   if (mode === "fr") return [["fr", texteOral(t)]];
   if (mode === "fr0") return [["fr", t.trim()]];
-  if (mode === "bi" || mode === "bi0") return segmentsLangues(t).map(s => [s.en ? "en" : "fr", s.en ? s.t.trim() : (mode === "bi" ? texteOral(s.t) : s.t.trim())]);
+  // « bd », « bd0 » (et les anciens « bi », « bi0 ») : passages découpés, chaque passage lu par la voix de sa langue
+  if (/^b[id]0?$/.test(mode)) return segmentsLangues(t).map(s => [s.en ? "en" : "fr", s.en ? s.t.trim() : (mode.length === 2 ? texteOral(s.t) : s.t.trim())]);
   // termes anglais dans un texte français (anglais pour la finance) : chaque passage lu par la voix de sa langue
   if (mode === "te" || mode === "te0") return segmentsTermes(t).map(s => [s.en ? "en" : "fr", s.en ? s.t.trim() : (mode === "te" ? texteOral(s.t) : s.t.trim())]);
   throw new Error(`Mode de lecture inconnu : ${mode}`);
@@ -84,7 +85,7 @@ export function construireManifeste(parcours = PARCOURS_VOIX) {
   };
   parcours.forEach(cfg => cfg.modules.forEach(m => {
     // mode de lecture du parcours : bilingue (phrasal verbs), termes anglais (anglais pour la finance) ou français
-    const oral = cfg.bilingue ? "bi" : cfg.termesAnglais ? "te" : "fr";
+    const oral = cfg.bilingue ? "bd" : cfg.termesAnglais ? "te" : "fr";
     // « Écouter le cours » (LecteurAudio) : segments déjà préparés pour l'oral
     cfg.audio(m).forEach(s => ajouter(`${oral}0`, s));
     // Caricatures animées : chaque étape lue par la voix off

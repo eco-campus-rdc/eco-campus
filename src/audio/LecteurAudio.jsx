@@ -62,7 +62,7 @@ export default function LecteurAudio({ K, segments, titre = "Écouter", sx, comp
     const t = ++jeton.current;
     iRef.current = n; sI(n); sEtat("lecture");
     // Voix HD (MP3, src/voix/lecteurHD.js) ; la voix du téléphone prend le relais si le fichier est indisponible
-    const mode = bilingue ? "bi0" : termes ? "te0" : "fr0";
+    const mode = bilingue ? "bd0" : termes ? "te0" : "fr0";
     if (n + 1 < segs.length) prechargerHD(segs[n + 1], mode);
     annulerHD.current = jouerHD(segs[n], mode, () => { if (jeton.current === t) lire(n + 1); },
       { vitesse: vRef.current, secours: () => { if (jeton.current === t) lireNavigateur(n, t, s); return () => {}; } });

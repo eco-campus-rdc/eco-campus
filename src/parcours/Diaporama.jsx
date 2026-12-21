@@ -188,7 +188,7 @@ export default function Diaporama({K,mob,mod,cle,parcours,col,onFermer,onFin,onE
       if(r>0){attente.current=setTimeout(()=>{if(j===jeton.current){voixFinie.current=true;avancerSiPret.current();}},r);return;}
       voixFinie.current=true;avancerSiPret.current();};
     // Voix HD : on télécharge d'avance les 3 étapes suivantes pour enchaîner sans attente du réseau
-    if(son){const m=en?"en":bilingue?"bi":termes?"te":"fr",apres=[];for(let a=i,b=k+1;apres.length<3&&a<diapos.length;b=0,a++)for(;b<diapos[a].etapes.length&&apres.length<3;b++)apres.push(diapos[a].etapes[b]);
+    if(son){const m=en?"en":bilingue?"bd":termes?"te":"fr",apres=[];for(let a=i,b=k+1;apres.length<3&&a<diapos.length;b=0,a++)for(;b<diapos[a].etapes.length&&apres.length<3;b++)apres.push(diapos[a].etapes[b]);
       if(e.en)prechargerHD(e.en,"en");apres.forEach(x=>{prechargerHD(x.dit,m);if(x.en)prechargerHD(x.en,"en");});}
     if(son){window.dispatchEvent(new CustomEvent(EVT_AUDIO,{detail:idAudio.current}));annuler.current=(en?parlerAnglais:bilingue?parlerBilingue:termes?parlerTermes:parler)(e.dit,e.en?()=>{if(j!==jeton.current)return;annuler.current=parlerAnglais(e.en,fini);}:fini);}
     else{attente.current=setTimeout(()=>{if(j===jeton.current){voixFinie.current=true;avancerSiPret.current();}},dureeSecours(e.dit+(e.en?` ${e.en}`:""))*1000);}

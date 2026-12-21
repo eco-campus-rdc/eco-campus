@@ -85,5 +85,5 @@ export function parlerTermes(texte, fin) {
   return jouerHD(texte, "te", fin, { vitesse: vitesse(), secours: f => lireTermes(texte, (t, en, g) => (en ? parlerAnglaisNavigateur(t, g) : parlerNavigateur(t, g)), f) });
 }
 export function parlerBilingue(texte, fin) {
-  return jouerHD(texte, "bi", fin, { vitesse: vitesse(), secours: f => lireBilingue(texte, (t, en, g) => (en ? parlerAnglaisNavigateur(t, g) : parlerNavigateur(t, g)), f) });
+  return jouerHD(texte, "bd", fin, { vitesse: vitesse(), secours: f => lireBilingue(texte, (t, en, g) => (en ? parlerAnglaisNavigateur(t, g) : parlerNavigateur(t, g)), f) });
 }

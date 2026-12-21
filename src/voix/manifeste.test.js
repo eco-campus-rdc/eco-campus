@@ -25,7 +25,8 @@ test("clés stables, distinctes selon le mode et la version des voix", () => {
 test("passages par langue : français préparé pour l'oral, anglais intact, textes bilingues découpés", () => {
   expect(passages("fr", "Montant : 3 239 880 FC.")[0][1]).not.toMatch(/3 239/);
   expect(passages("en", " She got in the taxi. ")).toEqual([["en", "She got in the taxi."]]);
-  expect(passages("bi0", "On dit get in pour monter.")).toEqual([["fr", "On dit"], ["en", "get in"], ["fr", "pour monter."]]);
+  expect(passages("bd0", "On dit get in pour monter.")).toEqual([["fr", "On dit"], ["en", "get in"], ["fr", "pour monter."]]);
+  expect(passages("bi0", "On dit get in pour monter.")).toEqual(passages("bd0", "On dit get in pour monter."));
 });
 
 test("contenu : tous les parcours, moins de 1,35 million de caractères (environ 34 $ de voix Gemini Pro), chaque texte sous la limite de Gemini (4 000 octets)", () => {
@@ -35,6 +36,13 @@ test("contenu : tous les parcours, moins de 1,35 million de caractères (environ
   Object.values(man.e).forEach(p => { p.forEach(([l, t]) => { expect(["fr", "en"]).toContain(l); expect(t.length).toBeGreaterThan(0); }); expect(Buffer.byteLength(p.map(([, t]) => t).join(" "))).toBeLessThan(4000); });
   // les clés du parcours d'anglais en mode bilingue contiennent bien de l'anglais
   expect(Object.values(man.e).some(p => p.some(([l, t]) => l === "en" && /get in/.test(t)))).toBe(true);
+});
+
+test("phrasal verbs : textes mêlés lus en voix découpée (modes « bd »), plus aucune clé « bi » (une seule voix Gemini)", () => {
+  expect(Object.keys(man.e).filter(k => /^v2-bi0?-/.test(k))).toHaveLength(0);
+  const pv = Object.entries(man.e).filter(([k]) => /^v2-bd0?-/.test(k)).map(([, p]) => p);
+  expect(pv.length).toBeGreaterThan(150);
+  expect(pv.some(p => p.some(([l, t]) => l === "en" && t === "get in"))).toBe(true);
 });
 
 test("anglais pour la finance : voix HD, termes anglais lus par la voix anglaise (modes « te »)", () => {
