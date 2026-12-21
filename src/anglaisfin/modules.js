@@ -5,7 +5,7 @@
 //   APF3 cas pratique ZAO IMMO SARL (états financiers présentés en anglais) ·
 //   APF4 anglais bancaire (KYC, AML, compliance, crédit documentaire) · APF5 écrits professionnels (e-mails, rapports) ·
 //   APF6 audit et contrôle interne (findings, recommandations) · APF7 carrière (CV et entretien en anglais).
-// APF1 à APF4 sont publiés : parcours « APF » (vue « anglf », src/anglaisfin/AnglaisFinance.jsx), examen final et
+// APF1 à APF5 sont publiés : parcours « APF » (vue « anglf », src/anglaisfin/AnglaisFinance.jsx), examen final et
 // certificat (src/attest/regles.js). Un nouveau module s'ajoute ici ET dans la liste APF de regles.js (vérifié par les tests).
 // Format : celui des parcours à modules (src/parcours/ParcoursModules.jsx) ; le jeu des paires vient du parcours
 // d'anglais (src/anglais/Lecon.jsx, kind « memoire ») et le journal de SYSCOHADA N1 (src/syscohada/Journal.jsx).
@@ -701,7 +701,158 @@ const APF4 = {
   ],
 };
 
-export const MODULES_ANGLAIS_FIN = [APF1, APF2, APF3, APF4];
+// ─────────────────────────────── APF5 · LES ÉCRITS PROFESSIONNELS ───────────────────────────────
+const APF5 = {
+  id: "APF5",
+  titre: "Les écrits professionnels : e-mails, rapports mensuels, réponses aux auditeurs",
+  court: "Écrits professionnels",
+  ico: "mail",
+  col: VERT,
+  duree: "50 min",
+  libre: false,
+  resume: "Écrire en anglais comme un professionnel de la finance : la structure d'un e-mail, les formules qui remplacent nos tournures françaises, le ton juste, le rapport mensuel au groupe (flash report) avec ses écarts sur budget, et des réponses claires aux questions de l'auditeur, jusqu'aux écritures d'ajustement.",
+  objectifs: [
+    "Rédiger un e-mail professionnel en anglais : objet explicite, message clé en tête, demande datée, formules justes.",
+    "Écrire le rapport mensuel au groupe (flash report) : chiffres du mois, écarts sur budget et leurs causes, trésorerie et actions.",
+    "Répondre par écrit aux demandes de l'auditeur : pièces à fournir, questions sur un solde, ajustements proposés et lettre d'affirmation.",
+  ],
+  blocs: [
+    { type: "essentiel", texte: "En finance, on écrit en anglais surtout trois choses. **1) L'e-mail** : un objet qui dit tout (**subject line**), le message clé dès la première phrase, puis les faits, puis ce que vous attendez et pour quand. **2) Le rapport mensuel au groupe**, souvent appelé **flash report** ou **monthly management report** : les chiffres du mois comparés au budget (**actual vs budget**), l'écart (**variance**), favorable (**favourable**) ou défavorable (**adverse**), et surtout sa cause (**driven by**, **due to**). **3) La réponse à l'auditeur** : on fournit les pièces de la liste **PBC** (prepared by client), on répond à chaque question par un fait vérifiable, et on corrige par une écriture quand l'auditeur a raison. Trois règles valent pour tout : des phrases courtes ; des chiffres avec leur unité et leur date (**CDF 412 million**, **as at 30 April 2026**) ; et une date d'engagement plutôt qu'un vague **as soon as possible**." },
+    { type: "texte", p: [
+      "Début mai 2026, Mme **Ruth MBUYI**, comptable de **Lisanga Distribution SARL**, clôture le mois d'avril. Elle doit envoyer le **flash report** d'avril à M. **Pieter VAN WYK**, contrôleur financier du groupe à Johannesburg, au plus tard le **8 mai**.",
+      "Au même moment, Mme **Grace KABEYA**, manager du cabinet fictif **Bomoko Audit**, prépare l'audit intermédiaire des comptes du groupe en RDC. Elle envoie sa liste de documents et ses premières questions. Tous les montants sont en francs congolais (CDF) ; les dollars sont convertis au cours fictif de 2 850 FC pour 1 $.",
+    ] },
+    { type: "schema", kind: "tableau", titre: "La structure d'un e-mail professionnel", entetes: ["Partie", "En anglais", "Exemple : l'envoi du flash report"], lignes: [
+      ["L'objet", "Subject line", "Lisanga: April 2026 flash report (revenue 8.4% below budget)"],
+      ["La salutation", "Greeting", "Dear Pieter, (ou Hi Pieter, entre collègues qui se connaissent)"],
+      ["Le message clé, en premier", "Key message", "April revenue was CDF 412 million, 8.4% below budget."],
+      ["Les faits et les chiffres", "Body: facts and figures", "The shortfall is mainly due to the late arrival of a shipment at Matadi."],
+      ["La demande, avec une date", "Request or next step", "Could you send us the revised forecast template by 12 May?"],
+      ["La formule de fin", "Closing line", "Please let me know if you have any questions."],
+      ["La signature", "Sign-off and signature", "Kind regards, Ruth MBUYI, Accountant, Lisanga Distribution SARL"],
+    ], note: "Un e-mail, un sujet. Si le lecteur ne lit que l'objet et la première phrase, il doit savoir l'essentiel." },
+    { type: "schema", kind: "tableau", titre: "Les formules utiles : du français à l'anglais", entetes: ["En français", "En anglais", "À retenir"], lignes: [
+      ["Veuillez trouver ci-joint", "Please find attached; attached is", "**Enclosed** s'emploie pour un courrier papier"],
+      ["Suite à notre appel", "Further to our call; following our call", "Rappelez le contexte en une ligne, pas plus"],
+      ["Je me permets de vous relancer", "I am following up on my email of 5 May", "Poli et factuel : citez la date du premier message"],
+      ["Je reviens vers vous", "I will get back to you by Friday", "Jamais « I come back to you » ; donnez un jour"],
+      ["Comme convenu", "As agreed; as discussed", "Utile pour confirmer par écrit ce qui a été dit au téléphone"],
+      ["Pourriez-vous… ?", "Could you please…?; would you mind…?", "**Would you mind** se construit avec la forme en -ing : would you mind sending…"],
+      ["Dans l'attente de votre retour", "I look forward to hearing from you", "Toujours -ing après **look forward to** : I look forward to receiving…"],
+      ["N'hésitez pas à me contacter", "Please let me know if you have any questions", "Plus naturel que « do not hesitate to contact me »"],
+      ["Je vous prie d'agréer…", "Kind regards; best regards", "Dans une lettre : **Yours sincerely** (destinataire nommé), **Yours faithfully** (Dear Sir or Madam)"],
+    ] },
+    { type: "schema", kind: "cartes", titre: "Le ton juste : six réflexes d'écriture", cartes: [
+      { ico: "target-arrow", t: "Bottom line up front : le message d'abord", d: "Le lecteur veut la conclusion avant l'explication. Commencez par **April revenue was 8.4% below budget**, pas par l'historique du mois." },
+      { ico: "message-circle", t: "Polite requests : demander poliment", d: "**Could you please…**, **Would you mind…**, **We would be grateful if…** : la politesse passe par la forme de la question, pas par la longueur." },
+      { ico: "alert-circle", t: "Bad news : annoncer un problème", d: "Le fait, l'impact chiffré, la cause, puis l'action : **We have identified an unrecorded invoice of CDF 4.2 million; it has now been accrued.** Ni excuses en cascade, ni minimisation." },
+      { ico: "calendar", t: "Dates : écrire sans ambiguïté", d: "05/04/2026 veut dire 5 avril à Londres et 4 mai à New York. Écrivez **5 April 2026**, et **as at** pour un solde, **for the month ended** pour un résultat." },
+      { ico: "number", t: "Numbers : le format anglais", d: "La virgule sépare les milliers et le point les décimales : **1,250.50**. Abréviations courantes : **m** (million), **bn** (billion, un milliard), **k** (millier). Unité en tête : **CDF 412 million**, **USD 80,000**." },
+      { ico: "abc", t: "Abbreviations : avec modération", d: "**FYI** (pour information), **YTD** (year to date, depuis le début de l'exercice), **MTD** (month to date), **TBC** (à confirmer), **N/A** (sans objet). **ASAP** sonne pressant : préférez une date." },
+    ] },
+    { type: "schema", kind: "flux", titre: "Les six parties du flash report", etapes: [
+      { op: "1", l: "Headline : le titre", d: "Le message du mois en une phrase : **Revenue 8.4% below budget; cash remains strong**" },
+      { op: "2", l: "Key figures : les chiffres clés", d: "Chiffre d'affaires, marge brute, charges, résultat : **actual**, **budget**, **variance**, pour le mois et en cumul (**YTD**)" },
+      { op: "3", l: "Variance analysis : l'analyse des écarts", d: "Chaque écart significatif avec sa cause : **driven by**, **due to**, **partly offset by**" },
+      { op: "4", l: "Cash and working capital : trésorerie et BFR", d: "La **cash position** à la fin du mois, les créances et dettes, les lignes de crédit" },
+      { op: "5", l: "Risks and issues : risques et problèmes", d: "Ce qui peut changer les chiffres : litige, retard d'importation, question de l'auditeur" },
+      { op: "6", l: "Outlook and actions : prévisions et actions", d: "Ce qui est attendu le mois suivant, qui fait quoi et pour quand", fort: true },
+    ] },
+    { type: "schema", kind: "tableau", titre: "Les mots de l'écart : expliquer une variance", entetes: ["En anglais", "En français", "La phrase de Lisanga en avril 2026"], lignes: [
+      ["Actual vs budget", "Réalisé par rapport au budget", "Actual revenue: CDF 412.0 million; budget: CDF 450.0 million."],
+      ["Adverse variance", "Écart défavorable", "An adverse variance of CDF 38.0 million, or 8.4%."],
+      ["Favourable variance", "Écart favorable", "Staff costs show a favourable variance of CDF 1.5 million."],
+      ["Driven by, due to", "Dû à, s'explique par", "The shortfall is mainly due to the late arrival of a shipment at Matadi."],
+      ["Partly offset by", "Compensé en partie par", "Year to date, the shortfall is partly offset by a strong first quarter."],
+      ["Year to date (YTD)", "Cumul depuis le début de l'exercice", "YTD revenue: CDF 1,716.0 million, CDF 24.0 million (1.4%) below budget."],
+      ["One-off, non-recurring", "Ponctuel, non récurrent", "Two one-off emergency deliveries added CDF 2.1 million to transport costs."],
+      ["In line with, ahead of, behind", "Conforme à, en avance sur, en retard sur", "Gross margin is behind budget at 31.0% against 32.0%."],
+    ], note: "Augmenter **by** donne l'écart, augmenter **to** donne le niveau atteint : « revenue fell by CDF 38 million » n'est pas « revenue fell to CDF 38 million »." },
+    { type: "schema", kind: "journal", titre: "Les ajustements demandés par l'auditeur, lus en anglais", ecritures: [
+      { date: "30/04", libelle: "Facture de transport d'avril de Kin Express (fictif), reçue le 6 mai. En anglais : accrual for an unrecorded liability", lignes: [
+        { c: "612", l: "Transports sur ventes (Carriage outwards)", d: 4200000 },
+        { c: "408", l: "Fournisseurs, factures non parvenues (Accrued expenses)", cr: 4200000 }] },
+      { date: "30/04", libelle: "Avance reçue de Malu Market (fictif) pour une commande de mai, passée au crédit de son compte client. En anglais : reclassification of a customer advance", lignes: [
+        { c: "411", l: "Clients (Trade receivables)", d: 15000000 },
+        { c: "4191", l: "Clients, avances et acomptes reçus (Customer advances)", cr: 15000000 }] },
+      { date: "30/04", libelle: "Frais du relevé d'avril de la Mwinda Bank non comptabilisés : 100 $ à 2 850 FC. En anglais : unrecorded bank charges", lignes: [
+        { c: "631", l: "Frais bancaires (Bank charges)", d: 285000 },
+        { c: "521", l: "Banques locales (Cash at bank)", cr: 285000 }] },
+    ], note: "L'auditeur parle de **proposed adjustments** : la société les passe (**adjusted**) ou explique pourquoi elle ne les passe pas (**unadjusted differences**)." },
+    { type: "schema", kind: "memoire", titre: "Entraînement : le jeu des paires", consigne: "Retournez deux cartes : une formule anglaise et sa traduction.", paires: [
+      ["Please find attached", "Veuillez trouver ci-joint"],
+      ["I look forward to hearing from you", "Dans l'attente de votre retour"],
+      ["Further to our call", "Suite à notre appel"],
+      ["Adverse variance", "Écart défavorable"],
+      ["Year to date", "Cumul depuis le début de l'exercice"],
+      ["Partly offset by", "Compensé en partie par"],
+      ["Management representation letter", "Lettre d'affirmation de la direction"],
+      ["Proposed adjustment", "Ajustement proposé par l'auditeur"],
+    ] },
+    { type: "schema", kind: "tableau", titre: "Répondre à l'auditeur : la question et la réponse", entetes: ["Ce que demande l'auditeur", "Ce que cela veut dire", "Une réponse claire"], lignes: [
+      ["Please upload the items on the PBC list to the portal by 15 May.", "Déposez sur la plateforme, avant le 15 mai, les documents de la liste PBC : ceux que la société prépare elle-même.", "We will upload items 1 to 12 by 13 May; item 13, the fixed asset register, will follow on 20 May."],
+      ["We have selected 25 sales invoices for testing. Please provide the delivery notes.", "L'auditeur a tiré un échantillon de 25 factures et veut les bons de livraison correspondants.", "Please find attached the 25 delivery notes, in the order of your sample."],
+      ["Invoice KE-0412 from Kin Express was received on 6 May but relates to April deliveries. Has it been accrued?", "Cette facture de transport d'avril, reçue en mai, a-t-elle été enregistrée en factures non parvenues ?", "It had not been accrued. We have now posted an accrual of CDF 4.2 million to account 408 in April."],
+      ["Trade receivables include a credit balance of CDF 15 million for Malu Market.", "Un client présente un solde créditeur de 15 millions dans les créances.", "It is an advance received for a May order. We have reclassified it to customer advances (account 4191)."],
+      ["Bank charges of USD 100 on the April statement are not in the ledger.", "Des frais de 100 $ figurent sur le relevé d'avril mais pas en comptabilité.", "Agreed. We have recorded them (CDF 285,000) and will now review the bank statement every week."],
+      ["Please provide the signed management representation letter.", "Fournissez la lettre d'affirmation signée par la direction.", "The managing director will sign it on the date of your report; please send us the final draft."],
+    ], note: "Une réponse par question, dans l'ordre de l'auditeur, avec le numéro de la pièce jointe. Si vous n'avez pas encore la réponse, dites-le et donnez une date." },
+    { type: "schema", kind: "tableau", titre: "Le flash report d'avril 2026 de Lisanga", entetes: ["Rubrique", "Ce que cela veut dire", "La phrase de Lisanga"], lignes: [
+      ["Headline", "Le message du mois", "Revenue 8.4% below budget due to a delayed shipment; cash remains strong."],
+      ["Revenue", "Le chiffre d'affaires du mois et l'écart", "Revenue was CDF 412.0 million, CDF 38.0 million below budget."],
+      ["Gross margin", "La marge brute, en valeur et en pourcentage", "Gross margin was CDF 127.7 million, or 31.0% of revenue, against a budget of 32.0%."],
+      ["Operating expenses", "Les charges, avec les écarts expliqués", "Transport costs were CDF 4.6 million above budget, driven by higher fuel prices and two emergency deliveries."],
+      ["Cash", "La trésorerie à la fin du mois", "Cash at 30 April was CDF 310 million; the USD 80,000 letter of credit was settled on 2 April."],
+      ["Audit", "Où en est l'audit", "The interim audit starts on 11 May; three adjustments have been posted in the April accounts."],
+      ["Outlook", "Ce qui est attendu le mois suivant", "We expect to recover most of the April shortfall in May, when the delayed goods are sold."],
+    ] },
+    { type: "schema", kind: "dilemme", titre: "Cas pratique : annoncer une mauvaise nouvelle au groupe", situation: "Le 6 mai, Mme MBUYI constate que le chiffre d'affaires d'avril est inférieur de 38 millions au budget, et l'auditeur vient de relever une facture de transport de 4,2 millions non comptabilisée. Le flash report est attendu le 8 mai. Le directeur commercial lui conseille d'attendre « d'avoir une explication complète ».", options: [
+      { l: "Attendre d'avoir toutes les explications et envoyer le rapport en retard", pour: "Le rapport sera complet et le groupe n'aura qu'un seul message à lire", contre: "Le groupe consolide toutes ses filiales à date fixe : un retard bloque la consolidation, et le silence inquiète plus qu'un écart expliqué" },
+      { l: "Envoyer à temps un rapport direct : le chiffre, l'écart, la cause connue, ce qui reste à confirmer et pour quand", pour: "Le groupe a l'information à temps, sait ce qui est sûr et ce qui ne l'est pas, et la crédibilité de Lisanga est préservée", contre: "Il faudra peut-être envoyer un complément quand la cause sera entièrement confirmée" },
+      { l: "Envoyer à temps, mais placer l'écart en fin de rapport avec un ton rassurant", pour: "Le rapport paraît plus positif à la première lecture", contre: "Le contrôleur du groupe trouvera l'écart de toute façon ; il lira la suite avec méfiance, et l'auditeur aussi" },
+    ], question: "Quel rapport Mme MBUYI envoie-t-elle le 8 mai, et quelle est sa première phrase ?", piste: "La deuxième option : à temps, le message clé en tête, et une distinction nette entre ce qui est certain et ce qui reste à confirmer. Première phrase possible : « April revenue was CDF 412.0 million, CDF 38.0 million (8.4%) below budget, mainly due to the late arrival of a shipment at Matadi; we expect to recover most of it in May. » Puis : « The auditors identified an unrecorded transport invoice of CDF 4.2 million, which has now been accrued. »" },
+    { type: "pieges", puces: [
+      "Écrire **I come back to you** pour « je reviens vers vous » : dites **I will get back to you**, avec une date.",
+      "Confondre **actually** (en fait) et « actuellement » (**currently**), **eventually** (finalement) et « éventuellement » (**possibly**).",
+      "Mettre au pluriel des mots indénombrables : **information**, **advice**, **feedback**, **equipment** ne prennent jamais de s.",
+      "Écrire une date en chiffres (05/04/2026) : selon le lecteur, c'est le 5 avril ou le 4 mai. Écrivez **5 April 2026**.",
+      "Garder le format français des nombres : 1 250,50 s'écrit **1,250.50** en anglais, et un **billion** est un milliard.",
+      "Promettre **as soon as possible** à l'auditeur : il note une date, pas une intention. Donnez un jour précis et tenez-le.",
+    ] },
+    { type: "articles", refs: [
+      "IAASB, International Standard on Auditing (ISA) 500, Audit Evidence : nature des éléments probants que l'auditeur demande à l'entité (documents, explications, rapprochements).",
+      "IAASB, ISA 505, External Confirmations : demandes de confirmation adressées aux clients, fournisseurs et banques, et traitement des écarts (exceptions).",
+      "IAASB, ISA 580, Written Representations : lettre d'affirmation de la direction, datée le plus près possible de la date du rapport de l'auditeur, et jamais après.",
+    ] },
+  ],
+  narration: [
+    "Dans ce module, nous écrivons en anglais. Début mai 2026, Mme Mbuyi, comptable de Lisanga Distribution, doit envoyer au groupe le flash report d'avril et répondre aux premières questions de l'auditeur.",
+    "D'abord, l'e-mail. Un objet qui dit tout, la subject line ; le message clé dans la première phrase ; puis les faits et les chiffres ; enfin, la demande, avec une date. Et quelques formules justes : please find attached, further to our call, I look forward to hearing from you, kind regards.",
+    "Ensuite, le ton. On demande poliment avec could you please ; on annonce un problème par le fait, le montant, la cause et l'action. On écrit les dates en toutes lettres, 5 April 2026, et les nombres au format anglais, avec la virgule pour les milliers.",
+    "Le rapport mensuel au groupe, le flash report, compare le réalisé au budget : actual vs budget. L'écart, la variance, est favourable ou adverse, et on l'explique avec driven by, due to ou partly offset by. En avril, le chiffre d'affaires de Lisanga est de 412 millions de francs, 38 millions sous le budget, soit 8,4 pour cent.",
+    "Avec l'auditeur, on fournit les pièces de la liste PBC, prepared by client, à la date promise, et on répond à chaque question par un fait vérifiable. Quand l'auditeur a raison, on passe l'écriture : ici, une facture de transport non parvenue, une avance client à reclasser et des frais bancaires oubliés.",
+    "Enfin, la direction signe la management representation letter, la lettre d'affirmation, à la date du rapport de l'auditeur. Dans le module suivant, nous passerons à l'audit et au contrôle interne : findings, recommandations et plans d'action.",
+  ],
+  qcm: [
+    { q: "Où place-t-on le message clé dans un e-mail professionnel en anglais ?", r: ["Dans l'objet et la première phrase", "Dans le dernier paragraphe du message", "Dans une pièce jointe au format PDF", "Juste avant la formule de politesse"], b: 0, e: "Bottom line up front : le lecteur doit comprendre l'essentiel en lisant l'objet et la première phrase." },
+    { q: "Comment traduire « Veuillez trouver ci-joint » dans un e-mail ?", r: ["Please find attached", "Please find enclosed", "Please see joined", "Please look below"], b: 0, e: "« Enclosed » s'emploie plutôt pour un courrier papier ; « attached » pour une pièce jointe d'e-mail." },
+    { q: "Quelle est la bonne traduction de « Je reviens vers vous vendredi » ?", r: ["I will get back to you on Friday", "I will come back to you on Friday", "I will return towards you on Friday", "I will go back to you on Friday"], b: 0, e: "« Come back to you » est un calque du français ; on dit « get back to you »." },
+    { q: "Quelle phrase est correcte ?", r: ["I look forward to hearing from you", "I look forward to hear from you", "I am looking forward hear from you", "I look forward for hearing from you"], b: 0, e: "Après « look forward to », le verbe prend la forme en -ing." },
+    { q: "Que signifie « adverse variance » dans un rapport mensuel ?", r: ["Un écart défavorable par rapport au budget", "Un écart favorable par rapport au budget", "Une erreur de saisie relevée par l'auditeur", "Une variation du cours de change du mois"], b: 0, e: "Adverse : défavorable (moins de produits ou plus de charges que prévu) ; favourable : favorable." },
+    { q: "Que veut dire « YTD » ?", r: ["Year to date : depuis le début de l'exercice", "Yearly target data : les objectifs annuels", "Year-end tax declaration : la liasse fiscale", "Yesterday's trading day : la veille"], b: 0, e: "On présente souvent le mois (month) et le cumul (YTD) côte à côte." },
+    { q: "« Revenue fell by CDF 38 million » signifie :", r: ["Le chiffre d'affaires a baissé de 38 millions", "Le chiffre d'affaires est tombé à 38 millions", "Le chiffre d'affaires a baissé de 38 pour cent", "Le chiffre d'affaires dépasse 38 millions"], b: 0, e: "« By » donne l'écart ; « to » donne le niveau atteint." },
+    { q: "Comment écrire sans ambiguïté la date du 5 avril 2026 ?", r: ["5 April 2026", "05/04/2026", "04/05/2026", "2026/5/4"], b: 0, e: "En chiffres, 05/04 se lit 5 avril au Royaume-Uni et 4 mai aux États-Unis." },
+    { q: "Comment s'écrit « 1 250,50 » en anglais ?", r: ["1,250.50", "1.250,50", "1 250,50", "1'250.50"], b: 0, e: "En anglais, la virgule sépare les milliers et le point les décimales." },
+    { q: "Que désigne la liste « PBC » dans un audit ?", r: ["Les documents préparés par la société pour l'auditeur", "Les contrôles que l'auditeur effectue au bureau du client", "Les clients à qui l'auditeur envoie des confirmations", "Les écritures proposées par l'auditeur à la clôture"], b: 0, e: "PBC : prepared by client. La société s'engage sur une date de remise pour chaque document." },
+    { q: "Quelle écriture constate la facture de transport d'avril reçue en mai ?", r: ["Débit 612 Transports sur ventes, crédit 408 Factures non parvenues", "Débit 408 Factures non parvenues, crédit 612 Transports sur ventes", "Débit 612 Transports sur ventes, crédit 521 Banques locales", "Débit 411 Clients, crédit 612 Transports sur ventes"], b: 0, e: "La charge appartient à avril : on la constate en avril, avec une dette en factures non parvenues (accrued expenses)." },
+    { q: "Un client a versé une avance de 15 millions, enregistrée au crédit de son compte 411. Que fait-on ?", r: ["On la reclasse au compte 4191 Clients, avances reçues", "On la laisse au compte 411, en diminution des créances", "On la passe en produit au compte 701 Ventes", "On l'annule et on rembourse aussitôt le client"], b: 0, e: "Une avance reçue est une dette envers le client (customer advance), pas une diminution des créances." },
+    { q: "Qui signe la « management representation letter » ?", r: ["La direction de la société auditée", "L'associé du cabinet d'audit", "Le contrôleur financier du groupe", "Le directeur de la banque principale"], b: 0, e: "ISA 580 : la direction confirme par écrit certaines déclarations ; la lettre est datée au plus près du rapport de l'auditeur, jamais après." },
+    { q: "Que répondre à l'auditeur si un document ne sera prêt que dans dix jours ?", r: ["Donner la date précise de remise et la tenir", "Promettre de l'envoyer as soon as possible", "Ne pas répondre tant que le document manque", "Envoyer une version provisoire sans le dire"], b: 0, e: "L'auditeur planifie ses travaux sur des dates : « item 13 will follow on 20 May »." },
+    { q: "Lequel de ces mots ne prend jamais de « s » en anglais ?", r: ["Information", "Invoice", "Statement", "Variance"], b: 0, e: "Information, advice, feedback et equipment sont indénombrables : « some information », « a piece of advice »." },
+  ],
+};
+
+export const MODULES_ANGLAIS_FIN = [APF1, APF2, APF3, APF4, APF5];
 
 // Plan du parcours (titres provisoires des modules à rédiger)
 export const PLAN_ANGLAIS_FIN = [
