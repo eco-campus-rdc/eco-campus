@@ -188,7 +188,7 @@ export const OBJECTIFS = {
     ],
   },
   APF: {
-    general: "Travailler en anglais avec une maison mère, un auditeur ou un investisseur : nommer les comptes, lire et présenter des états financiers SYSCOHADA en anglais.",
+    general: "Travailler en anglais avec une maison mère, un auditeur ou un investisseur : nommer les comptes, lire et présenter des états financiers SYSCOHADA en anglais, échanger avec la banque.",
     competences: [
       "Nommer en anglais les livres, les cinq familles de comptes et les principaux comptes SYSCOHADA (trial balance, ledger, payables, receivables).",
       "Lire en anglais les écritures de fin d'exercice (accruals, prepayments, depreciation, provisions) et éviter les faux amis d'un reporting.",
@@ -196,6 +196,7 @@ export const OBJECTIFS = {
       "Calculer et commenter en anglais les ratios d'un reporting : marges, liquidité, délai clients, taux d'impôt effectif.",
       "Présenter en anglais les états financiers SYSCOHADA d'une société congolaise, références comprises, et en expliquer les écarts avec les IFRS.",
       "Rédiger en anglais le commentaire de gestion d'un exercice et répondre aux questions d'un investisseur ou d'un auditeur.",
+      "Échanger en anglais avec une banque : KYC, lutte contre le blanchiment (AML), crédit documentaire selon les UCP 600 et reporting de trésorerie au groupe.",
     ],
   },
   DTRAV: {

@@ -5,7 +5,7 @@
 //   APF3 cas pratique ZAO IMMO SARL (états financiers présentés en anglais) ·
 //   APF4 anglais bancaire (KYC, AML, compliance, crédit documentaire) · APF5 écrits professionnels (e-mails, rapports) ·
 //   APF6 audit et contrôle interne (findings, recommandations) · APF7 carrière (CV et entretien en anglais).
-// APF1, APF2 et APF3 sont publiés : parcours « APF » (vue « anglf », src/anglaisfin/AnglaisFinance.jsx), examen final et
+// APF1 à APF4 sont publiés : parcours « APF » (vue « anglf », src/anglaisfin/AnglaisFinance.jsx), examen final et
 // certificat (src/attest/regles.js). Un nouveau module s'ajoute ici ET dans la liste APF de regles.js (vérifié par les tests).
 // Format : celui des parcours à modules (src/parcours/ParcoursModules.jsx) ; le jeu des paires vient du parcours
 // d'anglais (src/anglais/Lecon.jsx, kind « memoire ») et le journal de SYSCOHADA N1 (src/syscohada/Journal.jsx).
@@ -547,7 +547,161 @@ const APF3 = {
   ],
 };
 
-export const MODULES_ANGLAIS_FIN = [APF1, APF2, APF3];
+// ─────────────────────────────── APF4 · L'ANGLAIS BANCAIRE ───────────────────────────────
+// Lisanga Distribution ouvre un compte en dollars à la Mwinda Bank (banque fictive) et importe d'Afrique du Sud par
+// crédit documentaire auprès de Cape Foods (Pty) Ltd (société fictive). Sources : loi RDC n° 22/068 du 27 décembre 2022
+// (LBC/FT/P), Recommandations du GAFI, Règles et usances uniformes de l'ICC (UCP 600) ; écritures vérifiées par les tests.
+const APF4 = {
+  id: "APF4",
+  titre: "L'anglais bancaire : KYC, AML, compliance, crédit documentaire et reporting au groupe",
+  court: "Anglais bancaire",
+  ico: "building-bank",
+  col: VERT,
+  duree: "50 min",
+  libre: false,
+  resume: "Le compte, les virements et les frais en anglais, le KYC et la lutte contre le blanchiment (AML) vus de l'entreprise, puis un crédit documentaire de 80 000 $ de bout en bout : étapes, documents, règles des UCP 600, écritures et reporting de trésorerie au groupe.",
+  objectifs: [
+    "Comprendre et rédiger en anglais les échanges courants avec une banque : relevés, virements, dates de valeur, frais et lignes de crédit.",
+    "Répondre à une demande KYC ou AML de la banque (bénéficiaire effectif, origine des fonds, filtrage) et reconnaître les signaux d'alerte.",
+    "Suivre un crédit documentaire en anglais, des documents à la levée des réserves, et en rendre compte au groupe.",
+  ],
+  blocs: [
+    { type: "essentiel", texte: "La banque parle anglais dès qu'il y a un groupe, un fournisseur étranger ou un paiement en devises. Trois familles de mots reviennent. **1) Le compte et les paiements** : **current account** (compte courant), **bank statement** (relevé), **wire transfer** (virement, souvent par **SWIFT**), **value date** (date de valeur), **overdraft facility** (autorisation de découvert) et **bank charges** (frais bancaires). **2) La conformité, la compliance** : à l'ouverture du compte puis tout au long de la relation, la banque applique le **KYC** (Know Your Customer : connaître son client) ; elle identifie le **beneficial owner** (le bénéficiaire effectif), filtre les noms sur les listes de sanctions (**sanctions screening**) et, en cas de doute, adresse une **suspicious transaction report** (déclaration de soupçon) à la **CENAREF**, la cellule de renseignement financier de la RDC. C'est l'**AML** : la lutte contre le blanchiment de capitaux et le financement du terrorisme. **3) Le commerce international** : avec un **letter of credit** (crédit documentaire), régi par les **UCP 600** de la Chambre de commerce internationale, la banque paie le fournisseur contre des **documents conformes**, pas contre la marchandise. Un réflexe : quand la banque demande une pièce ou signale une **discrepancy** (une réserve), on répond vite et par écrit, et on ne cherche jamais à contourner un contrôle de conformité." },
+    { type: "texte", p: [
+      "Lisanga Distribution SARL ouvre un compte en dollars à la **Mwinda Bank**, une banque fictive de Kinshasa, pour importer des conserves de son fournisseur sud-africain **Cape Foods (Pty) Ltd**, à Durban (société fictive). La commande de mars 2026 s'élève à **80 000 $**, payable par **crédit documentaire irrévocable**, livraison **CIF Matadi** (Incoterms 2020).",
+      "Mme **Ruth MBUYI** répond au service conformité de la banque et rend compte chaque mois à la trésorerie du groupe, à Johannesburg. Les montants en francs congolais sont convertis au cours fictif de 2 850 FC pour 1 $.",
+    ] },
+    { type: "schema", kind: "tableau", titre: "Le compte bancaire et les paiements", entetes: ["En français", "En anglais", "À retenir"], lignes: [
+      ["Compte courant", "Current account (UK), checking account (US)", "Ici, « current » ne veut pas dire « circulant » comme dans current assets"],
+      ["Relevé bancaire", "Bank statement", "« Please send the bank statements for March » : envoyez les relevés de mars"],
+      ["Virement", "Wire transfer, bank transfer", "Les virements internationaux passent par **SWIFT** ; le code de la banque est le **SWIFT code** (BIC)"],
+      ["Date de valeur", "Value date", "La date à laquelle les fonds sont réellement crédités ou débités, pas la date de l'opération"],
+      ["Autorisation de découvert", "Overdraft facility", "**Facility** : ligne de crédit accordée ; **drawn** : utilisée ; **undrawn** : disponible"],
+      ["Frais bancaires", "Bank charges, bank fees", "Ici, « charges » a bien le sens de frais facturés (voir le module 1)"],
+      ["Signataire autorisé", "Authorised signatory", "La liste des signataires et de leurs pouvoirs : le **bank mandate**"],
+      ["Ordre permanent, prélèvement", "Standing order, direct debit", "Le **standing order** part de vous ; le **direct debit** est demandé par le créancier"],
+      ["Rapprochement bancaire", "Bank reconciliation", "Vu au module 1 : **outstanding cheques**, **deposits in transit**"],
+    ] },
+    { type: "schema", kind: "cartes", titre: "KYC : ce que la banque demande pour ouvrir le compte", cartes: [
+      { ico: "building", t: "Certificate of incorporation : l'immatriculation", d: "L'extrait du RCCM, les statuts (**articles of association**), l'identification nationale et le numéro d'impôt (**tax identification number**, NIF)." },
+      { ico: "user-check", t: "Directors : les dirigeants", d: "Les pièces d'identité du gérant et des signataires (**authorised signatories**), avec la décision qui leur donne pouvoir (**board resolution** ou procès-verbal d'assemblée)." },
+      { ico: "users", t: "Beneficial owner : le bénéficiaire effectif", d: "La personne physique qui, en dernier ressort, possède ou contrôle la société (**ultimate beneficial owner**, UBO), même à travers une société mère. Pour Lisanga : les actionnaires du groupe de Johannesburg." },
+      { ico: "home", t: "Proof of address : l'adresse", d: "Un justificatif du siège (bail, facture) ; la banque peut aussi visiter les locaux." },
+      { ico: "coin", t: "Source of funds : l'origine des fonds", d: "D'où vient l'argent versé : ventes, apport du groupe, emprunt. Pour un gros versement, la banque demande des justificatifs (**supporting documents**)." },
+      { ico: "refresh", t: "KYC refresh : la mise à jour", d: "Le dossier n'est pas fait une fois pour toutes : la banque le met à jour périodiquement et à chaque changement (nouveau gérant, nouvel actionnaire). Un dossier incomplet peut bloquer les virements." },
+    ] },
+    { type: "schema", kind: "tableau", titre: "La lutte contre le blanchiment (AML) : les mots de la conformité", entetes: ["En anglais", "En français", "Ce qu'il faut savoir"], lignes: [
+      ["Money laundering", "Blanchiment de capitaux", "Trois étapes classiques : **placement** (introduire l'argent), **layering** (l'empiler par des opérations successives), **integration** (le réinjecter dans l'économie légale)"],
+      ["Terrorist financing", "Financement du terrorisme", "Il peut porter sur de petites sommes d'origine licite : c'est la destination des fonds qui compte"],
+      ["Customer due diligence (CDD)", "Vigilance à l'égard de la clientèle", "**Enhanced due diligence** (EDD) : vigilance renforcée pour les clients ou les opérations à risque élevé"],
+      ["Politically exposed person (PEP)", "Personne politiquement exposée", "Un responsable public, sa famille et ses proches associés : vigilance renforcée et accord de la direction de la banque"],
+      ["Sanctions screening", "Filtrage des listes de sanctions", "Les noms sont comparés aux listes (Nations unies et, souvent, OFAC ou Union européenne) ; un **hit** peut être un **false positive** (un homonyme)"],
+      ["Red flag", "Signal d'alerte", "Exemple : des dépôts en espèces fractionnés juste sous un seuil (**structuring**, ou **smurfing**)"],
+      ["Suspicious transaction report (STR)", "Déclaration de soupçon", "En RDC, elle est adressée à la **CENAREF** (Cellule nationale des renseignements financiers)"],
+      ["Tipping-off", "Avertir le client", "Interdit : on ne dit jamais au client qu'une déclaration de soupçon a été faite"],
+      ["Record keeping", "Conservation des documents", "La banque garde les pièces d'identification et les traces des opérations pendant la durée fixée par la loi"],
+    ], note: "En RDC : loi n° 22/068 du 27 décembre 2022 portant lutte contre le blanchiment de capitaux, le financement du terrorisme et de la prolifération des armes de destruction massive, qui remplace la loi n° 04/016 du 19 juillet 2004. La CENAREF, la Banque centrale du Congo (BCC) et l'ARCA (assurances) en contrôlent l'application, chacune pour ses assujettis." },
+    { type: "schema", kind: "flux", titre: "Le crédit documentaire en sept étapes", etapes: [
+      { op: "1", l: "Sales contract : le contrat", d: "Lisanga et Cape Foods conviennent d'un paiement par **letter of credit** (L/C) et d'un Incoterm : CIF Matadi" },
+      { op: "2", l: "Application : la demande d'ouverture", d: "Lisanga (**applicant**, le donneur d'ordre) demande à la Mwinda Bank (**issuing bank**, la banque émettrice) d'ouvrir le crédit" },
+      { op: "3", l: "Issuance and advice : émission et notification", d: "La banque émettrice envoie le crédit par SWIFT (message **MT700**) à la banque du fournisseur (**advising bank**), qui le notifie au **beneficiary** ; si elle s'engage à payer, c'est une **confirming bank**" },
+      { op: "4", l: "Shipment : l'expédition", d: "Cape Foods charge la marchandise à Durban et obtient le **bill of lading** (le connaissement)" },
+      { op: "5", l: "Presentation : la présentation des documents", d: "Au plus tard 21 jours après l'expédition et avant l'**expiry date**, sauf autre délai prévu par le crédit (UCP 600, art. 14 c)" },
+      { op: "6", l: "Examination : l'examen", d: "Chaque banque a au plus **cinq jours ouvrés bancaires** pour dire si la présentation est conforme (**complying presentation**) ; sinon, elle relève des **discrepancies** (art. 14 b)" },
+      { op: "7", l: "Payment : le paiement", d: "La banque paie (**at sight**, à vue, ou à échéance) et remet les documents à Lisanga, qui dédouane la marchandise", fort: true },
+    ] },
+    { type: "schema", kind: "tableau", titre: "Les documents du crédit et ce que la banque vérifie", entetes: ["Document", "En anglais", "Ce que la banque vérifie"], lignes: [
+      ["Facture commerciale", "Commercial invoice", "Émise par le bénéficiaire au nom du donneur d'ordre, dans la monnaie du crédit, avec la description des marchandises du crédit"],
+      ["Connaissement", "Bill of lading (B/L)", "**Shipped on board**, **clean** (sans réserve sur l'état de la marchandise), ports de chargement et de déchargement prévus"],
+      ["Liste de colisage", "Packing list", "Le nombre de colis et les poids, cohérents avec les autres documents"],
+      ["Certificat d'origine", "Certificate of origin", "Le pays d'origine exigé, signé par l'organisme prévu par le crédit"],
+      ["Document d'assurance", "Insurance certificate, insurance policy", "En CIF, faute d'autre indication : au moins 110 % de la valeur CIF (UCP 600, art. 28 f)"],
+      ["Certificat d'inspection", "Inspection certificate", "Délivré par l'organisme d'inspection désigné, quand le crédit l'exige"],
+      ["Traite", "Draft, bill of exchange", "Si le crédit en prévoit une, elle est tirée sur la banque, jamais sur le donneur d'ordre (art. 6 c)"],
+    ], note: "Les banques examinent des documents, pas des marchandises (UCP 600, art. 5). Les données d'un document n'ont pas à être identiques à celles des autres, mais elles ne doivent pas les contredire (art. 14 d)." },
+    { type: "schema", kind: "journal", titre: "L'importation de mars 2026 dans les comptes de Lisanga, lue en anglais", ecritures: [
+      { date: "05/03", libelle: "Commission d'ouverture du crédit documentaire : 0,25 % de 80 000 $, soit 200 $ à 2 850 FC. En anglais : L/C opening commission", lignes: [
+        { c: "631", l: "Frais bancaires (Bank charges)", d: 570000 },
+        { c: "521", l: "Banques locales (Cash at bank)", cr: 570000 }] },
+      { date: "28/03", libelle: "Facture de Cape Foods reçue avec les documents : 80 000 $ à 2 850 FC. En anglais : purchase of goods for resale", lignes: [
+        { c: "601", l: "Achats de marchandises (Purchases of goods for resale)", d: 228000000 },
+        { c: "401", l: "Fournisseurs (Trade payables)", cr: 228000000 }] },
+      { date: "02/04", libelle: "Présentation conforme : la Mwinda Bank paie Cape Foods et débite le compte de Lisanga. En anglais : settlement of the L/C", lignes: [
+        { c: "401", l: "Fournisseurs (Trade payables)", d: 228000000 },
+        { c: "521", l: "Banques locales (Cash at bank)", cr: 228000000 }] },
+    ], note: "Cas simplifié : un seul cours de change, sans écart de change, sans droits ni taxes à l'importation. Le compte 521 est ici le compte en dollars ouvert à la Mwinda Bank." },
+    { type: "schema", kind: "memoire", titre: "Entraînement : le jeu des paires", consigne: "Retournez deux cartes : un terme bancaire anglais et sa traduction.", paires: [
+      ["Letter of credit", "Crédit documentaire"],
+      ["Bill of lading", "Connaissement"],
+      ["Beneficial owner", "Bénéficiaire effectif"],
+      ["Suspicious transaction report", "Déclaration de soupçon"],
+      ["Overdraft facility", "Autorisation de découvert"],
+      ["Value date", "Date de valeur"],
+      ["Issuing bank", "Banque émettrice"],
+      ["Discrepancy", "Réserve sur les documents"],
+    ] },
+    { type: "schema", kind: "tableau", titre: "Les messages de la banque : comprendre et répondre", entetes: ["Ce que vous lisez", "Ce que cela veut dire", "Une réponse possible"], lignes: [
+      ["As part of our periodic KYC review, please provide an updated beneficial ownership declaration.", "Pour la mise à jour périodique du KYC, fournissez une déclaration des bénéficiaires effectifs à jour.", "Please find attached the updated declaration, signed by our managing director."],
+      ["Please provide supporting documents for the source of funds of the USD 120,000 incoming transfer.", "Justifiez l'origine des fonds du virement reçu de 120 000 $.", "The funds come from our parent company: please find attached the loan agreement and the SWIFT confirmation."],
+      ["The documents presented under your L/C contain the following discrepancy: late presentation.", "Les documents présentés au titre de votre crédit comportent une réserve : présentation tardive.", "We waive the discrepancy and authorise payment."],
+      ["Your payment has been held for sanctions screening.", "Votre virement est retenu pour le filtrage des listes de sanctions.", "The beneficiary is Cape Foods (Pty) Ltd, Durban, our usual supplier: please find the invoice attached."],
+      ["Value date 2 April; bank charges of USD 35 have been deducted.", "Date de valeur le 2 avril ; 35 $ de frais ont été prélevés.", "Noted: we will book the charges as bank charges."],
+    ], note: "« Waive » : renoncer à se prévaloir d'une réserve ; « hold » : retenir un paiement ; « release » : le libérer." },
+    { type: "schema", kind: "tableau", titre: "Le reporting de trésorerie au groupe", entetes: ["En anglais", "Ce que cela veut dire", "La phrase de Lisanga au 31 mars 2026"], lignes: [
+      ["Cash position", "La trésorerie disponible, banque par banque, à la date du reporting", "Cash position as at 31 March: USD 41,000 at Mwinda Bank."],
+      ["Facilities, drawn and undrawn", "Les lignes de crédit utilisées et disponibles", "The overdraft facility is undrawn."],
+      ["L/C outstanding", "Les crédits documentaires ouverts, pas encore payés", "One L/C of USD 80,000 is outstanding; payment is expected in early April."],
+      ["FX exposure", "L'exposition au risque de change : dettes et créances en devises", "Our USD trade payables amount to USD 80,000."],
+      ["Bank covenants", "Les engagements pris envers la banque, comme des ratios à respecter", "We complied with all bank covenants."],
+      ["Compliance requests", "Les demandes en cours du service conformité de la banque", "The bank has requested an updated beneficial ownership declaration, due on 15 April."],
+    ] },
+    { type: "schema", kind: "dilemme", titre: "Cas pratique : le client qui veut payer en espèces", situation: "Un nouveau client, le supermarché Bondeko (fictif), commande pour 150 000 $ de marchandises. Son gérant propose de payer en espèces et demande à Lisanga de déposer l'argent à la banque « en plusieurs fois, sous 10 000 $ chacune, pour éviter les questions de la conformité ».", options: [
+      { l: "Accepter et déposer en plusieurs fois, comme le demande le client", pour: "La vente est conclue tout de suite et le client est satisfait", contre: "C'est du fractionnement (**structuring**), un signal d'alerte classique : Lisanga aiderait à masquer l'origine des fonds et engagerait sa responsabilité et celle de ses dirigeants" },
+      { l: "Refuser le fractionnement : demander un virement, ou un seul dépôt accompagné des justificatifs de l'origine des fonds", pour: "La vente reste possible, la banque a les informations pour faire son contrôle, et Lisanga reste dans son rôle", contre: "Le client peut renoncer à la commande, et il faut tenir le délai de livraison pendant les vérifications" },
+      { l: "Garder les espèces sans les déposer, pour payer les fournisseurs locaux", pour: "Aucune question de la banque", contre: "Beaucoup d'espèces hors banque : risque de vol, trésorerie sans trace, et l'origine des fonds reste inconnue" },
+    ], question: "Que répond Mme MBUYI au client, et que dit-elle en anglais à la maison mère ?", piste: "La deuxième option. On ne fractionne jamais un dépôt pour échapper aux contrôles, et on n'explique pas au client comment les contourner. Lisanga prévient le responsable conformité du groupe ; c'est la banque, assujettie à la loi, qui décide s'il faut une déclaration de soupçon à la CENAREF. Une phrase pour Johannesburg : « A new customer offered to pay USD 150,000 in cash and asked us to split the deposits below USD 10,000. We declined and asked for a bank transfer or a single deposit with evidence of the source of funds. »" },
+    { type: "pieges", puces: [
+      "Confondre le **beneficiary** d'un crédit documentaire (le fournisseur, qui est payé) et le **beneficial owner** du KYC (le bénéficiaire effectif, qui contrôle la société).",
+      "Croire que la banque vérifie la marchandise : elle n'examine que les **documents** (UCP 600, art. 5). Un connaissement daté après la **latest shipment date** est une réserve, même si la marchandise est parfaite.",
+      "Laisser passer le délai de présentation : une **late presentation** est l'une des réserves les plus fréquentes.",
+      "Prévenir un client qu'il fait l'objet d'une déclaration de soupçon : c'est le **tipping-off**, interdit par la loi.",
+      "Traduire « crédit documentaire » par **credit** tout seul : dites **letter of credit** ou **documentary credit**.",
+      "Confondre **value date** et date de l'opération dans un rapprochement bancaire : les intérêts et les découverts se calculent en date de valeur.",
+    ] },
+    { type: "articles", refs: [
+      "Loi n° 22/068 du 27 décembre 2022 portant lutte contre le blanchiment de capitaux, le financement du terrorisme et de la prolifération des armes de destruction massive (RDC), qui remplace la loi n° 04/016 du 19 juillet 2004 : obligations de vigilance, déclaration de soupçon à la CENAREF, interdiction d'avertir le client.",
+      "GAFI (FATF), International Standards on Combating Money Laundering and the Financing of Terrorism & Proliferation (Recommandations du GAFI, 2012, mises à jour) : customer due diligence, beneficial ownership, politically exposed persons, suspicious transaction reporting, tipping-off.",
+      "Chambre de commerce internationale (ICC), Uniform Customs and Practice for Documentary Credits, publication n° 600 (UCP 600, 2007) : articles 5, 6, 14, 16 et 28 ; Incoterms 2020.",
+    ] },
+  ],
+  narration: [
+    "Dans ce module, Lisanga Distribution travaille avec sa banque en anglais : elle ouvre un compte en dollars à la Mwinda Bank, une banque fictive de Kinshasa, et importe des conserves d'Afrique du Sud par crédit documentaire.",
+    "D'abord, les mots du compte. Le compte courant se dit current account ; le relevé, bank statement ; le virement, wire transfer ; la date de valeur, value date ; et l'autorisation de découvert, overdraft facility.",
+    "Ensuite, la conformité. Pour ouvrir le compte, la banque applique le KYC, Know Your Customer : elle identifie la société, ses dirigeants et son beneficial owner, le bénéficiaire effectif, et elle demande l'origine des fonds, la source of funds.",
+    "La lutte contre le blanchiment se dit AML. Un signal d'alerte est un red flag : par exemple, des dépôts en espèces fractionnés pour rester sous un seuil. En RDC, la banque adresse sa déclaration de soupçon, la suspicious transaction report, à la CENAREF. Et il est interdit d'en avertir le client : c'est le tipping-off.",
+    "Enfin, le crédit documentaire, le letter of credit. Lisanga est l'applicant, Cape Foods le beneficiary. La banque paie contre des documents conformes : la facture, le bill of lading, le certificat d'origine et l'assurance. Selon les UCP 600, les documents se présentent dans les vingt et un jours qui suivent l'expédition, et chaque banque a au plus cinq jours ouvrés bancaires pour les examiner.",
+    "Chaque mois, Mme Mbuyi en rend compte au groupe dans le reporting de trésorerie : la cash position, les facilities, les crédits documentaires en cours et l'exposition au risque de change. Dans le module suivant, nous passerons aux écrits professionnels : e-mails, rapports et réponses aux auditeurs.",
+  ],
+  qcm: [
+    { q: "Que veut dire « KYC » ?", r: ["Know Your Customer : connaître son client", "Keep Your Cash : garder ses liquidités", "Key Yearly Check : un contrôle annuel", "Know Your Credit : connaître son crédit"], b: 0, e: "Le KYC couvre l'identification du client, de ses dirigeants et de son bénéficiaire effectif, et l'origine des fonds." },
+    { q: "Qui est le « beneficial owner » d'une société ?", r: ["La personne physique qui la possède ou la contrôle en dernier ressort", "La société qui reçoit le paiement d'un crédit documentaire ouvert", "Le salarié qui reçoit les virements de salaire chaque fin de mois", "La banque qui tient le compte courant principal de la société"], b: 0, e: "Le bénéficiaire effectif est toujours une personne physique, même quand la société appartient à un groupe." },
+    { q: "Comment dit-on « déclaration de soupçon » ?", r: ["Suspicious transaction report", "Suspect declaration form", "Doubtful debt report", "Fraud complaint notice"], b: 0, e: "Abrégé STR ; on parle aussi de suspicious activity report (SAR)." },
+    { q: "En RDC, à qui la banque adresse-t-elle une déclaration de soupçon ?", r: ["À la CENAREF", "À la DGI", "À l'ARCA", "Au greffe du tribunal de commerce"], b: 0, e: "La Cellule nationale des renseignements financiers reçoit et analyse les déclarations (loi n° 22/068 du 27 décembre 2022)." },
+    { q: "Que désigne le « tipping-off » ?", r: ["Le fait d'avertir le client qu'un soupçon le vise", "Le pourboire versé au guichetier de la banque", "Le fractionnement des dépôts en espèces", "La mise à jour périodique du dossier client"], b: 0, e: "Avertir le client d'une déclaration de soupçon est interdit." },
+    { q: "Qu'est-ce que le « structuring » ?", r: ["Fractionner des dépôts pour rester sous un seuil de contrôle", "Organiser les comptes d'un groupe en plusieurs filiales locales", "Découper un prêt bancaire en plusieurs tranches successives", "Classer les pièces du dossier KYC dans un ordre imposé"], b: 0, e: "C'est un signal d'alerte (red flag) classique ; on dit aussi smurfing." },
+    { q: "Dans un crédit documentaire, qui est l'« applicant » ?", r: ["L'acheteur qui demande l'ouverture du crédit (Lisanga)", "Le vendeur qui sera payé contre les documents (Cape Foods)", "La banque du vendeur, qui notifie le crédit au bénéficiaire", "Le transporteur qui émet le connaissement au port de Durban"], b: 0, e: "L'applicant est le donneur d'ordre ; le beneficiary est le vendeur, payé contre des documents conformes." },
+    { q: "Que désigne « bill of lading » ?", r: ["Le connaissement", "La facture commerciale", "La liste de colisage", "La lettre de change"], b: 0, e: "Le connaissement, émis par le transporteur maritime, prouve que la marchandise est à bord (shipped on board)." },
+    { q: "Selon les UCP 600, dans quel délai faut-il présenter les documents, sauf autre délai prévu ?", r: ["21 jours après l'expédition, et avant l'expiration du crédit", "7 jours après l'arrivée de la marchandise au port de Matadi", "30 jours après l'émission de la facture commerciale du vendeur", "90 jours après l'ouverture du crédit par la banque émettrice"], b: 0, e: "Article 14 c des UCP 600, pour les documents de transport originaux." },
+    { q: "De combien de temps une banque dispose-t-elle, au plus, pour examiner une présentation ?", r: ["Cinq jours ouvrés bancaires", "Vingt et un jours calendaires", "Deux jours ouvrés bancaires", "Dix jours calendaires"], b: 0, e: "Article 14 b des UCP 600 : cinq jours ouvrés bancaires après le jour de la présentation." },
+    { q: "Les banques vérifient-elles la marchandise dans un crédit documentaire ?", r: ["Non : elles examinent seulement les documents", "Oui : elles inspectent chaque conteneur au port", "Oui, mais seulement pour les denrées alimentaires", "Non, sauf si le montant dépasse 50 000 $"], b: 0, e: "Article 5 des UCP 600 : les banques traitent des documents, pas des marchandises." },
+    { q: "Que signifie « discrepancy » dans un message de la banque ?", r: ["Une réserve : un document non conforme au crédit", "Une remise accordée par le fournisseur sur la facture", "Un retard de livraison de la marchandise au port", "Un écart de change sur le paiement en dollars"], b: 0, e: "Exemples : présentation tardive, connaissement daté après la date limite d'expédition, montants qui se contredisent." },
+    { q: "Que veut dire « We waive the discrepancy » ?", r: ["Nous renonçons à nous prévaloir de la réserve", "Nous refusons les documents présentés", "Nous demandons la modification du crédit", "Nous annulons le crédit documentaire"], b: 0, e: "Le donneur d'ordre accepte les documents malgré la réserve : la banque émettrice peut alors payer (UCP 600, art. 16 b)." },
+    { q: "Quelle écriture constate la commission d'ouverture du crédit chez Lisanga ?", r: ["Débit 631 Frais bancaires, crédit 521 Banques locales", "Débit 601 Achats de marchandises, crédit 401 Fournisseurs", "Débit 401 Fournisseurs, crédit 521 Banques locales", "Débit 521 Banques locales, crédit 631 Frais bancaires"], b: 0, e: "200 $ à 2 850 FC = 570 000 FC de bank charges, payés par le compte en dollars." },
+    { q: "Dans un reporting de trésorerie, que signifie « the overdraft facility is undrawn » ?", r: ["L'autorisation de découvert n'est pas utilisée", "Le découvert autorisé a été entièrement utilisé", "La banque a supprimé l'autorisation de découvert", "Le compte est à découvert sans autorisation"], b: 0, e: "Drawn : utilisée ; undrawn : disponible." },
+  ],
+};
+
+export const MODULES_ANGLAIS_FIN = [APF1, APF2, APF3, APF4];
 
 // Plan du parcours (titres provisoires des modules à rédiger)
 export const PLAN_ANGLAIS_FIN = [

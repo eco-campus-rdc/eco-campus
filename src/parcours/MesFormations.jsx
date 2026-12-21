@@ -48,7 +48,7 @@ export const FORMATIONS = [
   { id: "ANG", ico: "language", col: "#EA580C", niveau: "Tous publics", libre: "PV1",
     resume: "30 phrasal verbs du quotidien et du bureau (transports, vêtements, regarder et chercher, e-mails, téléphone, argent), chacun illustré, traduit et prononcé en anglais, avec le jeu des paires et des évaluations en jeux." },
   { id: "APF", ico: "file-dollar", col: "#0F766E", niveau: "Comptables et financiers", libre: "APF1",
-    resume: "L'anglais du métier : vocabulaire comptable et correspondance SYSCOHADA, lecture d'un balance sheet, d'un income statement et d'un cash flow statement, puis le cas ZAO IMMO SARL présenté en anglais à un investisseur." },
+    resume: "L'anglais du métier : vocabulaire comptable et correspondance SYSCOHADA, lecture d'un balance sheet, d'un income statement et d'un cash flow statement, le cas ZAO IMMO SARL présenté en anglais à un investisseur, puis l'anglais bancaire : KYC, lutte contre le blanchiment et crédit documentaire." },
 ];
 export const OUTILS = [
   { vue: "ef", ico: "report-money", titre: "Atelier États financiers", d: "Bilan, compte de résultat, TFT et notes annexes à partir d'une balance." },

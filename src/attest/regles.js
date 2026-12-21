@@ -133,11 +133,12 @@ const ANG = [
 ];
 const cleAng = id => `PV-${id}`;
 // Anglais pour la finance (aligné sur src/anglaisfin/modules — vérifié par les tests). Modules rédigés seulement :
-// APF4 à APF7 s'ajouteront à cette liste quand ils seront publiés.
+// APF5 à APF7 s'ajouteront à cette liste quand ils seront publiés.
 const APF = [
   ["APF1", "Le vocabulaire comptable anglais et sa correspondance SYSCOHADA"],
   ["APF2", "Lire des états financiers en anglais : balance sheet, income statement, cash flow"],
   ["APF3", "Cas pratique : les états financiers de ZAO IMMO SARL présentés en anglais"],
+  ["APF4", "L'anglais bancaire : KYC, AML, compliance, crédit documentaire et reporting au groupe"],
 ];
 const cleApf = id => `APF-${id}`;
 // Administration des entreprises (aligné sur src/gestion/modules — vérifié par les tests)
