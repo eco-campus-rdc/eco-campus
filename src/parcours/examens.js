@@ -30,6 +30,7 @@ import { MODULES_IFRS } from "../ifrs/modules";
 import { MODULES_COMMERCE } from "../commerce/modules";
 import { MODULES_GESTION } from "../gestion/modules";
 import { MODULES_ANGLAIS } from "../anglais/modules";
+import { MODULES_ANGLAIS_FIN } from "../anglaisfin/modules";
 import { MODULES_SYS1 } from "../syscohada/modules";
 import { enonce } from "../ef/syscohada/exercice";
 
@@ -137,4 +138,5 @@ export const EXAMENS_FINAUX = {
   COMM: { titre: "Examen final — Les documents commerciaux", col: "#C2410C", charger: () => avecModule(MODULES_COMMERCE) },
   GEST: { titre: "Examen final — Administration des entreprises", col: "#0E7490", charger: () => avecModule(MODULES_GESTION) },
   ANG: { titre: "Examen final — Anglais : les phrasal verbs", col: "#EA580C", charger: () => avecModule(MODULES_ANGLAIS) },
+  APF: { titre: "Examen final — Anglais pour la finance", col: "#0F766E", charger: () => avecModule(MODULES_ANGLAIS_FIN) },
 };

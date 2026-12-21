@@ -3,6 +3,12 @@ import { SCHEMAS, estMontant } from "../fiscal/CodeImpots";
 import PLAN from "../ef/syscohada/plan.json";
 import * as ZAO from "../journal/zao";
 import { corrigeComplet } from "../journal/moteur";
+import * as R from "../attest/regles";
+import { EXAMENS_FINAUX } from "../parcours/examens";
+import { FORMATIONS } from "../parcours/MesFormations";
+import { OBJECTIFS } from "../parcours/objectifs";
+import * as NAV from "../nav/navigation";
+import { CFG_ANGLAIS_FIN } from "./AnglaisFinance";
 
 const COMPTES = Object.fromEntries(PLAN);
 const sansAccents = t => String(t).normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[’']/g, "'").replace(/\./g, "").toLowerCase();
@@ -184,4 +190,25 @@ test("APF3 : jeu des paires de 8 paires distinctes, cartes et ratios cohérents"
   expect(Math.round(N.act.BI.n / (N.cr.XB * 1.16) * 365)).toBe(192);
   expect(Math.round((N.act.BK.n + N.act.BT.n) / N.pas.DP * 10) / 10).toBe(66.7);
   expect(-(R.tft.FG + R.tft.FH)).toBe(232797931);
+});
+
+// ── Branchement du parcours : règles du certificat, examen final, Mes formations, menus, audio ──
+test("parcours certifiant APF : modules publiés = liste des règles, examen de 30 questions, ordre progressif", () => {
+  expect(R.APF).toEqual(MODULES_ANGLAIS_FIN.map(m => [m.id, m.titre]));
+  expect(R.PARCOURS.find(p => p.id === "APF")).toMatchObject({ certificat: true, court: "Anglais pour la finance" });
+  expect(R.EXAMENS.APF).toMatchObject({ cle: "APF-FINAL", nbQ: 30, vue: "anglf", progressif: true });
+  expect(R.elementsParcours("APF", []).map(e => e.cle)).toEqual([...MODULES_ANGLAIS_FIN.map(m => `APF-${m.id}`), "APF-FINAL"]);
+  expect(EXAMENS_FINAUX.APF.charger()).toHaveLength(MODULES_ANGLAIS_FIN.length * 15);
+  expect(R.etatParcours("APF", [], { scores: { "APF-APF1": { pct: 80 } } }).elements.map(e => e.ouvert).slice(0, 3)).toEqual([true, true, false]);
+});
+
+test("parcours APF : APF1 gratuit partout, carte de Mes formations, objectifs, menus apprenant, admin et formateur", () => {
+  const libres = MODULES_ANGLAIS_FIN.filter(m => m.libre).map(m => m.id);
+  expect(libres).toEqual(["APF1"]);
+  expect(CFG_ANGLAIS_FIN).toMatchObject({ id: "APF", libre: "APF1", diaporama: true });
+  expect(CFG_ANGLAIS_FIN.cle("APF2")).toBe("APF-APF2");
+  expect(CFG_ANGLAIS_FIN.audio(MODULES_ANGLAIS_FIN[0]).length).toBeGreaterThan(5);
+  expect(FORMATIONS.find(f => f.id === "APF")).toMatchObject({ libre: "APF1" });
+  expect(OBJECTIFS.APF.competences.length).toBeGreaterThanOrEqual(6);
+  [NAV.VUES_APPRENANT, NAV.VUES_ADMIN, NAV.vuesDe(NAV.GROUPES_FORMATEUR)].forEach(v => expect(v).toContain("anglf"));
 });

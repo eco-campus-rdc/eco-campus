@@ -1,12 +1,12 @@
 // ══════════════════ ANGLAIS PROFESSIONNEL POUR LA FINANCE : MODULES DU PARCOURS ══════════════════
-// Nouveau parcours (identifiant prévu : APF) pour les comptables, contrôleurs et agents de banque qui travaillent
+// Parcours APF pour les comptables, contrôleurs et agents de banque qui travaillent
 // avec une maison mère, un auditeur ou une banque anglophone. Plan prévu en 7 modules :
 //   APF1 vocabulaire comptable et correspondance SYSCOHADA · APF2 lire des états financiers en anglais ·
 //   APF3 cas pratique ZAO IMMO SARL (états financiers présentés en anglais) ·
 //   APF4 anglais bancaire (KYC, AML, compliance, crédit documentaire) · APF5 écrits professionnels (e-mails, rapports) ·
 //   APF6 audit et contrôle interne (findings, recommandations) · APF7 carrière (CV et entretien en anglais).
-// APF1, APF2 et APF3 sont rédigés. Le parcours n'est pas encore branché dans l'application (App.jsx, MesFormations, regles.js,
-// examens.js, Tuiles, lecture audio) : on le branchera quand plusieurs modules seront prêts et relus.
+// APF1, APF2 et APF3 sont publiés : parcours « APF » (vue « anglf », src/anglaisfin/AnglaisFinance.jsx), examen final et
+// certificat (src/attest/regles.js). Un nouveau module s'ajoute ici ET dans la liste APF de regles.js (vérifié par les tests).
 // Format : celui des parcours à modules (src/parcours/ParcoursModules.jsx) ; le jeu des paires vient du parcours
 // d'anglais (src/anglais/Lecon.jsx, kind « memoire ») et le journal de SYSCOHADA N1 (src/syscohada/Journal.jsx).
 // Comptes et intitulés français : plan SYSCOHADA révisé de l'application (src/ef/syscohada/plan.json), vérifiés par

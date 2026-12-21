@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import LecteurAudio from "./LecteurAudio";
-import { dureeMinutes, texteFiche, texteModuleBanque, texteModuleRecouv, texteModuleCours, texteModuleEduf, texteModuleFinance, texteModuleTravail, texteModulePaie, texteModuleEthique, texteModuleFraude, texteModuleMines, texteModuleIfrs, texteModuleCommerce, texteModuleGestion, texteModuleAnglais, texteModuleSys1, texteModuleParcs, texteModuleFiscal, texteModuleSycebnl, texteNarration } from "./lecture";
+import { dureeMinutes, texteFiche, texteModuleBanque, texteModuleRecouv, texteModuleCours, texteModuleEduf, texteModuleFinance, texteModuleTravail, texteModulePaie, texteModuleEthique, texteModuleFraude, texteModuleMines, texteModuleIfrs, texteModuleCommerce, texteModuleGestion, texteModuleAnglais, texteModuleAnglaisFinance, texteModuleSys1, texteModuleParcs, texteModuleFiscal, texteModuleSycebnl, texteNarration } from "./lecture";
 import { MODULES_FISC } from "../fiscal/modules";
 import { MODULES_FIN } from "../finance/modules";
 import { MODULES_SYC } from "../sycebnl/modules";
@@ -15,6 +15,7 @@ import { MODULES_MINES } from "../mines/modules";
 import { MODULES_COMMERCE } from "../commerce/modules";
 import { MODULES_GESTION } from "../gestion/modules";
 import { MODULES_ANGLAIS } from "../anglais/modules";
+import { MODULES_ANGLAIS_FIN } from "../anglaisfin/modules";
 import { MODULES_IFRS } from "../ifrs/modules";
 import { MODULES_SYS1 } from "../syscohada/modules";
 import { MODULE_PARCS } from "../parcs/module";
@@ -61,6 +62,7 @@ export default function EcouterCours({ K, mob, mods = [], pres = [], ok, onSub }
     dcom: MODULES_COMMERCE.map(m => ({ cle: `DC-${m.id}`, titre: `${m.id} · ${m.titre}`, sous: "Documents commerciaux", libre: ok || m.libre, segs: texteModuleCommerce(m) })),
     gest: MODULES_GESTION.map(m => ({ cle: `AE-${m.id}`, titre: `${m.id} · ${m.titre}`, sous: "Administration des entreprises", libre: ok || m.libre, segs: texteModuleGestion(m) })),
     angl: MODULES_ANGLAIS.map(m => ({ cle: `PV-${m.id}`, titre: `${m.id} · ${m.court}`, sous: "Anglais · phrasal verbs", libre: ok || m.libre, segs: texteModuleAnglais(m) })),
+    anglf: MODULES_ANGLAIS_FIN.map(m => ({ cle: `APF-${m.id}`, titre: `${m.id} · ${m.court}`, sous: "Anglais pour la finance", libre: ok || m.libre, segs: texteModuleAnglaisFinance(m) })),
     ifrs: MODULES_IFRS.map(m => ({ cle: `IF-${m.id}`, titre: `${m.id} · ${m.titre}`, sous: "IFRS", libre: ok || m.libre, segs: texteModuleIfrs(m) })),
     eduf: MODULES_EDUF.map(m => ({ cle: `EF-${m.id}`, titre: `${m.id} · ${m.titre}`, sous: "Éducation financière", libre: ok || m.libre, segs: texteModuleEduf(m) })),
     mod: mods.filter(m => m.on !== false).map(m => ({ cle: `M-${m.id}`, titre: m.titre, sous: m.mat || m.code || "", libre: true, segs: texteModuleCours(m, ok) })),
@@ -98,7 +100,7 @@ export default function EcouterCours({ K, mob, mods = [], pres = [], ok, onSub }
     </div>}
 
     <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 10 }}>
-      {[["sys1", "book-2", `SYSCOHADA N1 (${MODULES_SYS1.length})`], ["fisc", "receipt-tax", `Code des impôts (${MODULES_FISC.length})`], ["fin", "chart-pie", `Finance (${MODULES_FIN.length})`], ["banq", "building-bank", `Banque (${MODULES_BQ.length})`], ["recouv", "gavel", `Recouvrement (${MODULES_RECOUV.length})`], ["syc", "building-community", `SYCEBNL (${MODULES_SYC.length})`], ["dtrav", "scale", `Droit du travail (${MODULES_DT.length})`], ["paie", "receipt", `Paie (${MODULES_PAIE.length})`], ["ethique", "compass", `Éthique (${MODULES_ETH.length})`], ["fraude", "shield-x", `Fraude et corruption (${MODULES_FRAUDE.length})`], ["mines", "pick", `Code minier (${MODULES_MINES.length})`], ["dcom", "file-invoice", `Documents commerciaux (${MODULES_COMMERCE.length})`], ["gest", "building-store", `Administration des entreprises (${MODULES_GESTION.length})`], ["angl", "language", `Anglais (${MODULES_ANGLAIS.length})`], ["ifrs", "world", `IFRS (${MODULES_IFRS.length})`], ["eduf", "pig-money", `Éducation financière (${MODULES_EDUF.length})`], ["parcs", "trees", "Parcs de la RDC"], ["guide", "books", "Guide des comptes"], ["mod", "book-2", `Modules (${listes.mod.length})`], ...(listes.pres.length ? [["pres", "presentation", `Présentations (${listes.pres.length})`]] : [])].map(([k, ico, l]) => <button key={k} onClick={() => sOnglet(k)} className="bt" style={puce(K, onglet === k)}><i className={`ti ti-${ico}`} style={{ fontSize: 14 }} />{l}</button>)}
+      {[["sys1", "book-2", `SYSCOHADA N1 (${MODULES_SYS1.length})`], ["fisc", "receipt-tax", `Code des impôts (${MODULES_FISC.length})`], ["fin", "chart-pie", `Finance (${MODULES_FIN.length})`], ["banq", "building-bank", `Banque (${MODULES_BQ.length})`], ["recouv", "gavel", `Recouvrement (${MODULES_RECOUV.length})`], ["syc", "building-community", `SYCEBNL (${MODULES_SYC.length})`], ["dtrav", "scale", `Droit du travail (${MODULES_DT.length})`], ["paie", "receipt", `Paie (${MODULES_PAIE.length})`], ["ethique", "compass", `Éthique (${MODULES_ETH.length})`], ["fraude", "shield-x", `Fraude et corruption (${MODULES_FRAUDE.length})`], ["mines", "pick", `Code minier (${MODULES_MINES.length})`], ["dcom", "file-invoice", `Documents commerciaux (${MODULES_COMMERCE.length})`], ["gest", "building-store", `Administration des entreprises (${MODULES_GESTION.length})`], ["angl", "language", `Anglais (${MODULES_ANGLAIS.length})`], ["anglf", "file-dollar", `Anglais finance (${MODULES_ANGLAIS_FIN.length})`], ["ifrs", "world", `IFRS (${MODULES_IFRS.length})`], ["eduf", "pig-money", `Éducation financière (${MODULES_EDUF.length})`], ["parcs", "trees", "Parcs de la RDC"], ["guide", "books", "Guide des comptes"], ["mod", "book-2", `Modules (${listes.mod.length})`], ...(listes.pres.length ? [["pres", "presentation", `Présentations (${listes.pres.length})`]] : [])].map(([k, ico, l]) => <button key={k} onClick={() => sOnglet(k)} className="bt" style={puce(K, onglet === k)}><i className={`ti ti-${ico}`} style={{ fontSize: 14 }} />{l}</button>)}
     </div>
     {onglet === "guide" && <div style={{ display: "flex", gap: 5, flexWrap: "wrap", marginBottom: 10 }}>
       {CLASSES_REV.map(([k]) => <button key={k} onClick={() => sClasse(k)} className="bt" style={{ ...puce(K, classe === k), padding: "5px 10px", fontSize: 11.5 }}>Classe {k}</button>)}
