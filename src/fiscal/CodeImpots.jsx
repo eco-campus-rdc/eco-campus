@@ -174,9 +174,9 @@ function Paie({K,col,defaut={}}){
       <div style={{background:K.c2,border:`1px solid ${K.b0}`,borderRadius:12,padding:"10px 12px"}}>
         <div style={{fontSize:12.5,fontWeight:800,color:K.t1,marginBottom:4}}><i className="ti ti-receipt" style={{marginRight:5,color:col}}/>Bulletin du salarié</div>
         <L l="Brut total" x={r.brut} fort/>
-        {r.logementImposable>0&&<L l={`Logement imposable (au-delà de ${fmtFC(r.logementImmunise)})`} x={r.logementImposable}/>}
-        <L l="Assiette CNSS et IPR" x={r.assiette}/>
+                <L l="Assiette CNSS, INPP et ONEM (sans logement)" x={r.assietteCotisations}/>
         <L l="− CNSS salarié (5 %)" x={-r.cnssSalarie}/>
+        {r.logementImposable>0&&<L l="+ Logement imposable" x={r.logementImposable}/>}
         <L l="Revenu imposable" x={r.imposable}/>
         <L l="− IPR du mois" x={-r.ipr}/>
         <L l="Net à payer" x={r.net} fort c={col}/>
