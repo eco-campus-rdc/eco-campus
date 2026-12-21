@@ -66,3 +66,49 @@ test("QCM : 15 questions, 4 choix distincts, bonne réponse en premier, explicat
     });
   });
 });
+
+// ── APF2 : les trois états financiers de Lisanga Distribution sont cohérents entre eux ──
+const APF2 = MODULES_ANGLAIS_FIN.find(m => m.id === "APF2");
+const montant = t => { const s = String(t).replace(/\*/g, "").replace(/\s/g, ""); const n = Number(s.replace(/[()]/g, "")); return s.startsWith("(") ? -n : n; };
+const etat = titre => Object.fromEntries(APF2.blocs.find(b => (b.titre || "").startsWith(titre)).lignes.map(l => [l[0].replace(/\*/g, ""), montant(l[2])]));
+
+test("APF2 : bilan équilibré, compte de résultat et TFT qui retombent sur leurs totaux", () => {
+  const b = etat("Le bilan"), r = etat("Le compte de résultat"), f = etat("Le tableau des flux");
+  // bilan
+  expect(b["Property, plant and equipment, at cost"] + b["Less: accumulated depreciation"]).toBe(b["Non-current assets"]);
+  expect(b["Inventories"] + b["Trade receivables, net of a loss allowance of 45"] + b["Other receivables and prepayments"]).toBe(b["Current assets, excluding cash"]);
+  expect(b["Non-current assets"] + b["Current assets, excluding cash"] + b["Cash and cash equivalents"]).toBe(b["Total assets"]);
+  expect(b["Share capital"] + b["Reserves"] + b["Retained earnings"] + b["Profit for the year"]).toBe(b["Total equity"]);
+  expect(b["Long-term borrowings"] + b["Provisions"]).toBe(b["Non-current liabilities"]);
+  expect(b["Trade payables"] + b["Tax and social security liabilities"] + b["Other payables"]).toBe(b["Current liabilities, excluding bank overdrafts"]);
+  expect(b["Total equity"] + b["Non-current liabilities"] + b["Current liabilities, excluding bank overdrafts"] + b["Bank overdrafts"]).toBe(b["Total equity and liabilities"]);
+  expect(b["Total assets"]).toBe(b["Total equity and liabilities"]);
+  // compte de résultat : soldes XA à XI
+  const ca = r["Revenue (sales of goods)"];
+  expect(ca + r["Cost of goods sold"]).toBe(r["Gross margin"]);
+  expect(r["Gross margin"] + r["Other external expenses"] + r["Taxes and duties"]).toBe(r["Value added (no IFRS equivalent)"]);
+  expect(r["Value added (no IFRS equivalent)"] + r["Staff costs"]).toBe(r["EBITDA (close to gross operating profit)"]);
+  expect(r["EBITDA (close to gross operating profit)"] + r["Depreciation and amortisation"]).toBe(r["Operating profit (EBIT)"]);
+  expect(r["Operating profit (EBIT)"] + r["Net finance costs"]).toBe(r["Profit from ordinary activities before tax"]);
+  const avantImpot = r["Profit from ordinary activities before tax"] + r["Gain on disposal of a delivery truck"];
+  expect(r["Income tax expense (30 %)"]).toBe(-avantImpot * 0.3);
+  expect(avantImpot + r["Income tax expense (30 %)"]).toBe(r["Profit for the year"]);
+  expect(r["Profit for the year"]).toBe(b["Profit for the year"]);
+  // TFT
+  const cafg = f["Funds from operations (profit 196 + depreciation 130 − gain on disposal 20)"];
+  expect(cafg).toBe(r["Profit for the year"] - r["Depreciation and amortisation"] - r["Gain on disposal of a delivery truck"]);
+  expect(cafg + f["Increase in inventories"] + f["Increase in trade and other receivables"] + f["Increase in trade and other payables"]).toBe(f["Net cash from operating activities"]);
+  expect(f["Purchase of property, plant and equipment"] + f["Proceeds from disposal of property, plant and equipment"]).toBe(f["Net cash used in investing activities"]);
+  expect(f["Dividends paid"] + f["Proceeds from borrowings"] + f["Repayment of borrowings"]).toBe(f["Net cash from financing activities"]);
+  const variation = f["Net cash from operating activities"] + f["Net cash used in investing activities"] + f["Net cash from financing activities"];
+  expect(variation).toBe(f["Net increase in cash"]);
+  expect(f["Opening net cash (cash less bank overdrafts)"] + variation).toBe(f["Closing net cash (220 − 100)"]);
+  expect(f["Closing net cash (220 − 100)"]).toBe(b["Cash and cash equivalents"] - b["Bank overdrafts"]);
+});
+
+test("APF2 : jeu des paires de 8 paires distinctes", () => {
+  const p = APF2.blocs.find(b => b.kind === "memoire");
+  expect(p.paires).toHaveLength(8);
+  expect(new Set(p.paires.map(([en]) => en)).size).toBe(8);
+  expect(new Set(p.paires.map(([, fr]) => fr)).size).toBe(8);
+});
