@@ -76,7 +76,7 @@ test("texte anglais : anglais britannique, consigne en anglais ; anglais standar
   expect(r.corps.toString()).toMatch(/^MP3\|\[gemini-2.5-pro-tts\/Orus\/en-US:/);
 });
 
-test.each([["anglais pour la finance", "te0"], ["phrasal verbs", "bd0"], ["phrasal verbs, diaporama", "bd"]])("%s (« %s ») : voix Chirp de même timbre par langue, passages raccordés et mis en cache, sans Gemini", async (_, mode) => {
+test.each([["anglais pour la finance", "te0"], ["phrasal verbs", "bd0"], ["phrasal verbs, diaporama", "bd"], ["anglais pour la finance, diaporama en anglais", "ef"]])("%s (« %s ») : voix Chirp de même timbre par langue, passages raccordés et mis en cache, sans Gemini", async (_, mode) => {
   const k = Object.keys(MANIFESTE.e).find(x => x.startsWith(`v2-${mode}-`) && MANIFESTE.e[x].length >= 3);
   const r = await lire(k);
   expect(r.code).toBe(200);

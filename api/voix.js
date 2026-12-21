@@ -82,7 +82,7 @@ async function voixTermes(parts) {
   for (const [langue, texte] of parts) morceaux.push(await synthese(texte, langue, langue === "en" ? V.en : V.fr, "LINEAR16"));
   return assembler(morceaux);
 }
-const estTermes = k => /^v\d+-(te|bd)0?-/.test(k);
+const estTermes = k => /^v\d+-(te0?|bd0?|ef)-/.test(k);
 
 // Stockage du projet (api/_admin.js) : jamais le nom par défaut des fonctions, qui n'existe pas ici
 const nomBucket = () => BUCKET;

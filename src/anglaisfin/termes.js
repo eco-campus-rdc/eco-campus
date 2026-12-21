@@ -100,3 +100,18 @@ export const motsInconnus = texte => jetons(texte).filter(j => j.k === "w" && !/
 
 // Lecture par la voix du téléphone (secours) : chaque passage avec la voix de sa langue, comme lireBilingue
 export const lireTermes = (texte, lire, fin) => lireParties(segmentsTermes(texte), lire, fin);
+
+// ── Version anglaise du diaporama (src/anglaisfin/english.js) : texte anglais, passages français entre ‹ › ──
+// (intitulés SYSCOHADA, faux amis) ; chaque passage est lu par la voix de sa langue.
+export function segmentsFrancais(texte) {
+  const out = [];
+  String(texte || "").split(/([‹›])/).reduce((fr, x) => {
+    if (x === "‹") return true;
+    if (x === "›") return false;
+    if (x) { const d = out[out.length - 1]; if (d && d.en === !fr) d.t += x; else out.push({ t: x, en: !fr }); }
+    return fr;
+  }, false);
+  return out;
+}
+export const sansChevrons = t => String(t == null ? "" : t).replace(/[‹›]/g, "");
+export const lireAnglaisTermes = (texte, lire, fin) => lireParties(segmentsFrancais(texte), lire, fin);

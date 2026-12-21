@@ -2,7 +2,7 @@ import { choisirVoix, lireReglagesVoix } from "../audio/LecteurAudio";
 import { pourLecture } from "../audio/lecture";
 import { lireBilingue, voixAnglaise as voixEn } from "../anglais/langues";
 import { jouerHD } from "../voix/lecteurHD";
-import { lireTermes } from "../anglaisfin/termes";
+import { lireTermes, lireAnglaisTermes } from "../anglaisfin/termes";
 
 // ══════════════════ VOIX OFF DES CARICATURES ANIMÉES ══════════════════
 // Chaque étape est lue à voix haute (synthèse vocale du navigateur, même voix et même vitesse que « Écouter les cours »).
@@ -83,6 +83,10 @@ export function parlerAnglaisNavigateur(texte, fin = () => {}) {
 // Texte français aux termes anglais (anglais pour la finance) : voix HD « te » ; en secours, voix du téléphone par langue
 export function parlerTermes(texte, fin) {
   return jouerHD(texte, "te", fin, { vitesse: vitesse(), secours: f => lireTermes(texte, (t, en, g) => (en ? parlerAnglaisNavigateur(t, g) : parlerNavigateur(t, g)), f) });
+}
+// Version anglaise du diaporama « Anglais pour la finance » : anglais, passages français entre ‹ › lus par la voix française
+export function parlerAnglaisTermes(texte, fin) {
+  return jouerHD(texte, "ef", fin, { vitesse: Math.min(1, vitesse()), secours: f => lireAnglaisTermes(texte, (t, en, g) => (en ? parlerAnglaisNavigateur(t, g) : parlerNavigateur(t, g)), f) });
 }
 export function parlerBilingue(texte, fin) {
   return jouerHD(texte, "bd", fin, { vitesse: vitesse(), secours: f => lireBilingue(texte, (t, en, g) => (en ? parlerAnglaisNavigateur(t, g) : parlerNavigateur(t, g)), f) });

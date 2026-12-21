@@ -104,7 +104,7 @@ export default function ParcoursModules({cfg,K,mob,db,uid,scores={},progress={},
           {essais(cfg.cle(mod.id)).length>0&&<span style={{background:"rgba(255,255,255,.16)",borderRadius:99,padding:"7px 12px",fontWeight:800,fontSize:13,display:"flex",alignItems:"center",gap:5}}><i className="ti ti-history" style={{fontSize:14}}/>{essais(cfg.cle(mod.id)).length} tentative{essais(cfg.cle(mod.id)).length>1?"s":""}</span>}
         </div>
       </div>
-      {diapo&&<Diaporama K={K} mob={mob} mod={mod} cle={cfg.cle(mod.id)} parcours={cfg.hero.kicker} col={mod.col} bilingue={!!cfg.bilingue} termes={!!cfg.termesAnglais} onFermer={()=>sDiapo(false)}
+      {diapo&&<Diaporama K={K} mob={mob} mod={mod} cle={cfg.cle(mod.id)} parcours={cfg.hero.kicker} col={mod.col} bilingue={!!cfg.bilingue} termes={!!cfg.termesAnglais} anglais={cfg.versionAnglaise} onFermer={()=>sDiapo(false)}
         onFin={sec=>{if(sec>=minLecture)lect.valider();}} onEval={()=>{sDiapo(false);if(lect.lu||apercu)sMode("qcm");}}/>}
       {mode==="lecon"&&<>
         <ObjectifsModule K={K} mod={mod}/>
