@@ -22,6 +22,7 @@ import { CFG_ANGLAIS } from "../anglais/Anglais";
 import { CFG_FIN } from "../finance/FinanceEntreprise";
 import { CFG_FISC } from "../fiscal/CodeImpots";
 import { CFG_ANGLAIS_FIN } from "../anglaisfin/AnglaisFinance";
+import { segmentsTermes } from "../anglaisfin/termes";
 import { CFG_N2, PARCOURS_N2 } from "../journal/diaposN2";
 import { moduleClasse } from "../ef/diaposClasses";
 // Guide des comptes (SYSCOHADA N2) : un diaporama commenté par classe
@@ -67,39 +68,38 @@ export function passages(mode, texte) {
   if (mode === "fr") return [["fr", texteOral(t)]];
   if (mode === "fr0") return [["fr", t.trim()]];
   if (mode === "bi" || mode === "bi0") return segmentsLangues(t).map(s => [s.en ? "en" : "fr", s.en ? s.t.trim() : (mode === "bi" ? texteOral(s.t) : s.t.trim())]);
+  // termes anglais dans un texte français (anglais pour la finance) : chaque passage lu par la voix de sa langue
+  if (mode === "te" || mode === "te0") return segmentsTermes(t).map(s => [s.en ? "en" : "fr", s.en ? s.t.trim() : (mode === "te" ? texteOral(s.t) : s.t.trim())]);
   throw new Error(`Mode de lecture inconnu : ${mode}`);
 }
 
 export function construireManifeste(parcours = PARCOURS_VOIX) {
   const e = {};
-  let termes = false;
   const ajouter = (mode, texte) => {
     if (texte == null || !String(texte).trim()) return;
     const k = cleVoix(mode, texte);
     if (e[k]) return;
-    const p = passages(mode, texte).filter(([, x]) => /[A-Za-zÀ-ÿ0-9]/.test(x))
-      // Parcours aux termes anglais (cfg.termesAnglais, anglais pour la finance) : passage français marqué « fr-en »,
-      // pour que la voix Gemini prononce à l'anglaise les termes anglais (consigne bilingue, api/voix.js)
-      .map(([l, x]) => [termes && l === "fr" ? "fr-en" : l, x]);
+    const p = passages(mode, texte).filter(([, x]) => /[A-Za-zÀ-ÿ0-9]/.test(x));
     if (p.length) e[k] = p;
   };
   parcours.forEach(cfg => cfg.modules.forEach(m => {
-    termes = !!cfg.termesAnglais;
+    // mode de lecture du parcours : bilingue (phrasal verbs), termes anglais (anglais pour la finance) ou français
+    const oral = cfg.bilingue ? "bi" : cfg.termesAnglais ? "te" : "fr";
     // « Écouter le cours » (LecteurAudio) : segments déjà préparés pour l'oral
-    cfg.audio(m).forEach(s => ajouter(cfg.bilingue ? "bi0" : "fr0", s));
+    cfg.audio(m).forEach(s => ajouter(`${oral}0`, s));
     // Caricatures animées : chaque étape lue par la voix off
-    (m.blocs || []).filter(b => b.kind === "animation").forEach(b => b.etapes.forEach(x => ajouter("fr", x.texte)));
+    (m.blocs || []).filter(b => b.kind === "animation").forEach(b => b.etapes.forEach(x => ajouter(cfg.termesAnglais ? "te" : "fr", x.texte)));
     // Diaporama commenté
     if (cfg.diaporama) {
       construireDiapos(m, { parcours: cfg.hero.kicker, objectifs: OBJECTIFS_MODULES[m.id] || m.objectifs || [], textes: m.textes })
-        .forEach(d => d.etapes.forEach(x => { ajouter(cfg.bilingue ? "bi" : "fr", x.dit); if (x.en) ajouter("en", x.en); }));
+        .forEach(d => d.etapes.forEach(x => { ajouter(oral, x.dit); if (x.en) ajouter("en", x.en); }));
       if (cfg.bilingue && ANGLAIS[m.id]) construireDiapos(moduleEnAnglais(m), { parcours: "English · phrasal verbs", objectifs: ANGLAIS[m.id].objectifs, textes: TEXTES_EN })
         .forEach(d => d.etapes.forEach(x => { ajouter("en", x.dit); if (x.en) ajouter("en", x.en); }));
     }
     // Parcours d'anglais : boutons « Écouter » des fiches et des jeux
     (m.fiches || []).forEach(f => ajouter("en", exempleSimple(f.ex)));
   }));
-  return { version: VOIX_HD.version, voix: { modele: VOIX_HD.modele, nom: VOIX_HD.voix, fr: VOIX_HD.fr, en: VOIX_HD.en, consignes: CONSIGNES }, e, essais: ESSAIS_VOIX };
+  return { version: VOIX_HD.version, voix: { modele: VOIX_HD.modele, nom: VOIX_HD.voix, fr: VOIX_HD.fr, en: VOIX_HD.en, termes: VOIX_HD.termes, consignes: CONSIGNES }, e, essais: ESSAIS_VOIX };
 }
 
 export const caracteres = man => Object.values(man.e).reduce((n, p) => n + p.reduce((m, [, t]) => m + t.length, 0), 0);

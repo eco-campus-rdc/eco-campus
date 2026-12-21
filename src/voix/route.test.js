@@ -15,7 +15,8 @@ jest.mock("../../api/_admin", () => {
   };
 });
 // Traitement du son simulé (testé à part dans src/voix/audio.test.js) : « MP3 » = marqueur + son reçu
-jest.mock("../../api/_audio", () => ({ mp3SansTempsMorts: async brut => Buffer.concat([Buffer.from("MP3|"), brut, Buffer.alloc(900)]) }));
+jest.mock("../../api/_audio", () => ({ mp3SansTempsMorts: async brut => Buffer.concat([Buffer.from("MP3|"), brut, Buffer.alloc(900)]),
+  assembler: async bufs => Buffer.concat([Buffer.from("TE|"), ...bufs]) }));
 const route = require("../../api/voix");
 const MANIFESTE = require("../../api/_voix-manifeste.json");
 
@@ -75,15 +76,15 @@ test("texte anglais : anglais britannique, consigne en anglais ; anglais standar
   expect(r.corps.toString()).toMatch(/^MP3\|\[gemini-2.5-pro-tts\/Orus\/en-US:/);
 });
 
-test("anglais pour la finance (« fr-en ») : voix française, consigne bilingue ; en secours, voix Chirp française", async () => {
-  const [k1, k2] = Object.keys(MANIFESTE.e).filter(x => MANIFESTE.e[x].some(([l]) => l === "fr-en"));
-  await lire(k1);
-  expect(appels[0].voice.languageCode).toBe("fr-FR");
-  expect(appels[0].input.prompt).toMatch(/accent anglais britannique/);
-  appels.length = 0; panneGemini = 429;
-  const r = await lire(k2);
-  expect(r.h["X-Voix"]).toBe("secours");
-  expect(appels.slice(1).map(a => a.voice.name)).toEqual(MANIFESTE.e[k2].map(() => "fr-FR-Chirp3-HD-Orus"));
+test("anglais pour la finance (« te ») : voix Chirp de même timbre par langue, passages raccordés et mis en cache, sans Gemini", async () => {
+  const k = Object.keys(MANIFESTE.e).find(x => /^v2-te0-/.test(x) && MANIFESTE.e[x].length >= 3);
+  const r = await lire(k);
+  expect(r.code).toBe(200);
+  expect(r.h["X-Voix"]).toBeUndefined();
+  expect(appels.every(a => !a.voice.modelName && a.audioConfig.audioEncoding === "LINEAR16")).toBe(true);
+  expect(appels.map(a => a.voice.name)).toEqual(MANIFESTE.e[k].map(([l]) => (l === "en" ? "en-GB-Chirp3-HD-Orus" : "fr-FR-Chirp3-HD-Orus")));
+  expect(r.corps.toString()).toBe("TE|" + MANIFESTE.e[k].map(([l, t]) => `[${l === "en" ? "en-GB-Chirp3-HD-Orus" : "fr-FR-Chirp3-HD-Orus"}:${t}]`).join(""));
+  expect(mockStockage[`voix/${k}.mp3`]).toBeTruthy();
 });
 
 test("Gemini en panne : voix Chirp de secours, servie sans cache pour retenter Gemini ensuite", async () => {

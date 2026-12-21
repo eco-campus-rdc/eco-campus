@@ -32,15 +32,17 @@ test("contenu : tous les parcours, moins de 1,35 million de caractères (environ
   const n = Object.keys(man.e).length, c = caracteres(man);
   expect(n).toBeGreaterThan(2500);
   expect(c).toBeLessThan(1350000);
-  Object.values(man.e).forEach(p => { p.forEach(([l, t]) => { expect(["fr", "en", "fr-en"]).toContain(l); expect(t.length).toBeGreaterThan(0); }); expect(Buffer.byteLength(p.map(([, t]) => t).join(" "))).toBeLessThan(4000); });
+  Object.values(man.e).forEach(p => { p.forEach(([l, t]) => { expect(["fr", "en"]).toContain(l); expect(t.length).toBeGreaterThan(0); }); expect(Buffer.byteLength(p.map(([, t]) => t).join(" "))).toBeLessThan(4000); });
   // les clés du parcours d'anglais en mode bilingue contiennent bien de l'anglais
   expect(Object.values(man.e).some(p => p.some(([l, t]) => l === "en" && /get in/.test(t)))).toBe(true);
 });
 
-test("anglais pour la finance : voix HD, termes anglais lus avec la consigne bilingue", () => {
-  const apf = Object.values(man.e).filter(p => p.some(([l]) => l === "fr-en"));
-  expect(apf.length).toBeGreaterThan(100);
-  expect(apf.some(p => p.some(([, t]) => /trial balance/.test(t)))).toBe(true);
-  // les autres parcours ne changent pas : aucun texte « fr-en » sans terme du parcours APF
-  expect(Object.values(man.e).filter(p => p.some(([l, t]) => l === "fr" && /trial balance/.test(t)))).toHaveLength(0);
+test("anglais pour la finance : voix HD, termes anglais lus par la voix anglaise (modes « te »)", () => {
+  const apf = Object.entries(man.e).filter(([k]) => /^v2-te0?-/.test(k)).map(([, p]) => p);
+  expect(apf.length).toBeGreaterThan(300);
+  expect(apf.some(p => p.some(([l, t]) => l === "en" && t === "trial balance"))).toBe(true);
+  // « On parle de debit et de credit, on passe des journal entries… »
+  const p = apf.find(x => x.some(([, t]) => t === "journal entries"));
+  expect(p.slice(0, 4)).toEqual([["fr", "On parle de"], ["en", "debit"], ["fr", "et de"], ["en", "credit"]]);
+  expect(man.voix.termes).toEqual({ fr: "fr-FR-Chirp3-HD-Orus", en: "en-GB-Chirp3-HD-Orus" });
 });

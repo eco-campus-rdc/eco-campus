@@ -13,7 +13,7 @@ import{useEcranAllume,useAuRetour}from"../audio/veille";
 import{SCHEMAS}from"../fiscal/CodeImpots";
 import{Fiche}from"../anglais/Lecon";
 import{moduleEnAnglais,ANGLAIS,TEXTES_EN}from"../anglais/english";
-import{parlerAnglais,parlerBilingue}from"../mines/voix";
+import{parlerAnglais,parlerBilingue,parlerTermes}from"../mines/voix";
 import{lirePosition,ecrirePosition}from"./reprise";
 
 // ══════════════════ DIAPORAMA COMMENTÉ D'UN MODULE ══════════════════
@@ -144,7 +144,8 @@ function Scene({d,k,joue,onArrivee}){
 }
 
 // bilingue : textes mêlant français et anglais (parcours d'anglais), chaque passage est lu avec sa voix
-export default function Diaporama({K,mob,mod,cle,parcours,col,onFermer,onFin,onEval,bilingue}){
+// termes : textes français aux termes anglais (anglais pour la finance), chaque passage est lu avec la voix de sa langue
+export default function Diaporama({K,mob,mod,cle,parcours,col,onFermer,onFin,onEval,bilingue,termes}){
   const c=col||mod.col||K.em;
   // Parcours d'anglais : explications en français ou tout en anglais (immersion), choix mémorisé sur l'appareil
   const[langue,sLangue]=useState(()=>{if(!bilingue)return"fr";try{return localStorage.getItem("ec_diapo_langue")==="en"?"en":"fr";}catch(e){return"fr";}});
@@ -187,9 +188,9 @@ export default function Diaporama({K,mob,mod,cle,parcours,col,onFermer,onFin,onE
       if(r>0){attente.current=setTimeout(()=>{if(j===jeton.current){voixFinie.current=true;avancerSiPret.current();}},r);return;}
       voixFinie.current=true;avancerSiPret.current();};
     // Voix HD : on télécharge d'avance les 3 étapes suivantes pour enchaîner sans attente du réseau
-    if(son){const m=en?"en":bilingue?"bi":"fr",apres=[];for(let a=i,b=k+1;apres.length<3&&a<diapos.length;b=0,a++)for(;b<diapos[a].etapes.length&&apres.length<3;b++)apres.push(diapos[a].etapes[b]);
+    if(son){const m=en?"en":bilingue?"bi":termes?"te":"fr",apres=[];for(let a=i,b=k+1;apres.length<3&&a<diapos.length;b=0,a++)for(;b<diapos[a].etapes.length&&apres.length<3;b++)apres.push(diapos[a].etapes[b]);
       if(e.en)prechargerHD(e.en,"en");apres.forEach(x=>{prechargerHD(x.dit,m);if(x.en)prechargerHD(x.en,"en");});}
-    if(son){window.dispatchEvent(new CustomEvent(EVT_AUDIO,{detail:idAudio.current}));annuler.current=(en?parlerAnglais:bilingue?parlerBilingue:parler)(e.dit,e.en?()=>{if(j!==jeton.current)return;annuler.current=parlerAnglais(e.en,fini);}:fini);}
+    if(son){window.dispatchEvent(new CustomEvent(EVT_AUDIO,{detail:idAudio.current}));annuler.current=(en?parlerAnglais:bilingue?parlerBilingue:termes?parlerTermes:parler)(e.dit,e.en?()=>{if(j!==jeton.current)return;annuler.current=parlerAnglais(e.en,fini);}:fini);}
     else{attente.current=setTimeout(()=>{if(j===jeton.current){voixFinie.current=true;avancerSiPret.current();}},dureeSecours(e.dit+(e.en?` ${e.en}`:""))*1000);}
     return()=>{annuler.current();clearTimeout(attente.current);};
   },[joue,i,k,son]);
