@@ -1,5 +1,5 @@
 import { MODULES_ANGLAIS_FIN, PLAN_ANGLAIS_FIN } from "./modules";
-import { SCHEMAS } from "../fiscal/CodeImpots";
+import { SCHEMAS, estMontant } from "../fiscal/CodeImpots";
 import PLAN from "../ef/syscohada/plan.json";
 import * as ZAO from "../journal/zao";
 import { corrigeComplet } from "../journal/moteur";
@@ -67,6 +67,23 @@ test("QCM : 15 questions, 4 choix distincts, bonne réponse en premier, explicat
       expect(titres.has(q.q)).toBe(false); titres.add(q.q);
     });
   });
+});
+
+test("QCM : la bonne réponse ne se devine pas à sa longueur", () => {
+  // Signal interdit : la bonne réponse seule à dépasser 80 % de la plus longue (elle est alors nettement la plus longue).
+  const repérables = [];
+  MODULES_ANGLAIS_FIN.forEach(m => m.qcm.forEach((q, i) => {
+    const L = q.r.map(r => r.length), max = Math.max(...L);
+    if (L[q.b] === max && L.filter(l => l >= max * 0.8).length === 1) repérables.push(`${m.id} Q${i + 1}`);
+  }));
+  expect(repérables).toEqual([]);
+});
+
+test("tableaux : les montants ne sont jamais coupés sur plusieurs lignes", () => {
+  ["113 285 468 538", "**112 237 710 946**", "(43 273 958)", "96,9 %", "192 jours", "47 849,1 millions", "66,7"]
+    .forEach(c => expect(estMontant(c)).toBe(true));
+  ["Trade receivables", "Operating profit ÷ revenue = 315,7 ÷ 325,7 millions", "XB (TC)"]
+    .forEach(c => expect(estMontant(c)).toBe(false));
 });
 
 // ── APF2 : les trois états financiers de Lisanga Distribution sont cohérents entre eux ──
