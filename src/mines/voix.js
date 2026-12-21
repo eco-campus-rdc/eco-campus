@@ -2,6 +2,7 @@ import { choisirVoix, lireReglagesVoix } from "../audio/LecteurAudio";
 import { pourLecture } from "../audio/lecture";
 import { lireBilingue, voixAnglaise as voixEn } from "../anglais/langues";
 import { jouerHD } from "../voix/lecteurHD";
+import { lireTermes } from "../anglaisfin/termes";
 
 // ══════════════════ VOIX OFF DES CARICATURES ANIMÉES ══════════════════
 // Chaque étape est lue à voix haute (synthèse vocale du navigateur, même voix et même vitesse que « Écouter les cours »).
@@ -79,6 +80,10 @@ export function parlerAnglaisNavigateur(texte, fin = () => {}) {
 }
 
 // Texte mêlant français et anglais (parcours d'anglais) : passages français avec la voix off, passages anglais avec la voix anglaise
+// Texte français aux termes anglais (anglais pour la finance) : voix HD « te » ; en secours, voix du téléphone par langue
+export function parlerTermes(texte, fin) {
+  return jouerHD(texte, "te", fin, { vitesse: vitesse(), secours: f => lireTermes(texte, (t, en, g) => (en ? parlerAnglaisNavigateur(t, g) : parlerNavigateur(t, g)), f) });
+}
 export function parlerBilingue(texte, fin) {
   return jouerHD(texte, "bi", fin, { vitesse: vitesse(), secours: f => lireBilingue(texte, (t, en, g) => (en ? parlerAnglaisNavigateur(t, g) : parlerNavigateur(t, g)), f) });
 }

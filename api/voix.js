@@ -7,10 +7,12 @@
 //   rangé dans Firebase Storage (voix/<clé>.mp3). Appels suivants : lecture depuis Storage, puis cache du CDN (1 an).
 // - Si Gemini échoue (quota, panne) : voix Chirp 3 HD passage par passage, servie sans être gardée en cache
 //   (en-tête X-Voix: secours), pour que la voix Gemini soit retentée au prochain appel.
+// - Textes français aux termes anglais (modes « te », anglais pour la finance) : voix Chirp 3 HD passage par passage,
+//   le français en voix française et l'anglais en voix britannique de même timbre, raccordés en un MP3 gardé en cache.
 // - Aucune clé d'API : la fonction utilise l'identité du projet (Firebase) ou le compte de service (Vercel).
 // - Requêtes partielles (Range) gérées : Safari sur iPhone les exige pour lire un fichier audio.
 const { admin, init, BUCKET } = require("./_admin");
-const { mp3SansTempsMorts } = require("./_audio");
+const { mp3SansTempsMorts, assembler } = require("./_audio");
 const MANIFESTE = require("./_voix-manifeste.json");
 
 const URL_TTS = "https://texttospeech.googleapis.com/v1/text:synthesize";
@@ -25,12 +27,11 @@ async function jeton() {
   return r.access_token;
 }
 
-async function synthese(texte, langue) {
-  const nom = langue === "en" ? MANIFESTE.voix.en : MANIFESTE.voix.fr;
+async function synthese(texte, langue, nom = langue === "en" ? MANIFESTE.voix.en : MANIFESTE.voix.fr, encodage = "MP3") {
   const r = await fetch(URL_TTS, {
     method: "POST",
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${await jeton()}` },
-    body: JSON.stringify({ input: { text: texte }, voice: { languageCode: nom.slice(0, 5), name: nom }, audioConfig: { audioEncoding: "MP3", sampleRateHertz: 24000 } }),
+    body: JSON.stringify({ input: { text: texte }, voice: { languageCode: nom.slice(0, 5), name: nom }, audioConfig: { audioEncoding: encodage, sampleRateHertz: 24000 } }),
   });
   if (!r.ok) throw new Error(`Synthèse refusée (${r.status}) : ${(await r.text()).slice(0, 200)}`);
   return Buffer.from((await r.json()).audioContent, "base64");
@@ -50,9 +51,8 @@ async function syntheseGemini({ modele, voix, langue, consigne, texte }, encodag
 }
 
 // Texte d'une clé de la liste blanche pour Gemini : passages réunis, consigne selon la langue
-// (« fr-en » : texte français aux termes anglais, lu avec la consigne bilingue ; la voix de secours le lit en français)
 function demandeGemini(parts) {
-  const V = MANIFESTE.voix, anglais = parts.every(([l]) => l === "en"), mele = !anglais && parts.some(([l]) => l !== "fr");
+  const V = MANIFESTE.voix, anglais = parts.every(([l]) => l === "en"), mele = !anglais && parts.some(([l]) => l === "en");
   return { modele: V.modele, voix: V.nom, langue: anglais ? "en-GB" : "fr-FR", consigne: V.consignes[anglais ? "en" : mele ? "bi" : "fr"], texte: parts.map(([, t]) => t).join(" ") };
 }
 async function voixGemini(parts) {
@@ -73,6 +73,15 @@ async function voixChirp(parts) {
   for (const [langue, texte] of parts) morceaux.push(await synthese(texte, langue));
   return Buffer.concat(morceaux);
 }
+
+// Termes anglais dans un texte français (modes « te », « te0 ») : chaque passage lu par la voix Chirp de sa langue,
+// même timbre (Orus) en français et en anglais britannique, silences des bords retirés, passages raccordés en un MP3
+async function voixTermes(parts) {
+  const V = MANIFESTE.voix.termes, morceaux = [];
+  for (const [langue, texte] of parts) morceaux.push(await synthese(texte, langue, langue === "en" ? V.en : V.fr, "LINEAR16"));
+  return assembler(morceaux);
+}
+const estTermes = k => /^v\d+-te0?-/.test(k);
 
 // Stockage du projet (api/_admin.js) : jamais le nom par défaut des fonctions, qui n'existe pas ici
 const nomBucket = () => BUCKET;
@@ -126,6 +135,8 @@ module.exports = async (req, res) => {
       if (essai) buf = await syntheseGemini(essai, essai.encodage || "MP3");
       // Stockage indisponible : la voix Gemini ne pourrait pas être gardée et serait refacturée à chaque écoute ;
       // on sert la voix Chirp (peu coûteuse) sans la garder.
+      // Termes anglais : voix Chirp passage par passage (peu coûteuse), gardée en cache comme la voix Gemini
+      else if (estTermes(k)) buf = await voixTermes(parts);
       else if (!stockageOk) { secours = true; raison = "stockage"; buf = await voixChirp(parts); }
       else if (MANIFESTE.voix.modele) {
         try { buf = await voixGemini(parts); }
