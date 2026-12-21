@@ -69,6 +69,7 @@ test("les bulletins du fil rouge sont ceux du moteur de paie de l'application", 
   expect(calculPaie({ base: 900000, logement: 270000, transport: 90000, allocations: 52500, charges: 2 }).net).toBe(1163042);
   const lundula = calculPaie({ base: 4200000, primes: 500000, logement: 1500000, transport: 300000, charges: 3 });
   expect(lundula.assiette).toBe(fin(bloc("PA2", "Exemple 3")));
+  expect(lundula.assietteCotisations).toBe(4700000); // logement hors cotisations (arrêté n° 146, art. 17)
   expect(lundula.ipr).toBe(fin(bloc("PA3", "Exemple 2")));
   expect(makiese.ipr).toBe(fin(bloc("PA3", "Exemple 1")));
   expect(calculPaie({ base: 800 * 2850 }).net).toBe(fin(bloc("PA3", "Exemple 3")));
@@ -80,16 +81,16 @@ test("les bulletins du fil rouge sont ceux du moteur de paie de l'application", 
   // déclarations et écritures : totaux du module 4 et du module 5
   const tous = [makiese, kabeya, lundula];
   const somme = k => tous.reduce((s, r) => s + r[k], 0);
-  expect(somme("cnssSalarie") + somme("cnssEmployeur")).toBe(1382206);
-  expect(somme("ipr")).toBe(1508772);
-  expect(somme("inpp") + somme("onem")).toBe(307157);
+  expect(somme("cnssSalarie") + somme("cnssEmployeur")).toBe(1339006);
+  expect(somme("ipr")).toBe(1513572);
+  expect(somme("inpp") + somme("onem")).toBe(297557);
   expect(somme("brut")).toBe(10356420);
-  expect(somme("net") - 200000).toBe(8263702);
+  expect(somme("net") - 200000).toBe(8270902);
 });
 
 test("la réduction pour charges de famille ne porte pas sur la 4e tranche (art. 123)", () => {
-  expect(iprMensuel(4693000, 0)).toBe(1227760);
-  expect(iprMensuel(4693000, 3)).toBe(Math.round(1227760 - 790560 * 0.06));
+  expect(iprMensuel(4705000, 0)).toBe(1232560);
+  expect(iprMensuel(4705000, 3)).toBe(Math.round(1232560 - 790560 * 0.06));
   expect(iprMensuel(1615000, 4)).toBe(204985);
 });
 
