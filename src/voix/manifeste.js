@@ -21,6 +21,7 @@ import { CFG_SYC } from "../sycebnl/Sycebnl";
 import { CFG_ANGLAIS } from "../anglais/Anglais";
 import { CFG_FIN } from "../finance/FinanceEntreprise";
 import { CFG_FISC } from "../fiscal/CodeImpots";
+import { CFG_ANGLAIS_FIN } from "../anglaisfin/AnglaisFinance";
 import { CFG_N2, PARCOURS_N2 } from "../journal/diaposN2";
 import { moduleClasse } from "../ef/diaposClasses";
 // Guide des comptes (SYSCOHADA N2) : un diaporama commenté par classe
@@ -57,7 +58,7 @@ export const CONSIGNES = {
   en: "Read this like a kind, patient English teacher speaking to French-speaking learners: warm, natural and clear British English, steady pace, no exaggeration.",
 };
 
-export const PARCOURS_VOIX = [CFG_SYS1, CFG_COMMERCE, CFG_BQ, CFG_RECOUV, CFG_SYC, CFG_IFRS, CFG_DT, CFG_PAIE, CFG_ETH, CFG_FRAUDE, CFG_MINES, CFG_GESTION, CFG_EF, CFG_ANGLAIS, CFG_FIN, CFG_FISC, CFG_N2, CFG_CLASSES];
+export const PARCOURS_VOIX = [CFG_SYS1, CFG_COMMERCE, CFG_BQ, CFG_RECOUV, CFG_SYC, CFG_IFRS, CFG_DT, CFG_PAIE, CFG_ETH, CFG_FRAUDE, CFG_MINES, CFG_GESTION, CFG_EF, CFG_ANGLAIS, CFG_ANGLAIS_FIN, CFG_FIN, CFG_FISC, CFG_N2, CFG_CLASSES];
 
 // Passages [langue, texte] envoyés à la synthèse pour un mode de lecture (voir src/voix/cle.js)
 export function passages(mode, texte) {
@@ -71,14 +72,19 @@ export function passages(mode, texte) {
 
 export function construireManifeste(parcours = PARCOURS_VOIX) {
   const e = {};
+  let termes = false;
   const ajouter = (mode, texte) => {
     if (texte == null || !String(texte).trim()) return;
     const k = cleVoix(mode, texte);
     if (e[k]) return;
-    const p = passages(mode, texte).filter(([, x]) => /[A-Za-zÀ-ÿ0-9]/.test(x));
+    const p = passages(mode, texte).filter(([, x]) => /[A-Za-zÀ-ÿ0-9]/.test(x))
+      // Parcours aux termes anglais (cfg.termesAnglais, anglais pour la finance) : passage français marqué « fr-en »,
+      // pour que la voix Gemini prononce à l'anglaise les termes anglais (consigne bilingue, api/voix.js)
+      .map(([l, x]) => [termes && l === "fr" ? "fr-en" : l, x]);
     if (p.length) e[k] = p;
   };
   parcours.forEach(cfg => cfg.modules.forEach(m => {
+    termes = !!cfg.termesAnglais;
     // « Écouter le cours » (LecteurAudio) : segments déjà préparés pour l'oral
     cfg.audio(m).forEach(s => ajouter(cfg.bilingue ? "bi0" : "fr0", s));
     // Caricatures animées : chaque étape lue par la voix off

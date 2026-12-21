@@ -28,11 +28,19 @@ test("passages par langue : français préparé pour l'oral, anglais intact, tex
   expect(passages("bi0", "On dit get in pour monter.")).toEqual([["fr", "On dit"], ["en", "get in"], ["fr", "pour monter."]]);
 });
 
-test("contenu : tous les parcours, moins de 1,3 million de caractères (environ 33 $ de voix Gemini Pro), chaque texte sous la limite de Gemini (4 000 octets)", () => {
+test("contenu : tous les parcours, moins de 1,35 million de caractères (environ 34 $ de voix Gemini Pro), chaque texte sous la limite de Gemini (4 000 octets)", () => {
   const n = Object.keys(man.e).length, c = caracteres(man);
   expect(n).toBeGreaterThan(2500);
-  expect(c).toBeLessThan(1300000);
-  Object.values(man.e).forEach(p => { p.forEach(([l, t]) => { expect(["fr", "en"]).toContain(l); expect(t.length).toBeGreaterThan(0); }); expect(Buffer.byteLength(p.map(([, t]) => t).join(" "))).toBeLessThan(4000); });
+  expect(c).toBeLessThan(1350000);
+  Object.values(man.e).forEach(p => { p.forEach(([l, t]) => { expect(["fr", "en", "fr-en"]).toContain(l); expect(t.length).toBeGreaterThan(0); }); expect(Buffer.byteLength(p.map(([, t]) => t).join(" "))).toBeLessThan(4000); });
   // les clés du parcours d'anglais en mode bilingue contiennent bien de l'anglais
   expect(Object.values(man.e).some(p => p.some(([l, t]) => l === "en" && /get in/.test(t)))).toBe(true);
+});
+
+test("anglais pour la finance : voix HD, termes anglais lus avec la consigne bilingue", () => {
+  const apf = Object.values(man.e).filter(p => p.some(([l]) => l === "fr-en"));
+  expect(apf.length).toBeGreaterThan(100);
+  expect(apf.some(p => p.some(([, t]) => /trial balance/.test(t)))).toBe(true);
+  // les autres parcours ne changent pas : aucun texte « fr-en » sans terme du parcours APF
+  expect(Object.values(man.e).filter(p => p.some(([l, t]) => l === "fr" && /trial balance/.test(t)))).toHaveLength(0);
 });

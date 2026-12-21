@@ -50,8 +50,9 @@ async function syntheseGemini({ modele, voix, langue, consigne, texte }, encodag
 }
 
 // Texte d'une clé de la liste blanche pour Gemini : passages réunis, consigne selon la langue
+// (« fr-en » : texte français aux termes anglais, lu avec la consigne bilingue ; la voix de secours le lit en français)
 function demandeGemini(parts) {
-  const V = MANIFESTE.voix, anglais = parts.every(([l]) => l === "en"), mele = !anglais && parts.some(([l]) => l === "en");
+  const V = MANIFESTE.voix, anglais = parts.every(([l]) => l === "en"), mele = !anglais && parts.some(([l]) => l !== "fr");
   return { modele: V.modele, voix: V.nom, langue: anglais ? "en-GB" : "fr-FR", consigne: V.consignes[anglais ? "en" : mele ? "bi" : "fr"], texte: parts.map(([, t]) => t).join(" ") };
 }
 async function voixGemini(parts) {

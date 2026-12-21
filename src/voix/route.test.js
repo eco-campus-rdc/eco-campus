@@ -75,6 +75,17 @@ test("texte anglais : anglais britannique, consigne en anglais ; anglais standar
   expect(r.corps.toString()).toMatch(/^MP3\|\[gemini-2.5-pro-tts\/Orus\/en-US:/);
 });
 
+test("anglais pour la finance (« fr-en ») : voix française, consigne bilingue ; en secours, voix Chirp française", async () => {
+  const [k1, k2] = Object.keys(MANIFESTE.e).filter(x => MANIFESTE.e[x].some(([l]) => l === "fr-en"));
+  await lire(k1);
+  expect(appels[0].voice.languageCode).toBe("fr-FR");
+  expect(appels[0].input.prompt).toMatch(/accent anglais britannique/);
+  appels.length = 0; panneGemini = 429;
+  const r = await lire(k2);
+  expect(r.h["X-Voix"]).toBe("secours");
+  expect(appels.slice(1).map(a => a.voice.name)).toEqual(MANIFESTE.e[k2].map(() => "fr-FR-Chirp3-HD-Orus"));
+});
+
 test("Gemini en panne : voix Chirp de secours, servie sans cache pour retenter Gemini ensuite", async () => {
   panneGemini = 429;
   const k2 = Object.keys(MANIFESTE.e).filter(x => MANIFESTE.e[x].length >= 2 && MANIFESTE.e[x].some(([l]) => l === "en"))[1];
