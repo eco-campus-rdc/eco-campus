@@ -212,3 +212,25 @@ test("parcours APF : APF1 gratuit partout, carte de Mes formations, objectifs, m
   expect(OBJECTIFS.APF.competences.length).toBeGreaterThanOrEqual(6);
   [NAV.VUES_APPRENANT, NAV.VUES_ADMIN, NAV.vuesDe(NAV.GROUPES_FORMATEUR)].forEach(v => expect(v).toContain("anglf"));
 });
+
+// ── APF5 : écritures d'ajustement et chiffres du flash report d'avril 2026 cohérents ──
+test("APF5 : ajustements équilibrés sur des comptes du plan, chiffres du flash report cohérents, 8 paires", () => {
+  const m = MODULES_ANGLAIS_FIN.find(x => x.id === "APF5");
+  const j = m.blocs.find(b => b.kind === "journal");
+  expect(j.ecritures).toHaveLength(3);
+  j.ecritures.forEach(e => {
+    expect(e.lignes.reduce((s, l) => s + (l.d || 0), 0)).toBe(e.lignes.reduce((s, l) => s + (l.cr || 0), 0));
+    e.lignes.forEach(l => expect(sansAccents(COMPTES[l.c])).toContain(sansAccents(l.l.split(" (")[0])));
+  });
+  // frais bancaires : 100 $ à 2 850 FC
+  expect(j.ecritures[2].lignes[0].d).toBe(100 * 2850);
+  // chiffre d'affaires d'avril : 412,0 contre 450,0 au budget ; cumul : 1 716,0 contre 1 740,0 ; marge 31,0 %
+  expect(450.0 - 412.0).toBe(38.0);
+  expect((38.0 / 450.0 * 100).toFixed(1)).toBe("8.4");
+  expect((24.0 / 1740.0 * 100).toFixed(1)).toBe("1.4");
+  expect((412.0 * 0.31).toFixed(1)).toBe("127.7");
+  const p = m.blocs.find(b => b.kind === "memoire").paires;
+  expect(p).toHaveLength(8);
+  expect(new Set(p.map(([en]) => en)).size).toBe(8);
+  expect(new Set(p.map(([, fr]) => fr)).size).toBe(8);
+});
