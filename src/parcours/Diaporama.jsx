@@ -55,14 +55,14 @@ function Contenu({K,d,k,col,mob,actions}){
     {d.etapes.map((e,j)=>vu(j)&&<div key={j} {...A(actif(j))} style={{...apparition,background:actif(j)?`${col}12`:"#F8FAFC",border:`1.5px solid ${actif(j)?col:"#E2E8F0"}`,borderRadius:14,padding:mob?"10px 11px":"14px 15px"}}>
       <i className={`ti ti-${e.carte.ico||"point"}`} style={{fontSize:mob?22:28,color:col}}/>
       <div style={{fontWeight:800,fontSize:mob?14.5:17,color:ENCRE,margin:"5px 0 3px"}}>{e.carte.t}</div>
-      <div style={{fontSize:mob?13:15,color:"#475569",lineHeight:1.5}}>{e.carte.d}</div>
+      <div style={{fontSize:mob?13:15,color:"#475569",lineHeight:1.5}}>{gras(e.carte.d)}</div>
     </div>)}
   </div>;
   if(d.type==="flux")return <div style={{display:"flex",flexDirection:"column",gap:mob?7:9}}>
     {d.etapes.map((e,j)=>vu(j)&&<div key={j} {...A(actif(j))} style={{...apparition,display:"flex",gap:12,alignItems:"center"}}>
       <span style={{flexShrink:0,minWidth:mob?34:42,height:mob?34:42,borderRadius:12,background:actif(j)?col:`${col}22`,color:actif(j)?"#fff":col,fontWeight:900,fontSize:mob?14:17,display:"flex",alignItems:"center",justifyContent:"center",padding:"0 6px"}}>{e.etape.op||j+1}</span>
       <div style={{flex:1,background:actif(j)?`${col}12`:"#F8FAFC",border:`1.5px solid ${actif(j)?`${col}66`:"#E2E8F0"}`,borderRadius:12,padding:mob?"8px 11px":"10px 14px"}}>
-        <b style={{fontSize:mob?14.5:17,color:ENCRE}}>{e.etape.l}</b> <span style={{fontSize:mob?13.5:16,color:"#475569"}}>— {e.etape.d}</span>
+        <b style={{fontSize:mob?14.5:17,color:ENCRE}}>{e.etape.l}</b> <span style={{fontSize:mob?13.5:16,color:"#475569"}}>— {gras(e.etape.d)}</span>
       </div>
     </div>)}
   </div>;
