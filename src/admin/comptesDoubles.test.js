@@ -1,4 +1,4 @@
-import { proches, groupesDoublons, planFusion, derniereConnexion } from "./comptesDoubles";
+import { proches, groupesDoublons, planFusion, derniereConnexion, planRetablissement, finParDefaut } from "./comptesDoubles";
 
 const U = (uid, nom, mail, x = {}) => ({ uid, nom, mail, ...x });
 
@@ -38,4 +38,39 @@ test("fusion : un abonnement en cours plus long sur le compte gardé n'est pas r
   const p = planFusion(U("n", "A", "a@a", { abonnement: "actif", dateExpiration: "2027-06-01" }), U("o", "A", "b@a", { abonnement: "actif", dateExpiration: "2027-01-01" }), now);
   expect(p.garde.abonnement).toBeUndefined();
   expect(p.garde.dateExpiration).toBeUndefined();
+});
+
+// Fusion faite dans le mauvais sens : le compte gardé a une adresse où les e-mails n'arrivent pas
+const NOW = Date.parse("2026-12-22T12:00:00Z");
+const vrai = { uid: "v", mail: "ruth@student.exemple.be", nom: "Ruth", abonnement: "aucun", codeValide: false, dateExpiration: "2027-10-31T21:00:00.000Z",
+  fusionneVers: "m", fusionneVersMail: "ruth@exemple.be", progress: { a: "done", b: "in" }, scores: { a: { pct: 80, n: 1, date: "2026-11-02" } },
+  preferences: { theme: "clair", notifEmails: false } };
+const mauvais = { uid: "m", mail: "ruth@exemple.be", nom: "Ruth", abonnement: "actif", codeValide: true, dateExpiration: "2027-06-11T10:00:00.000Z",
+  activationCode: "EC-MZ4BNEMU", dureeId: "6m", fusionDe: ["ruth@student.exemple.be"], progress: { a: "done", b: "done", c: "done" },
+  scores: { a: { pct: 70, n: 1, date: "2026-12-10" }, c: { pct: 90, n: 1, date: "2026-12-12" } } };
+
+test("rétablir : fin proposée = la date à venir la plus lointaine des deux comptes", () => {
+  expect(finParDefaut(vrai, mauvais, NOW)).toBe("2027-10-31");
+  expect(finParDefaut({}, { abonnement: "actif", dateExpiration: "2026-01-01" }, NOW)).toBe("");
+});
+
+test("rétablir : le compte fusionné redevient actif avec la progression des deux, l'autre est neutralisé", () => {
+  const { retabli, neutralise } = planRetablissement(vrai, mauvais, "2027-10-31", NOW);
+  expect(retabli.fusionneVers).toBeNull(); expect(retabli.fusionneVersMail).toBeNull();
+  expect(retabli.abonnement).toBe("actif"); expect(retabli.codeValide).toBe(true);
+  expect(new Date(retabli.dateExpiration).getFullYear()).toBe(2027); expect(retabli.dateExpiration.slice(0, 7)).toBe("2027-10");
+  expect(retabli.activationCode).toBe("EC-MZ4BNEMU");
+  expect(retabli.progress).toEqual({ a: "done", b: "done", c: "done" });
+  expect(retabli.scores.a.pct).toBe(80); expect(retabli.scores.a.n).toBe(2); expect(retabli.scores.c.pct).toBe(90);
+  expect(retabli.preferences).toEqual({ theme: "clair", notifEmails: true });
+  expect(retabli.fusionDe).toContain("ruth@exemple.be");
+  expect(neutralise).toMatchObject({ fusionneVers: "v", fusionneVersMail: "ruth@student.exemple.be", abonnement: "aucun", codeValide: false });
+  expect(neutralise.preferences.notifEmails).toBe(false);
+});
+
+test("rétablir sans date : l'abonnement en cours du compte gardé est repris tel quel", () => {
+  const { retabli } = planRetablissement(vrai, mauvais, "", NOW);
+  expect(retabli.abonnement).toBe("actif"); expect(retabli.dateExpiration).toBe(mauvais.dateExpiration);
+  const r2 = planRetablissement(vrai, { ...mauvais, abonnement: "aucun", codeValide: false }, "2026-01-01", NOW).retabli;
+  expect(r2.abonnement).not.toBe("actif");
 });

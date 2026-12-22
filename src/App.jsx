@@ -5868,7 +5868,9 @@ function AA({onOut}){
     {tab==="essai"&&<AdminEssai K={K} mob={mob} db={db} users={users}/>}
     {tab==="dbl"&&<Doublons K={K} mob={mob} users={tousComptes} connexions={connexions} onLienMdp={lienMdp}
       onFusion={async(gUid,g,aUid,a)=>{await updateDoc(doc(db,"users",gUid),g);await updateDoc(doc(db,"users",aUid),a);
-        sMsg({t:"o",m:`✓ Comptes fusionnés : ${a.fusionneVersMail} gardé.`});setTimeout(()=>sMsg({t:"",m:""}),4000);}}/>}
+        sMsg({t:"o",m:`✓ Comptes fusionnés : ${a.fusionneVersMail} gardé.`});setTimeout(()=>sMsg({t:"",m:""}),4000);}}
+      onRetablir={async(rUid,r,nUid,n)=>{await updateDoc(doc(db,"users",rUid),r);await updateDoc(doc(db,"users",nUid),n);
+        sMsg({t:"o",m:`✓ Compte rétabli : ${n.fusionneVersMail}. Il peut se reconnecter avec cette adresse.`});setTimeout(()=>sMsg({t:"",m:""}),5000);}}/>}
     {tab==="pl"&&(()=>{
       const apprs=users.filter(u=>u.role!=="formateur"&&u.mail!==ADM_EMAIL);
       const day=plAll.find(p=>p.id===plDate);
