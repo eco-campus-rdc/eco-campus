@@ -20,7 +20,7 @@ jest.mock("../../api/_audio", () => ({ mp3SansTempsMorts: async brut => Buffer.c
 const route = require("../../api/voix");
 const MANIFESTE = require("../../api/_voix-manifeste.json");
 
-// Google simulé : Gemini (modelName) ou Chirp ; panne : statut renvoyé par Gemini (0 = pas de panne)
+// Google simulé : Gemini (modelName) ou Chirp ; panne : statut renvoyé par Gemini (0 = pas de panne, Gemini désactivé depuis décembre 2026)
 const appels = [];
 let panneGemini = 0;
 global.fetch = async (url, opt) => {
@@ -42,19 +42,24 @@ test("clé inconnue : 404, aucune synthèse", async () => {
   expect(r.code).toBe(404); expect(appels).toHaveLength(0);
 });
 
-test("texte français : une seule synthèse Gemini Pro (voix Orus) d'une traite, son resserré, mis en cache puis relu", async () => {
+// Depuis le 22 décembre 2026, plus de Gemini (coût) : tout texte non rangé est lu par Chirp 3 HD, voix Orus
+const ORUS = l => (l === "en" ? "en-GB-Chirp3-HD-Orus" : "fr-FR-Chirp3-HD-Orus");
+test("Gemini désactivé dans le manifeste : plus aucun modèle payant à l'acte", () => {
+  expect(MANIFESTE.voix.modele).toBeFalsy();
+});
+
+test("texte français : voix Chirp 3 HD Orus (sans Gemini), mise en cache puis relue", async () => {
   const k = Object.keys(MANIFESTE.e).find(x => /^v2-fr0-/.test(x) && MANIFESTE.e[x][0][1].length > 150);
   const r = await lire(k);
   expect(r.code).toBe(200);
   expect(r.h["Content-Type"]).toBe("audio/mpeg");
   expect(r.h["Cache-Control"]).toMatch(/immutable/);
-  expect(appels).toHaveLength(1);
-  expect(appels[0].voice).toEqual({ languageCode: "fr-FR", name: "Orus", modelName: "gemini-2.5-pro-tts" });
-  expect(appels[0].audioConfig.audioEncoding).toBe("LINEAR16");
-  expect(appels[0].input.prompt).toMatch(/professeur bienveillant/);
-  expect(appels[0].input.text).toBe(MANIFESTE.e[k].map(([, t]) => t).join(" "));
+  expect(r.h["X-Voix"]).toBeUndefined();
+  expect(appels).toHaveLength(MANIFESTE.e[k].length);
+  expect(appels.every(a => !a.voice.modelName && a.audioConfig.audioEncoding === "LINEAR16")).toBe(true);
+  expect(appels.map(a => a.voice.name)).toEqual(MANIFESTE.e[k].map(([l]) => ORUS(l)));
   expect(appels[0].auth).toBe("Bearer jeton-test");
-  expect(r.corps.toString().startsWith("MP3|[gemini-2.5-pro-tts/Orus/fr-FR:")).toBe(true);
+  expect(r.corps.toString()).toBe("TE|" + MANIFESTE.e[k].map(([l, t]) => `[${ORUS(l)}:${t}]`).join(""));
   expect(mockStockage[`voix/${k}.mp3`]).toBeTruthy();
   appels.length = 0;
   const r2 = await lire(k);
@@ -64,16 +69,20 @@ test("texte français : une seule synthèse Gemini Pro (voix Orus) d'une traite,
   expect(r3.code).toBe(206); expect(r3.h["Content-Range"]).toMatch(/^bytes 0-1\/\d+$/); expect(r3.corps.length).toBe(2);
 });
 
-test("texte anglais : anglais britannique, consigne en anglais ; anglais standard si en-GB est refusé", async () => {
-  const [k1, k2] = Object.keys(MANIFESTE.e).filter(x => MANIFESTE.e[x].every(([l]) => l === "en"));
-  await lire(k1);
-  expect(appels[0].voice.languageCode).toBe("en-GB");
-  expect(appels[0].input.prompt).toMatch(/British English/);
-  appels.length = 0; panneGemini = 400;
-  const r = await lire(k2);
-  expect(appels.map(a => a.voice.languageCode)).toEqual(["en-GB", "en-US"]);
-  expect(r.h["X-Voix"]).toBeUndefined();
-  expect(r.corps.toString()).toMatch(/^MP3\|\[gemini-2.5-pro-tts\/Orus\/en-US:/);
+test("texte anglais : voix Chirp 3 HD Orus en anglais britannique, sans Gemini", async () => {
+  const k = Object.keys(MANIFESTE.e).find(x => /^v2-en-/.test(x));
+  const r = await lire(k);
+  expect(r.code).toBe(200); expect(r.h["X-Voix"]).toBeUndefined();
+  expect(appels.map(a => [a.voice.languageCode, a.voice.name, !!a.voice.modelName])).toEqual(MANIFESTE.e[k].map(([l]) => [l === "en" ? "en-GB" : "fr-FR", ORUS(l), false]));
+  expect(mockStockage[`voix/${k}.mp3`]).toBeTruthy();
+});
+
+test("voix Gemini déjà rangée : servie telle quelle, aucune synthèse", async () => {
+  const k = Object.keys(MANIFESTE.e).find(x => /^v2-fr-/.test(x));
+  mockStockage[`voix/${k}.mp3`] = Buffer.from("MP3-gemini-deja-paye");
+  const r = await lire(k);
+  expect(r.code).toBe(200); expect(appels).toHaveLength(0);
+  expect(r.corps.toString()).toBe("MP3-gemini-deja-paye");
 });
 
 test.each([["anglais pour la finance", "te0"], ["phrasal verbs", "bd0"], ["phrasal verbs, diaporama", "bd"], ["anglais pour la finance, diaporama en anglais", "ef"]])("%s (« %s ») : voix Chirp de même timbre par langue, passages raccordés et mis en cache, sans Gemini", async (_, mode) => {
@@ -87,31 +96,12 @@ test.each([["anglais pour la finance", "te0"], ["phrasal verbs", "bd0"], ["phras
   expect(mockStockage[`voix/${k}.mp3`]).toBeTruthy();
 });
 
-test("Gemini en panne : voix Chirp de secours, servie sans cache pour retenter Gemini ensuite", async () => {
-  panneGemini = 429;
-  const k2 = Object.keys(MANIFESTE.e).filter(x => /^v2-fr0?-/.test(x))[1];
-  const r = await lire(k2);
-  expect(r.code).toBe(200);
-  expect(r.h["X-Voix"]).toBe("secours");
-  expect(r.h["X-Voix-Raison"]).toBe("429");
-  expect(r.h["Cache-Control"]).toBe("no-store");
-  expect(appels.slice(1).map(a => a.voice.name)).toEqual(MANIFESTE.e[k2].map(([l]) => (l === "en" ? "en-GB-Chirp3-HD-Charon" : "fr-FR-Chirp3-HD-Orus")));
-  expect(r.corps.toString()).toBe(MANIFESTE.e[k2].map(([l, t]) => `[${l === "en" ? "en-GB-Chirp3-HD-Charon" : "fr-FR-Chirp3-HD-Orus"}:${t}]`).join(""));
-  expect(mockStockage[`voix/${k2}.mp3`]).toBeUndefined();
-});
-
-test("échantillon Gemini : une seule synthèse avec le modèle, la voix et la consigne de ton", async () => {
-  appels.length = 0;
-  const corps = [];
-  const avant = global.fetch;
-  global.fetch = async (url, opt) => { corps.push(JSON.parse(opt.body)); return { ok: true, json: async () => ({ audioContent: Buffer.from("mp3").toString("base64") }) }; };
-  const r = rep(); await route({ method: "GET", query: { k: "essai-gemini-3" }, headers: {} }, r);
-  global.fetch = avant;
-  expect(r.code).toBe(200);
-  expect(corps).toHaveLength(1);
-  expect(corps[0].voice).toMatchObject({ name: "Orus", modelName: "gemini-2.5-flash-tts", languageCode: "fr-FR" });
-  expect(corps[0].input.prompt).toMatch(/accent anglais/);
-  expect(corps[0].input.text).toMatch(/get in .* She got in the taxi/);
+test("échantillon Gemini : servi s'il est déjà rangé, jamais refabriqué (404 sans synthèse sinon)", async () => {
+  const r = await lire("essai-gemini-3");
+  expect(r.code).toBe(404); expect(appels).toHaveLength(0);
+  mockStockage["voix/essai-gemini-4.mp3"] = Buffer.from("mp3-essai");
+  const r2 = await lire("essai-gemini-4");
+  expect(r2.code).toBe(200); expect(appels).toHaveLength(0);
 });
 
 test("bilan : liste des voix déjà rangées, sans rien fabriquer", async () => {

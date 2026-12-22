@@ -7,6 +7,9 @@
 //   rangé dans Firebase Storage (voix/<clé>.mp3). Appels suivants : lecture depuis Storage, puis cache du CDN (1 an).
 // - Si Gemini échoue (quota, panne) : voix Chirp 3 HD passage par passage, servie sans être gardée en cache
 //   (en-tête X-Voix: secours), pour que la voix Gemini soit retentée au prochain appel.
+// - Gemini désactivé (manifeste sans « modele », depuis le 22 décembre 2026, pour le coût) : les voix déjà rangées sont
+//   servies telles quelles ; tout texte nouveau est lu par Chirp 3 HD (voix Orus, français et anglais britannique),
+//   passage par passage, puis rangé comme les autres. Les échantillons Gemini non rangés ne sont plus fabriqués.
 // - Textes mêlant français et anglais (modes « te » anglais pour la finance, « bd » phrasal verbs) : voix Chirp 3 HD passage par passage,
 //   le français en voix française et l'anglais en voix britannique de même timbre, raccordés en un MP3 gardé en cache.
 // - Aucune clé d'API : la fonction utilise l'identité du projet (Firebase) ou le compte de service (Vercel).
@@ -131,6 +134,7 @@ module.exports = async (req, res) => {
   let fichier = null, buf = null, secours = false, raison = "", stockageOk = true;
   try { fichier = admin.storage().bucket(nomBucket()).file(`voix/${k}.mp3`); const [existe] = await fichier.exists(); if (existe) [buf] = await fichier.download(); }
   catch (e) { console.error("Voix : lecture du stockage impossible", e.message); stockageOk = false; fichier = null; }
+  if (!buf && essai && !MANIFESTE.voix.modele) { res.setHeader("Cache-Control", "no-store"); return res.status(404).json({ ok: false, raison: "Échantillon retiré." }); }
   if (!buf) {
     try {
       if (essai) buf = await syntheseGemini(essai, essai.encodage || "MP3");
@@ -146,7 +150,7 @@ module.exports = async (req, res) => {
           secours = true; raison = e.status ? String(e.status) : e.name === "TimeoutError" ? "delai" : "erreur";
           buf = await voixChirp(parts);
         }
-      } else buf = await voixChirp(parts);
+      } else buf = await voixTermes(parts);
     } catch (e) {
       console.error("Voix : synthèse impossible", e.message);
       res.setHeader("Cache-Control", "no-store");
