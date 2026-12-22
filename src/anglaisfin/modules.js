@@ -5,7 +5,7 @@
 //   APF3 cas pratique ZAO IMMO SARL (états financiers présentés en anglais) ·
 //   APF4 anglais bancaire (KYC, AML, compliance, crédit documentaire) · APF5 écrits professionnels (e-mails, rapports) ·
 //   APF6 audit et contrôle interne (findings, recommandations) · APF7 carrière (CV et entretien en anglais).
-// APF1 à APF5 sont publiés : parcours « APF » (vue « anglf », src/anglaisfin/AnglaisFinance.jsx), examen final et
+// APF1 à APF6 sont publiés : parcours « APF » (vue « anglf », src/anglaisfin/AnglaisFinance.jsx), examen final et
 // certificat (src/attest/regles.js). Un nouveau module s'ajoute ici ET dans la liste APF de regles.js (vérifié par les tests).
 // Format : celui des parcours à modules (src/parcours/ParcoursModules.jsx) ; le jeu des paires vient du parcours
 // d'anglais (src/anglais/Lecon.jsx, kind « memoire ») et le journal de SYSCOHADA N1 (src/syscohada/Journal.jsx).
@@ -852,7 +852,154 @@ const APF5 = {
   ],
 };
 
-export const MODULES_ANGLAIS_FIN = [APF1, APF2, APF3, APF4, APF5];
+// ─────────────────────────────── APF6 · AUDIT ET CONTRÔLE INTERNE ───────────────────────────────
+const APF6 = {
+  id: "APF6",
+  titre: "Audit et contrôle interne : findings, recommandations, plans d'action",
+  court: "Audit et contrôle interne",
+  ico: "shield-check",
+  col: VERT,
+  duree: "50 min",
+  libre: false,
+  resume: "Le contrôle interne en anglais (les cinq composantes du COSO, les activités de contrôle), la mission d'audit étape par étape, la structure d'un constat (criteria, condition, cause, effect, recommendation), les degrés de gravité, puis la lettre de recommandations de l'auditeur et le plan d'action de la direction, avec les écritures qui en découlent.",
+  objectifs: [
+    "Nommer en anglais les composantes du contrôle interne et les activités de contrôle d'un cycle achats, trésorerie et stocks.",
+    "Lire et rédiger un constat d'audit en anglais : critère, situation constatée, cause, conséquence, recommandation et degré de gravité.",
+    "Répondre en anglais à une lettre de recommandations par un plan d'action daté, avec un responsable, et suivre sa mise en œuvre.",
+  ],
+  blocs: [
+    { type: "essentiel", texte: "En anglais, **internal control** désigne l'ensemble des dispositifs qui donnent une assurance raisonnable sur la fiabilité des comptes, l'efficacité des opérations et le respect des lois ; un **control**, c'est un dispositif précis (une signature, un rapprochement, un mot de passe), pas une simple vérification. Le référentiel le plus cité est le **COSO** (2013), avec cinq composantes : **control environment**, **risk assessment**, **control activities**, **information and communication**, **monitoring activities**. Quand l'auditeur trouve une faiblesse, il rédige un **finding** (un constat) en cinq parties : le **criteria** (ce qui devrait être), la **condition** (ce qui est), la **cause**, l'**effect** (le risque) et la **recommendation**. Il le classe selon sa gravité (**high**, **medium**, **low**) et l'envoie dans une **management letter** (lettre de recommandations). La direction répond constat par constat : **agreed** ou **not agreed**, avec un **action plan** qui nomme un responsable (**owner**) et une date (**due date**). L'année suivante, l'auditeur fait le **follow-up** : un constat non traité devient un **repeat finding**." },
+    { type: "texte", p: [
+      "Fin juin 2026, Mme **Grace KABEYA**, manager du cabinet fictif **Bomoko Audit**, termine l'audit intermédiaire de **Lisanga Distribution SARL**. Elle a testé les cycles achats, trésorerie et stocks, et participé à l'inventaire physique du **30 juin**.",
+      "Le 8 juillet, elle envoie sa **management letter** au gérant, M. **Didier KALALA** (personne fictive), avec copie à M. **Pieter VAN WYK**, contrôleur financier du groupe. Mme **Ruth MBUYI**, comptable, prépare les réponses et le plan d'action. Les montants sont en francs congolais.",
+    ] },
+    { type: "schema", kind: "cartes", titre: "Les cinq composantes du contrôle interne", cartes: [
+      { ico: "building", t: "Control environment : l'environnement de contrôle", d: "L'intégrité et l'exemple donnés par la direction (**tone at the top**), l'organisation, les délégations de pouvoir. Chez Lisanga : un code de conduite signé par chaque salarié." },
+      { ico: "alert-triangle", t: "Risk assessment : l'évaluation des risques", d: "Repérer ce qui peut empêcher d'atteindre les objectifs : fraude, erreur, perte de stock. Chez Lisanga : la liste des risques revue chaque année avec le groupe." },
+      { ico: "lock", t: "Control activities : les activités de contrôle", d: "Les dispositifs concrets : séparation des tâches, autorisations, rapprochements, protection des actifs. Ce sont eux que l'auditeur teste le plus." },
+      { ico: "message-circle", t: "Information and communication : l'information", d: "Une information fiable et à temps : procédures écrites, logiciel comptable, remontée des incidents. Chez Lisanga : le flash report mensuel au groupe." },
+      { ico: "eye", t: "Monitoring activities : le pilotage", d: "Vérifier que les contrôles fonctionnent dans la durée : revue par la direction, audit interne du groupe, suivi des recommandations." },
+    ] },
+    { type: "schema", kind: "tableau", titre: "Les activités de contrôle : les mots de l'auditeur", entetes: ["En anglais", "En français", "Exemple chez Lisanga"], lignes: [
+      ["Segregation of duties", "Séparation des tâches", "Celui qui crée un fournisseur dans le logiciel ne doit pas approuver son paiement"],
+      ["Authorisation, approval", "Autorisation, approbation", "Tout achat de plus de 10 millions de FC est approuvé par le gérant"],
+      ["Reconciliation", "Rapprochement", "Le rapprochement bancaire mensuel, préparé par la comptable et revu par le gérant"],
+      ["Safeguarding of assets", "Protection des actifs", "Le dépôt fermé à clé, l'inventaire physique, la caisse comptée par surprise"],
+      ["Preventive control", "Contrôle préventif", "Il empêche l'erreur : le logiciel bloque une facture déjà saisie"],
+      ["Detective control", "Contrôle de détection", "Il la repère après coup : la revue mensuelle des paiements"],
+      ["Key control", "Contrôle clé", "Le contrôle sur lequel l'auditeur s'appuie : s'il échoue, le risque n'est plus couvert"],
+      ["Compensating control", "Contrôle compensatoire", "Une revue par le gérant quand l'équipe est trop petite pour séparer les tâches"],
+    ] },
+    { type: "schema", kind: "flux", titre: "La mission d'audit en sept étapes", etapes: [
+      { op: "1", l: "Planning : la planification", d: "Le **scope** (le périmètre), les cycles à tester et le calendrier, fixés avec la direction" },
+      { op: "2", l: "Walkthrough : le test de cheminement", d: "L'auditeur suit une opération de bout en bout, de la commande au paiement, pour comprendre les contrôles" },
+      { op: "3", l: "Testing : les tests", d: "**Tests of controls** sur un **sample** (échantillon) : le contrôle a-t-il fonctionné toute l'année ?" },
+      { op: "4", l: "Draft findings : le projet de constats", d: "Les faiblesses relevées sont discutées avec les personnes concernées, pour vérifier les faits" },
+      { op: "5", l: "Exit meeting : la réunion de clôture", d: "L'auditeur présente ses constats à la direction avant d'écrire la version finale" },
+      { op: "6", l: "Management letter : la lettre de recommandations", d: "Les constats, leur gravité, les recommandations, et les réponses de la direction" },
+      { op: "7", l: "Follow-up : le suivi", d: "À la mission suivante, l'auditeur vérifie chaque action : **implemented**, **in progress** ou **not implemented**", fort: true },
+    ] },
+    { type: "schema", kind: "tableau", titre: "La structure d'un constat (finding)", entetes: ["Partie", "En anglais", "Exemple : la séparation des tâches"], lignes: [
+      ["Ce qui devrait être", "Criteria", "Supplier creation and payment approval should be performed by different people."],
+      ["Ce qui est constaté", "Condition", "The accountant can create a supplier in the system and approve its payment."],
+      ["Pourquoi", "Cause", "The finance team has two people, and access rights have never been reviewed."],
+      ["La conséquence", "Effect (risk)", "A fictitious supplier could be created and paid without being detected."],
+      ["Ce qu'il faut faire", "Recommendation", "Restrict access to the supplier master file and have all changes reviewed every month."],
+      ["La réponse de la direction", "Management response", "Agreed. A compensating review by the managing director starts in July."],
+      ["Le plan d'action", "Action plan, with an owner and a due date", "Owner: managing director. Due date: 31 July 2026."],
+    ], note: "On écrit la condition au passé ou au présent, avec des faits vérifiables (nombre, montant, date) ; la recommandation commence par un verbe : restrict, review, document, reconcile." },
+    { type: "schema", kind: "tableau", titre: "La gravité d'un constat", entetes: ["En anglais", "Ce que cela veut dire", "Ce qu'on attend de la direction"], lignes: [
+      ["Deficiency in internal control", "Une déficience : un contrôle absent ou qui ne fonctionne pas comme prévu (ISA 265)", "La corriger dans un délai raisonnable"],
+      ["Significant deficiency", "Une déficience importante, que l'auditeur doit communiquer par écrit aux organes de gouvernance (ISA 265)", "Une action rapide, suivie par le gérant ou le conseil"],
+      ["Material weakness", "Terme américain (SOX) : une faiblesse qui peut laisser passer une anomalie significative dans les comptes", "Une correction immédiate, avant la clôture"],
+      ["High, medium, low", "Le classement usuel des cabinets et de l'audit interne", "High : sous un mois ; medium : sous trois mois ; low : à la prochaine revue"],
+      ["Repeat finding", "Un constat déjà fait l'année précédente et toujours ouvert", "Expliquer pourquoi, et donner une date ferme"],
+    ], note: "Les délais high, medium, low sont un exemple d'usage, pas une norme : chaque cabinet et chaque groupe fixe les siens." },
+    { type: "schema", kind: "journal", titre: "Les écritures qui découlent des constats, lues en anglais", ecritures: [
+      { date: "30/06", libelle: "Manquant constaté à l'inventaire physique, en inventaire permanent. En anglais : inventory shortage written off", lignes: [
+        { c: "6031", l: "Variations des stocks de marchandises (Change in inventories)", d: 6800000 },
+        { c: "311", l: "Marchandises (Inventories)", cr: 6800000 }] },
+      { date: "30/06", libelle: "Écart de caisse non justifié au comptage par surprise. En anglais : unexplained petty cash shortage", lignes: [
+        { c: "6588", l: "Autres charges diverses (Other expenses)", d: 350000 },
+        { c: "571", l: "Caisse (Cash on hand)", cr: 350000 }] },
+      { date: "10/07", libelle: "Remboursement par Kin Express (fictif) de la facture KE-0412 payée deux fois, les 12 et 19 mai. En anglais : refund of a duplicate payment", lignes: [
+        { c: "521", l: "Banques locales (Cash at bank)", d: 4200000 },
+        { c: "401", l: "Fournisseurs (Trade payables)", cr: 4200000 }] },
+    ], note: "Le double paiement avait laissé un solde débiteur de 4 200 000 FC au compte du fournisseur ; le remboursement le solde. Si l'écart de caisse est imputable à un salarié qui le rembourse, on passe par le compte du personnel au lieu d'une charge." },
+    { type: "schema", kind: "memoire", titre: "Entraînement : le jeu des paires", consigne: "Retournez deux cartes : un terme d'audit anglais et sa traduction.", paires: [
+      ["Finding", "Constat"],
+      ["Segregation of duties", "Séparation des tâches"],
+      ["Compensating control", "Contrôle compensatoire"],
+      ["Walkthrough", "Test de cheminement"],
+      ["Management letter", "Lettre de recommandations"],
+      ["Significant deficiency", "Déficience importante"],
+      ["Due date", "Date d'échéance"],
+      ["Follow-up", "Suivi des recommandations"],
+    ] },
+    { type: "schema", kind: "tableau", titre: "La management letter de Bomoko Audit : les constats", entetes: ["Le constat, en anglais", "Ce que cela veut dire", "Gravité"], lignes: [
+      ["The accountant can create suppliers and approve payments.", "Une même personne crée les fournisseurs et approuve leur paiement : pas de séparation des tâches.", "High"],
+      ["Invoice KE-0412 from Kin Express was paid twice, on 12 and 19 May.", "Un double paiement de 4,2 millions : aucun contrôle ne repère les factures déjà payées.", "Medium"],
+      ["The Mwinda Bank reconciliation has not been prepared since March.", "Le rapprochement bancaire n'est plus fait depuis trois mois.", "Medium"],
+      ["The stock count on 30 June showed a shortage of CDF 6.8 million, which was not investigated.", "L'inventaire du 30 juin fait apparaître un manquant de 6,8 millions, resté sans explication.", "High"],
+      ["Petty cash is never counted by surprise; a shortage of CDF 350,000 was found.", "La caisse n'est jamais comptée par surprise ; il manque 350 000 FC.", "Low"],
+      ["Two users share the same login to the accounting software.", "Deux personnes utilisent le même identifiant : on ne sait pas qui a saisi quoi.", "Medium"],
+    ] },
+    { type: "schema", kind: "tableau", titre: "Le plan d'action de Lisanga, en anglais", entetes: ["Constat", "La réponse de la direction", "Responsable et échéance"], lignes: [
+      ["Séparation des tâches", "Agreed. The managing director will review and sign off all supplier changes and payments above CDF 10 million every month.", "Managing director, 31 July 2026"],
+      ["Double paiement", "Agreed. The duplicate has been refunded; the software will now block an invoice number entered twice.", "Accountant, 31 August 2026"],
+      ["Rapprochement bancaire", "Agreed. Reconciliations from April to June are complete and will be reviewed monthly.", "Accountant, 15 July 2026"],
+      ["Manquant de stock", "Agreed. The shortage has been written off; monthly cycle counts start in August, by a person independent of the warehouse.", "Warehouse manager, 31 August 2026"],
+      ["Caisse", "Agreed. The managing director will count petty cash by surprise at least once a month.", "Managing director, 31 July 2026"],
+      ["Identifiant partagé", "Agreed. Each user now has a personal login.", "Accountant, implemented on 9 July 2026"],
+    ], note: "Une bonne réponse dit ce qui est déjà fait, ce qui reste à faire, qui le fait et pour quand. « Noted » ou « We will look into it » ne sont pas des plans d'action." },
+    { type: "schema", kind: "dilemme", titre: "Cas pratique : « nous sommes trop petits pour séparer les tâches »", situation: "Le gérant, M. KALALA, veut répondre au constat classé high sur la séparation des tâches : « Not agreed: we are a small company and cannot hire another accountant. » Mme MBUYI doit lui proposer une réponse avant l'envoi au groupe, le 15 juillet.", options: [
+      { l: "Rejeter le constat : l'entreprise est trop petite", pour: "Aucun travail supplémentaire, aucune embauche", contre: "Le risque de fournisseur fictif reste entier ; l'auditeur reprendra le constat l'an prochain (repeat finding) et le groupe demandera des comptes" },
+      { l: "Accepter, sans plan précis : « Agreed, this will be addressed »", pour: "La réponse est rapide et paraît positive", contre: "Ni responsable ni date : au follow-up, l'action sera « not implemented » et le constat restera ouvert" },
+      { l: "Accepter, avec un contrôle compensatoire, un responsable et une date", pour: "Le risque est couvert à un coût raisonnable, et l'auditeur pourra tester la revue l'an prochain", contre: "Le gérant doit consacrer du temps chaque mois à la revue et la signer, pour en garder la preuve" },
+    ], question: "Quelle réponse Mme MBUYI propose-t-elle au gérant, et comment l'écrire en anglais ?", piste: "La troisième option. Quand la séparation complète des tâches est impossible, on la remplace par un contrôle compensatoire, documenté. Réponse possible : « Agreed. Given the size of the finance team, full segregation of duties is not possible. As a compensating control, the managing director will review and sign off all supplier master file changes and all payments above CDF 10 million every month, starting on 31 July 2026. »" },
+    { type: "pieges", puces: [
+      "Traduire « contrôle » par **control** dans le sens de « vérification » : en anglais, **a control** est un dispositif de maîtrise ; pour vérifier, dites **check** ou **review**.",
+      "Lire **material** comme « matériel » : il veut dire **significatif** ; **materiality** est le seuil de signification.",
+      "Écrire « recommandation » à la française : en anglais, c'est **recommendation**.",
+      "Confondre la **management letter** (lettre de recommandations, adressée à la direction) et l'**auditor's report** (le rapport qui contient l'opinion sur les comptes).",
+      "Répondre **Noted** à un constat : ce n'est ni un accord ni un plan. Écrivez **Agreed** ou **Not agreed**, avec un responsable et une date.",
+      "Employer **material weakness** dans un audit selon les normes ISA : ce terme vient de la réglementation américaine (SOX) ; les ISA parlent de **significant deficiency**.",
+    ] },
+    { type: "articles", refs: [
+      "COSO, Internal Control — Integrated Framework (2013) : définition du contrôle interne, cinq composantes et dix-sept principes.",
+      "IAASB, ISA 265, Communicating Deficiencies in Internal Control to Those Charged with Governance and Management : déficience, déficience importante (significant deficiency), communication écrite.",
+      "IIA, Global Internal Audit Standards (2024, en vigueur depuis le 9 janvier 2025) : constats, recommandations, plans d'action de la direction et suivi.",
+      "IIA, The IIA's Three Lines Model (2020) : rôles de la direction, des fonctions de maîtrise des risques et de l'audit interne.",
+    ] },
+  ],
+  narration: [
+    "Dans ce module, nous lisons et nous écrivons un audit en anglais. Fin juin 2026, Bomoko Audit, un cabinet fictif, termine l'audit intermédiaire de Lisanga Distribution et envoie sa management letter au gérant.",
+    "D'abord, le contrôle interne, internal control. Le référentiel COSO en distingue cinq composantes : control environment, risk assessment, control activities, information and communication, et monitoring activities. Les activités de contrôle, ce sont la séparation des tâches, segregation of duties, les autorisations, les rapprochements et la protection des actifs.",
+    "La mission suit des étapes : planning, walkthrough, les tests sur un sample, le projet de constats, l'exit meeting, puis la management letter. L'année suivante, l'auditeur fait le follow-up de chaque recommandation.",
+    "Un constat, un finding, a cinq parties : le criteria, ce qui devrait être ; la condition, ce qui est ; la cause ; l'effect, le risque ; et la recommendation. Il est classé high, medium ou low.",
+    "Chez Lisanga, six constats : la comptable crée les fournisseurs et approuve leur paiement ; une facture payée deux fois ; un rapprochement bancaire en retard ; un manquant de stock de 6,8 millions ; un écart de caisse ; et un identifiant partagé. Les écritures suivent : le manquant passe en variation de stocks, l'écart de caisse en charge, et le remboursement du double paiement revient en banque.",
+    "La direction répond constat par constat : agreed ou not agreed, avec un plan d'action qui nomme un owner et une due date. Quand l'équipe est trop petite pour séparer les tâches, on met en place un compensating control. Dans le dernier module, nous parlerons de votre carrière : le CV et l'entretien en anglais.",
+  ],
+  qcm: [
+    { q: "Que désigne « a control » dans un rapport d'audit en anglais ?", r: ["Un dispositif de maîtrise d'un risque", "Une visite surprise de l'auditeur", "Une vérification fiscale de l'État", "Un tableau de bord de la direction"], b: 0, e: "A control : une signature, un rapprochement, un droit d'accès… Pour « vérifier », on dit check ou review." },
+    { q: "Combien de composantes le COSO 2013 distingue-t-il ?", r: ["Cinq", "Trois", "Sept", "Dix-sept"], b: 0, e: "Control environment, risk assessment, control activities, information and communication, monitoring activities (et dix-sept principes)." },
+    { q: "Comment dit-on « séparation des tâches » ?", r: ["Segregation of duties", "Separation of tasks", "Division of labour", "Split of functions"], b: 0, e: "C'est l'activité de contrôle la plus citée dans les constats sur les achats." },
+    { q: "Qu'est-ce qu'un « walkthrough » ?", r: ["Un test de cheminement d'une opération", "Une visite des locaux avec le gérant", "Un comptage physique des stocks", "Une réunion de clôture de la mission"], b: 0, e: "L'auditeur suit une opération de bout en bout pour comprendre les contrôles avant de les tester." },
+    { q: "Dans un constat, que décrit la « condition » ?", r: ["La situation réellement constatée", "La règle qui devrait être appliquée", "Le risque qui découle de la faiblesse", "L'action demandée à la direction"], b: 0, e: "Criteria : ce qui devrait être ; condition : ce qui est ; effect : le risque." },
+    { q: "Quelle partie du constat commence en général par un verbe d'action ?", r: ["La recommendation", "La condition constatée", "Le criteria de référence", "L'effect sur les comptes"], b: 0, e: "Restrict, review, document, reconcile : la recommandation dit quoi faire." },
+    { q: "Qu'est-ce qu'un « compensating control » ?", r: ["Un contrôle qui couvre un risque quand un autre est impossible", "Une indemnité versée à l'auditeur pour du travail en plus", "Un contrôle refait par l'auditeur à la place du client", "Un remboursement obtenu d'un fournisseur payé deux fois"], b: 0, e: "Exemple : la revue mensuelle du gérant quand l'équipe est trop petite pour séparer les tâches." },
+    { q: "Selon l'ISA 265, comment l'auditeur communique-t-il une « significant deficiency » ?", r: ["Par écrit, aux organes de gouvernance", "Oralement, au seul comptable concerné", "Dans l'opinion du rapport d'audit", "Par une déclaration à l'administration"], b: 0, e: "Les déficiences importantes sont communiquées par écrit aux personnes constituant le gouvernement d'entreprise." },
+    { q: "D'où vient l'expression « material weakness » ?", r: ["De la réglementation américaine (SOX)", "Des normes internationales d'audit ISA", "Du plan comptable révisé SYSCOHADA", "Du référentiel de contrôle COSO de 1992"], b: 0, e: "Les ISA parlent de significant deficiency." },
+    { q: "Que signifie « material » dans « material misstatement » ?", r: ["Significatif", "Matériel", "Physique", "Volontaire"], b: 0, e: "Materiality : le seuil de signification." },
+    { q: "Quelle réponse de la direction est un vrai plan d'action ?", r: ["Agreed. Owner: accountant. Due date: 15 July 2026.", "Noted. We will look into this point soon.", "Agreed. This will be addressed in due course.", "Not agreed. We are too small for this."], b: 0, e: "Un plan d'action nomme un responsable et une date." },
+    { q: "Comment s'appelle un constat de l'an dernier toujours ouvert ?", r: ["Un repeat finding", "Un open question", "A late finding", "Un old remark"], b: 0, e: "L'auditeur le signale comme tel et attend une explication et une date ferme." },
+    { q: "Quelle écriture constate le manquant de 6,8 millions à l'inventaire, en inventaire permanent ?", r: ["Débit 6031 Variations des stocks, crédit 311 Marchandises", "Débit 311 Marchandises, crédit 6031 Variations des stocks", "Débit 6588 Charges diverses, crédit 571 Caisse", "Débit 401 Fournisseurs, crédit 311 Marchandises"], b: 0, e: "Le stock comptable est ramené au stock physique ; la sortie de stock passe en variation de stocks." },
+    { q: "Kin Express rembourse la facture payée deux fois. Quelle écriture ?", r: ["Débit 521 Banques locales, crédit 401 Fournisseurs", "Débit 401 Fournisseurs, crédit 521 Banques locales", "Débit 521 Banques locales, crédit 758 Produits divers", "Débit 6588 Charges diverses, crédit 401 Fournisseurs"], b: 0, e: "Le double paiement avait rendu le compte du fournisseur débiteur ; le remboursement le solde." },
+    { q: "Que vérifie l'auditeur lors du « follow-up » ?", r: ["Que les actions promises ont été faites", "Que les comptes de l'année sont certifiés", "Que les honoraires d'audit ont été payés", "Que le stock a été compté par le groupe"], b: 0, e: "Chaque action est classée implemented, in progress ou not implemented." },
+  ],
+};
+
+export const MODULES_ANGLAIS_FIN = [APF1, APF2, APF3, APF4, APF5, APF6];
 
 // Plan du parcours (titres provisoires des modules à rédiger)
 export const PLAN_ANGLAIS_FIN = [

@@ -234,3 +234,25 @@ test("APF5 : ajustements équilibrés sur des comptes du plan, chiffres du flash
   expect(new Set(p.map(([en]) => en)).size).toBe(8);
   expect(new Set(p.map(([, fr]) => fr)).size).toBe(8);
 });
+
+// ── APF6 : écritures issues des constats, management letter et plan d'action cohérents ──
+test("APF6 : écritures équilibrées sur des comptes du plan, six constats et six actions datées, 8 paires", () => {
+  const m = MODULES_ANGLAIS_FIN.find(x => x.id === "APF6");
+  const j = m.blocs.find(b => b.kind === "journal");
+  expect(j.ecritures).toHaveLength(3);
+  j.ecritures.forEach(e => {
+    expect(e.lignes.reduce((s, l) => s + (l.d || 0), 0)).toBe(e.lignes.reduce((s, l) => s + (l.cr || 0), 0));
+    e.lignes.forEach(l => expect(sansAccents(COMPTES[l.c])).toContain(sansAccents(l.l.split(" (")[0])));
+  });
+  // montants des constats repris dans les écritures : manquant 6,8 M, caisse 350 000, double paiement 4,2 M
+  expect(j.ecritures.map(e => e.lignes[0].d)).toEqual([6800000, 350000, 4200000]);
+  const ml = m.blocs.find(b => (b.titre || "").startsWith("La management letter")), pa = m.blocs.find(b => (b.titre || "").startsWith("Le plan d'action"));
+  expect(ml.lignes).toHaveLength(6); expect(pa.lignes).toHaveLength(6);
+  ml.lignes.forEach(l => expect(["High", "Medium", "Low"]).toContain(l[2]));
+  // chaque réponse est « Agreed » et chaque action a un responsable et une date en 2026
+  pa.lignes.forEach(l => { expect(l[1]).toMatch(/^Agreed\./); expect(l[2]).toMatch(/, .*2026$/); });
+  const p = m.blocs.find(b => b.kind === "memoire").paires;
+  expect(p).toHaveLength(8);
+  expect(new Set(p.map(([en]) => en)).size).toBe(8);
+  expect(new Set(p.map(([, fr]) => fr)).size).toBe(8);
+});
