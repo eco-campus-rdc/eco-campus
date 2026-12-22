@@ -65,7 +65,7 @@ export const BANQUE = [
   { id: "a20", cible: "abonnes", type: "nouveaute", titre: "Nouveau parcours certifiant : les documents commerciaux", texte: "6 modules avec caricatures animées : devis et pro forma, livraison et réserves, facture normalisée, remise, escompte et TVA à 16 %, avoirs, règlements et écritures SYSCOHADA.", vue: "dcom" },
   { id: "a21", cible: "abonnes", type: "nouveaute", titre: "Nouveau parcours certifiant : administration des entreprises", texte: "7 modules avec caricatures animées : organisation et processus, leadership, ressources humaines, marketing, qualité (PDCA, 5S, Pareto), budget et tableau de bord.", vue: "gest" },
   { id: "a22", cible: "abonnes", type: "nouveaute", titre: "Nouveau parcours certifiant : anglais, les phrasal verbs", texte: "30 verbes illustrés et prononcés en anglais, jeu des paires et évaluations en jeux : transports, vêtements, bureau, téléphone, argent.", vue: "angl" },
-  { id: "a23", cible: "abonnes", type: "nouveaute", titre: "Nouveau parcours certifiant : anglais pour la finance", texte: "Vocabulaire comptable, balance sheet, income statement et cash flow en anglais, puis le cas ZAO IMMO présenté à un investisseur. Examen final et certificat.", vue: "anglf" },
+  { id: "a23", cible: "abonnes", type: "nouveaute", titre: "Anglais pour la finance : les 7 modules sont en ligne", texte: "Des états financiers à l'anglais bancaire, de la management letter au CV : 7 modules en voix HD, avec un bouton FR / EN. Examen final et certificat.", vue: "anglf" },
   { id: "a12", cible: "abonnes", type: "nouveaute", titre: "Nouveau parcours certifiant : SYCEBNL", texte: "8 modules (dotations, fonds affectés, bailleurs, bénévolat, analyse financière), un examen final de 30 questions et un certificat avec relevé de notes.", vue: "syc" },
   // Tout le monde : astuces
   { id: "t1", cible: "tous", type: "astuce", titre: "1 000 000 FC payés en espèces ?", texte: "Entre assujettis, une facture d'au moins 1 000 000 FC réglée en espèces perd son droit à déduction de TVA (art. 59 bis).", vue: "fisc" },
@@ -93,6 +93,7 @@ export const BANQUE = [
   { id: "t23", cible: "tous", type: "motivation", titre: "Apprenez à plusieurs", texte: "Partagez Éco-Campus avec un collègue ou un camarade de promotion : on progresse mieux ensemble.", vue: "home" },
   { id: "t24", cible: "tous", type: "astuce", titre: "Facture « normalisée » ? Scannez le QR code", texte: "Seule une facture émise par un dispositif électronique fiscal (DEF) est normalisée : vérifiez son code QR sur le service de la DGI avant de déduire la TVA.", vue: "fisc" },
   { id: "t25", cible: "tous", type: "astuce", titre: "Faux ami : « provision » en anglais", texte: "Une provision anglaise est une dette probable (compte 19). La dépréciation des clients (491) se dit allowance for doubtful debts.", vue: "anglf" },
+  { id: "t26", cible: "tous", type: "astuce", titre: "Faux ami : « licence » sur un CV en anglais", texte: "En anglais, a licence est un permis. Votre licence universitaire se dit Bachelor's degree, et un stage se dit internship.", vue: "anglf" },
 ];
 
 export const accesActif = u => u?.abonnement === "actif" && !!u.dateExpiration && new Date(u.dateExpiration) > new Date();
