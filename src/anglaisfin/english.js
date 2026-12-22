@@ -758,6 +758,117 @@ const APF_EN = {
       ] },
     ],
   },
+  // ─────────────── APF7 · CAREER: CV AND INTERVIEW IN ENGLISH ───────────────
+  APF7: {
+    titre: "Career: CV and job interview in English for a finance role",
+    resume: "Preparing your career in English: the sections of a CV, translating your degrees and job titles, action verbs and quantified results, the STAR method for interview answers, the classic questions and the technical ones (explaining an entry in English), then the job offer and its vocabulary.",
+    objectifs: [
+      "Write a finance professional's CV in English: sections, translated degrees and job titles, quantified achievements, language level on the CEFR scale.",
+      "Answer job interview questions in English with the STAR method, and explain an accounting entry to a recruiter.",
+      "Understand the terms of a job offer in English and reply to it: pay, notice period, probation period, start date.",
+    ],
+    blocs: [
+      { type: "essentiel", texte: "In British English, we say **CV** (curriculum vitae); in American English, **‹résumé›**, often limited to one page. An English-language CV is one or two pages long, opens with a three- or four-line **professional summary**, then presents experience in **reverse chronological order**, the most recent first. Each job is described with **action verbs** in the past tense (**prepared**, **reduced**, **implemented**) and quantified **achievements**, not a list of duties. As a rule, it includes no photo, no age and no marital status: in the United Kingdom and the United States, a recruiter has no need to know them. Language level is given on the **CEFR** scale, from A1 to C2. You translate your degrees and job titles, but keep the original title when there is no exact equivalent. At the interview, you answer behavioural questions with the **STAR** method: **situation**, **task**, **action**, **result**." },
+      { type: "texte", p: [
+        "In October 2026, the parent company in Johannesburg advertises a **Group Reporting Accountant** role: consolidating the monthly reporting packs of the central African subsidiaries and preparing the group financial statements. The role requires fluent English and a good knowledge of SYSCOHADA and IFRS.",
+        "Mrs **Ruth MBUYI**, accountant at Lisanga Distribution since 2019, decides to apply. She rewrites her CV in English, then has a video interview with Mr **Pieter VAN WYK**, the group financial controller, and Mrs **Naledi DLAMINI**, the head of human resources (a fictitious person).",
+      ] },
+      { type: "schema", kind: "tableau", titre: "The sections of a CV in English", entetes: ["Section", "In English", "Ruth's CV"], lignes: [
+        ["Contact", "Contact details", "Ruth MBUYI, Kinshasa, DRC; e-mail; phone; LinkedIn profile"],
+        ["Profile", "Professional summary", "Accountant with 7 years' experience in SYSCOHADA reporting for a subsidiary of an international group."],
+        ["Experience", "Work experience", "Accountant, Lisanga Distribution SARL, Kinshasa, 2019 to present"],
+        ["Education", "Education", "Master's degree in Accounting and Auditing, University of Kinshasa, 2018"],
+        ["Qualifications", "Professional qualifications", "ACCA, Financial Reporting (FR) exam passed, 2025"],
+        ["Skills", "Skills", "SYSCOHADA, IFRS basics, Sage, advanced Excel (pivot tables, XLOOKUP)"],
+        ["Languages", "Languages", "French (native), Lingala (native), English (C1, CEFR)"],
+        ["References", "References", "Available on request"],
+      ], note: "Experience and education in reverse chronological order: current job first. One CV per application: adapt the summary and the skills to the advert." },
+      { type: "schema", kind: "tableau", titre: "Translating your degrees and job titles", fr: [0], entetes: ["In French", "In English", "Remember"], lignes: [
+        ["Diplôme d'État", "State Diploma (secondary school leaving certificate)", "Add the explanation in brackets: the recruiter does not know the Congolese diploma"],
+        ["Graduat", "Graduat (three-year higher education diploma)", "A title from before the LMD reform: keep the original name and explain it"],
+        ["Licence", "Bachelor's degree", "Never « licence », which means a permit in English"],
+        ["Master", "Master's degree", "With the subject: Master's degree in Accounting and Auditing"],
+        ["Expert-comptable", "Chartered accountant (expert-comptable, ONEC)", "Keep the original title and the body that awards it"],
+        ["Chef comptable", "Chief accountant; head of accounting", "Depending on the size of the team"],
+        ["Contrôleur de gestion", "Management accountant; financial analyst", "« Financial controller » often means a broader role, which also covers accounting"],
+        ["Directeur administratif et financier", "Finance director; chief financial officer (CFO)", "CFO for a senior management role in a large group"],
+        ["Stage", "Internship", "Never « stage », which means a platform or a step in English"],
+      ] },
+      { type: "schema", kind: "cartes", titre: "Six action verbs, six quantified results", cartes: [
+        { ico: "clock", t: "Reduced", d: "**Reduced the month-end close from 10 to 6 working days** by preparing accruals before the end of the month." },
+        { ico: "file-text", t: "Prepared", d: "**Prepared the monthly reporting pack** for the group in English, with a variance analysis against budget." },
+        { ico: "settings", t: "Implemented", d: "**Implemented monthly cycle counts**, which cut unexplained stock differences by 60% in one year." },
+        { ico: "scale", t: "Reconciled", d: "**Reconciled four bank accounts** in CDF and USD every month, and cleared all items older than 90 days." },
+        { ico: "users", t: "Trained", d: "**Trained two junior accountants** in SYSCOHADA and in the use of the accounting software." },
+        { ico: "shield-check", t: "Led", d: "**Led the interim audit** with Bomoko Audit: PBC list, replies to findings and the management action plan." },
+      ] },
+      { type: "schema", kind: "tableau", titre: "Before and after: rewriting a CV line", entetes: ["Weak version", "Strong version", "Why"], lignes: [
+        ["Responsible for the bank reconciliations.", "Reconciled four bank accounts monthly and cleared all items older than 90 days.", "An action verb and a result, instead of a duty"],
+        ["In charge of the closing.", "Reduced the month-end close from 10 to 6 working days.", "The figure shows the effect of your work"],
+        ["Good knowledge of Excel.", "Built an Excel model that consolidates three reporting packs in one hour.", "Evidence rather than a claim"],
+        ["I have participated to the audit.", "Coordinated the interim audit and the replies to the management letter.", "The right verb and the right preposition"],
+        ["Dynamic, rigorous and team player.", "Supervised two junior accountants during the 2026 year-end close.", "Qualities are proved by facts"],
+      ], note: "On a CV, drop the « I »: the line starts with the verb, in the past tense for a past job and in the present tense for your current one." },
+      { type: "schema", kind: "flux", titre: "The STAR method for interview answers", etapes: [
+        { op: "S", l: "Situation", d: "**In June 2026, during the interim audit, the auditor found a shortage of CDF 6.8 million at the stock count.**" },
+        { op: "T", l: "Task", d: "**I was asked to find the cause and to propose a response to the finding.**" },
+        { op: "A", l: "Action", d: "**I analysed the stock movements, found unrecorded returns, and set up monthly cycle counts.** Talk about yourself: « I », not « we »" },
+        { op: "R", l: "Result, in figures", d: "**The difference was explained within two weeks, and the finding was closed at the follow-up.**", fort: true },
+      ] },
+      { type: "schema", kind: "tableau", titre: "Interview questions and Ruth's answers", entetes: ["The question", "What the recruiter wants to know", "A possible answer"], lignes: [
+        ["Tell me about yourself.", "Your background in two minutes, linked to the role", "I am an accountant with seven years' experience in a subsidiary of the group, where I prepare the monthly reporting pack in English."],
+        ["Why do you want this job?", "Your motivation and what you know about the role", "I already work with the group's reporting, and I want to move from one subsidiary to the consolidation of all of them."],
+        ["What is your main weakness?", "Your self-awareness, and what you do to improve", "I have limited experience of IFRS consolidation, so I am preparing the ACCA Financial Reporting exams."],
+        ["Tell me about a time you found an error.", "Your attention to detail, told with the STAR method", "During the April close, I found a transport invoice that had not been accrued, and I posted the accrual before the report was sent."],
+        ["Where do you see yourself in five years?", "Your plans, and whether they fit the role", "I would like to lead the group reporting team for central Africa."],
+        ["Do you have any questions for us?", "Your real interest in the role", "How is the reporting team organised, and what would you expect from me in the first six months?"],
+      ], note: "To the last question, always reply with one or two prepared questions: « No » suggests a lack of interest." },
+      { type: "schema", kind: "journal", titre: "Technical questions: « walk me through this entry »", ecritures: [
+        { date: "31/12", libelle: "December electricity invoice not received at year end: CDF 1,800,000 before tax, VAT at 16%. In English: accrued electricity expense", lignes: [
+          { c: "6052", l: "Electricity", d: 1800000 },
+          { c: "4455", l: "Input VAT accrued", d: 288000 },
+          { c: "408", l: "Accrued expenses", cr: 2088000 }] },
+        { date: "31/12", libelle: "One-year insurance paid on 1 October: CDF 3,600,000, of which nine months relate to the next year. In English: prepaid insurance", lignes: [
+          { c: "476", l: "Prepaid expenses", d: 2700000 },
+          { c: "625", l: "Insurance", cr: 2700000 }] },
+        { date: "31/12", libelle: "Depreciation of a CDF 60,000,000 truck over five years, straight-line. In English: depreciation charge for the year", lignes: [
+          { c: "6813", l: "Depreciation", d: 12000000 },
+          { c: "2845", l: "Accumulated depreciation", cr: 12000000 }] },
+      ], note: "To explain an entry in English: the fact, the principle, the entry, the effect. « The December electricity invoice had not been received, so under the accruals principle I debited electricity expense, CDF 1.8 million, and the input VAT, and credited accrued expenses. »" },
+      { type: "schema", kind: "memoire", titre: "Practice: the memory game", consigne: "Turn over two cards: an English job-search term and its French translation.", paires: [
+        ["Cover letter", "Lettre de motivation"],
+        ["Internship", "Stage"],
+        ["Chartered accountant", "Expert-comptable"],
+        ["Statutory auditor", "Commissaire aux comptes"],
+        ["Notice period", "Préavis"],
+        ["Probation period", "Période d'essai"],
+        ["Job offer", "Offre d'emploi"],
+        ["Achievement", "Réalisation"],
+      ] },
+      { type: "schema", kind: "tableau", titre: "The job offer: the words of the contract", fr: [1], entetes: ["In English", "In French", "In Ruth's offer"], lignes: [
+        ["Job offer, offer letter", "Offre d'emploi, lettre d'engagement", "We are pleased to offer you the position of Group Reporting Accountant."],
+        ["Salary package", "Rémunération globale", "Base salary, annual bonus, health insurance and relocation allowance"],
+        ["Gross, net salary", "Salaire brut, net", "Only compare two offers on the same basis: gross with gross"],
+        ["Probation period", "Période d'essai", "A probation period of three months applies."],
+        ["Notice period", "Préavis", "Ruth must give her current employer the notice set by her contract and by the law."],
+        ["Start date", "Date de prise de poste", "The proposed start date is 1 February 2027."],
+        ["To accept, to decline an offer", "Accepter, décliner une offre", "I am delighted to accept your offer."],
+      ], note: "Always get the offer in writing before you resign, and check it against the employment law of the country where you will be employed." },
+      { type: "schema", kind: "dilemme", titre: "Case study: « do you have SAP experience? »", situation: "During the interview, Mrs DLAMINI asks: « The group is moving to SAP next year. Do you have SAP experience? » Ruth has worked on Sage for seven years and has only attended a two-day SAP training course, in 2025.", options: [
+        { l: "Answer « Yes, I am fluent in SAP »", pour: "The answer sounds perfect at the time", contre: "The first week on SAP will reveal the gap; a false claim can also cost her the job during the probation period" },
+        { l: "Simply answer « No »", pour: "The answer is honest", contre: "It stops there: the recruiter learns neither what Ruth already knows nor how she plans to close the gap" },
+        { l: "Answer honestly, with what she can do and a plan to improve", pour: "The recruiter sees a reliable candidate who learns fast and has a plan", contre: "She must have prepared the answer, and then keep her commitment" },
+      ], question: "What does Ruth answer, and how does she say it in English?", piste: "The third option. A possible answer: « My main experience is with Sage, which I have used every day for seven years. I attended a two-day SAP training course in 2025, so I know the basic logic of the general ledger in SAP. If I join the group, I will take the SAP finance training before the go-live. » An honest, precise and action-oriented answer is worth more than a « yes » you cannot live up to." },
+      { type: "pieges", puces: [
+        "Writing **licence** for a French « ‹licence› » degree: in English it means a permit; say **Bachelor's degree**.",
+        "Translating « ‹formation› » as **formation**: say **training** for a course you attended, and **education** for your studies.",
+        "Writing **I am graduated**: say **I graduated from the University of Kinshasa in 2018**.",
+        "Writing **Since 2019, I work at Lisanga**: since needs the present perfect, **I have worked at Lisanga since 2019**.",
+        "Writing **responsible of** or **participate to**: say **responsible for** and **participate in**.",
+        "Saying **I postulate for this job**: « ‹postuler› » is **to apply for a job**; « ‹une candidature› » is **an application**.",
+      ] },
+    ],
+  },
 };
 
 // Libellés des diapositives en anglais (src/parcours/diapos.js)

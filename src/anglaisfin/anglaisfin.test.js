@@ -256,3 +256,23 @@ test("APF6 : écritures équilibrées sur des comptes du plan, six constats et s
   expect(new Set(p.map(([en]) => en)).size).toBe(8);
   expect(new Set(p.map(([, fr]) => fr)).size).toBe(8);
 });
+
+// ── APF7 : questions techniques d'entretien (écritures de clôture) et lexique de la candidature ──
+test("APF7 : écritures de clôture équilibrées sur des comptes du plan, montants recalculés, méthode STAR, 8 paires", () => {
+  const m = MODULES_ANGLAIS_FIN.find(x => x.id === "APF7");
+  const j = m.blocs.find(b => b.kind === "journal");
+  expect(j.ecritures).toHaveLength(3);
+  j.ecritures.forEach(e => {
+    expect(e.lignes.reduce((s, l) => s + (l.d || 0), 0)).toBe(e.lignes.reduce((s, l) => s + (l.cr || 0), 0));
+    e.lignes.forEach(l => expect(sansAccents(COMPTES[l.c])).toContain(sansAccents(l.l.split(" (")[0])));
+  });
+  // électricité : TVA de 16 % ; assurance d'un an payée le 1er octobre : neuf mois d'avance ; camion amorti sur cinq ans
+  expect(j.ecritures[0].lignes[1].d).toBe(1800000 * 0.16);
+  expect(j.ecritures[1].lignes[0].d).toBe(3600000 * 9 / 12);
+  expect(j.ecritures[2].lignes[0].d).toBe(60000000 / 5);
+  expect(m.blocs.find(b => b.kind === "flux").etapes.map(e => e.op).join("")).toBe("STAR");
+  const p = m.blocs.find(b => b.kind === "memoire").paires;
+  expect(p).toHaveLength(8);
+  expect(new Set(p.map(([en]) => en)).size).toBe(8);
+  expect(new Set(p.map(([, fr]) => fr)).size).toBe(8);
+});

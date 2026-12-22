@@ -5,7 +5,7 @@
 //   APF3 cas pratique ZAO IMMO SARL (états financiers présentés en anglais) ·
 //   APF4 anglais bancaire (KYC, AML, compliance, crédit documentaire) · APF5 écrits professionnels (e-mails, rapports) ·
 //   APF6 audit et contrôle interne (findings, recommandations) · APF7 carrière (CV et entretien en anglais).
-// APF1 à APF6 sont publiés : parcours « APF » (vue « anglf », src/anglaisfin/AnglaisFinance.jsx), examen final et
+// Les sept modules (APF1 à APF7) sont publiés : parcours « APF » (vue « anglf », src/anglaisfin/AnglaisFinance.jsx), examen final et
 // certificat (src/attest/regles.js). Un nouveau module s'ajoute ici ET dans la liste APF de regles.js (vérifié par les tests).
 // Format : celui des parcours à modules (src/parcours/ParcoursModules.jsx) ; le jeu des paires vient du parcours
 // d'anglais (src/anglais/Lecon.jsx, kind « memoire ») et le journal de SYSCOHADA N1 (src/syscohada/Journal.jsx).
@@ -999,7 +999,156 @@ const APF6 = {
   ],
 };
 
-export const MODULES_ANGLAIS_FIN = [APF1, APF2, APF3, APF4, APF5, APF6];
+// ─────────────────────────────── APF7 · CARRIÈRE : CV ET ENTRETIEN EN ANGLAIS ───────────────────────────────
+const APF7 = {
+  id: "APF7",
+  titre: "Carrière : CV et entretien en anglais pour un poste en finance",
+  court: "CV et entretien en anglais",
+  ico: "briefcase",
+  col: VERT,
+  duree: "50 min",
+  libre: false,
+  resume: "Préparer sa carrière en anglais : les rubriques d'un CV, la traduction des diplômes et des postes, les verbes d'action et les résultats chiffrés, la méthode STAR pour répondre en entretien, les questions classiques et les questions techniques (expliquer une écriture en anglais), puis l'offre d'emploi et ses mots.",
+  objectifs: [
+    "Rédiger en anglais un CV de professionnel de la finance : rubriques, diplômes et postes traduits, réalisations chiffrées, niveau de langue selon le CECRL.",
+    "Répondre en anglais aux questions d'un entretien d'embauche avec la méthode STAR, et expliquer une écriture comptable à un recruteur.",
+    "Comprendre les termes d'une offre d'emploi en anglais et y répondre : rémunération, préavis, période d'essai, date de prise de poste.",
+  ],
+  blocs: [
+    { type: "essentiel", texte: "En anglais britannique, on dit **CV** (curriculum vitae) ; en anglais américain, **résumé**, souvent limité à une page. Le CV anglophone tient en une ou deux pages, commence par un **professional summary** de trois ou quatre lignes, puis présente l'expérience dans l'ordre chronologique inverse (**reverse chronological order**), la plus récente d'abord. Chaque poste se décrit par des **action verbs** au passé (**prepared**, **reduced**, **implemented**) et des **achievements** chiffrés, pas par une liste de tâches. On n'y met en général ni photo, ni âge, ni situation de famille : au Royaume-Uni et aux États-Unis, ce sont des informations que le recruteur n'a pas à connaître. Le niveau de langue s'indique selon le **CEFR** (le CECRL, de A1 à C2). On traduit ses diplômes et ses postes, mais on garde le titre d'origine quand il n'a pas d'équivalent exact. En entretien, on répond aux questions de comportement avec la méthode **STAR** : **situation**, **task**, **action**, **result**." },
+    { type: "texte", p: [
+      "En octobre 2026, la maison mère de Johannesburg publie un poste de **Group Reporting Accountant** : consolider chaque mois les reporting packs des filiales d'Afrique centrale et préparer les états financiers du groupe. Le poste demande un anglais courant et une bonne connaissance du SYSCOHADA et des IFRS.",
+      "Mme **Ruth MBUYI**, comptable de Lisanga Distribution depuis 2019, décide de postuler. Elle refait son CV en anglais, puis passe un entretien en visioconférence avec M. **Pieter VAN WYK**, contrôleur financier du groupe, et Mme **Naledi DLAMINI**, responsable des ressources humaines (personne fictive).",
+    ] },
+    { type: "schema", kind: "tableau", titre: "Les rubriques d'un CV en anglais", entetes: ["Rubrique", "En anglais", "Le CV de Ruth"], lignes: [
+      ["Coordonnées", "Contact details", "Ruth MBUYI, Kinshasa, DRC; e-mail; phone; LinkedIn profile"],
+      ["Profil", "Professional summary", "Accountant with 7 years' experience in SYSCOHADA reporting for a subsidiary of an international group."],
+      ["Expérience", "Work experience", "Accountant, Lisanga Distribution SARL, Kinshasa, 2019 to present"],
+      ["Formation", "Education", "Master's degree in Accounting and Auditing, University of Kinshasa, 2018"],
+      ["Titres professionnels", "Professional qualifications", "ACCA, Financial Reporting (FR) exam passed, 2025"],
+      ["Compétences", "Skills", "SYSCOHADA, IFRS basics, Sage, advanced Excel (pivot tables, XLOOKUP)"],
+      ["Langues", "Languages", "French (native), Lingala (native), English (C1, CEFR)"],
+      ["Références", "References", "Available on request"],
+    ], note: "Expérience et formation en ordre chronologique inverse : le poste actuel d'abord. Un CV par candidature : on adapte le profil et les compétences à l'annonce." },
+    { type: "schema", kind: "tableau", titre: "Traduire ses diplômes et ses postes", entetes: ["En français", "En anglais", "À retenir"], lignes: [
+      ["Diplôme d'État", "State Diploma (secondary school leaving certificate)", "Ajoutez l'explication entre parenthèses : le recruteur ne connaît pas le diplôme congolais"],
+      ["Graduat", "Graduat (three-year higher education diploma)", "Titre d'avant la réforme LMD : gardez le nom d'origine et expliquez-le"],
+      ["Licence", "Bachelor's degree", "Jamais « licence », qui veut dire permis en anglais"],
+      ["Master", "Master's degree", "Avec la spécialité : Master's degree in Accounting and Auditing"],
+      ["Expert-comptable", "Chartered accountant (expert-comptable, ONEC)", "Gardez le titre d'origine et l'ordre qui le délivre"],
+      ["Chef comptable", "Chief accountant; head of accounting", "Selon la taille de l'équipe"],
+      ["Contrôleur de gestion", "Management accountant; financial analyst", "« Financial controller » désigne souvent un poste plus large, qui couvre aussi la comptabilité"],
+      ["Directeur administratif et financier", "Finance director; chief financial officer (CFO)", "CFO pour un poste de direction générale dans un grand groupe"],
+      ["Stage", "Internship", "Jamais « stage », qui veut dire scène en anglais"],
+    ] },
+    { type: "schema", kind: "cartes", titre: "Six verbes d'action, six résultats chiffrés", cartes: [
+      { ico: "clock", t: "Reduced : réduire", d: "**Reduced the month-end close from 10 to 6 working days** by preparing accruals before the end of the month." },
+      { ico: "file-text", t: "Prepared : préparer", d: "**Prepared the monthly reporting pack** for the group in English, with a variance analysis against budget." },
+      { ico: "settings", t: "Implemented : mettre en place", d: "**Implemented monthly cycle counts**, which cut unexplained stock differences by 60% in one year." },
+      { ico: "scale", t: "Reconciled : rapprocher", d: "**Reconciled four bank accounts** in CDF and USD every month, and cleared all items older than 90 days." },
+      { ico: "users", t: "Trained : former", d: "**Trained two junior accountants** in SYSCOHADA and in the use of the accounting software." },
+      { ico: "shield-check", t: "Led : piloter", d: "**Led the interim audit** with Bomoko Audit: PBC list, replies to findings and the management action plan." },
+    ] },
+    { type: "schema", kind: "tableau", titre: "Avant, après : réécrire une ligne de CV", entetes: ["Version faible", "Version forte", "Pourquoi"], lignes: [
+      ["Responsible for the bank reconciliations.", "Reconciled four bank accounts monthly and cleared all items older than 90 days.", "Un verbe d'action et un résultat, au lieu d'une tâche"],
+      ["In charge of the closing.", "Reduced the month-end close from 10 to 6 working days.", "Le chiffre montre l'effet de votre travail"],
+      ["Good knowledge of Excel.", "Built an Excel model that consolidates three reporting packs in one hour.", "Une preuve plutôt qu'une affirmation"],
+      ["I have participated to the audit.", "Coordinated the interim audit and the replies to the management letter.", "Le bon verbe et la bonne préposition"],
+      ["Dynamic, rigorous and team player.", "Supervised two junior accountants during the 2026 year-end close.", "Les qualités se prouvent par des faits"],
+    ], note: "Sur un CV, on supprime le « I » : la ligne commence directement par le verbe, au passé pour un poste passé, au présent pour le poste actuel." },
+    { type: "schema", kind: "flux", titre: "La méthode STAR pour répondre en entretien", etapes: [
+      { op: "S", l: "Situation : le contexte", d: "**In June 2026, during the interim audit, the auditor found a shortage of CDF 6.8 million at the stock count.**" },
+      { op: "T", l: "Task : votre rôle", d: "**I was asked to find the cause and to propose a response to the finding.**" },
+      { op: "A", l: "Action : ce que vous avez fait", d: "**I analysed the stock movements, found unrecorded returns, and set up monthly cycle counts.** Parlez de vous : « I », pas « we »" },
+      { op: "R", l: "Result : le résultat, chiffré", d: "**The difference was explained within two weeks, and the finding was closed at the follow-up.**", fort: true },
+    ] },
+    { type: "schema", kind: "tableau", titre: "Les questions d'entretien et les réponses de Ruth", entetes: ["La question", "Ce que le recruteur veut savoir", "Une réponse possible"], lignes: [
+      ["Tell me about yourself.", "Votre parcours en deux minutes, en lien avec le poste", "I am an accountant with seven years' experience in a subsidiary of the group, where I prepare the monthly reporting pack in English."],
+      ["Why do you want this job?", "Votre motivation et ce que vous connaissez du poste", "I already work with the group's reporting, and I want to move from one subsidiary to the consolidation of all of them."],
+      ["What is your main weakness?", "Votre lucidité, et ce que vous faites pour progresser", "I have limited experience of IFRS consolidation, so I am preparing the ACCA Financial Reporting exams."],
+      ["Tell me about a time you found an error.", "Votre rigueur, racontée avec la méthode STAR", "During the April close, I found a transport invoice that had not been accrued, and I posted the accrual before the report was sent."],
+      ["Where do you see yourself in five years?", "Votre projet, et s'il correspond au poste", "I would like to lead the group reporting team for central Africa."],
+      ["Do you have any questions for us?", "Votre intérêt réel pour le poste", "How is the reporting team organised, and what would you expect from me in the first six months?"],
+    ], note: "À la dernière question, répondez toujours par une ou deux questions préparées : « No » donne l'impression d'un manque d'intérêt." },
+    { type: "schema", kind: "journal", titre: "Les questions techniques : « walk me through this entry »", ecritures: [
+      { date: "31/12", libelle: "Facture d'électricité de décembre non reçue à la clôture : 1 800 000 FC hors taxes, TVA de 16 %. En anglais : accrued electricity expense", lignes: [
+        { c: "6052", l: "Électricité (Electricity)", d: 1800000 },
+        { c: "4455", l: "TVA récupérable sur factures non parvenues (Input VAT accrued)", d: 288000 },
+        { c: "408", l: "Fournisseurs, factures non parvenues (Accrued expenses)", cr: 2088000 }] },
+      { date: "31/12", libelle: "Assurance d'un an payée le 1er octobre : 3 600 000 FC, dont neuf mois concernent l'exercice suivant. En anglais : prepaid insurance", lignes: [
+        { c: "476", l: "Charges constatées d'avance (Prepaid expenses)", d: 2700000 },
+        { c: "625", l: "Primes d'assurance (Insurance)", cr: 2700000 }] },
+      { date: "31/12", libelle: "Amortissement d'un camion de 60 000 000 FC sur cinq ans, en mode linéaire. En anglais : depreciation charge for the year", lignes: [
+        { c: "6813", l: "Dotations aux amortissements des immobilisations corporelles (Depreciation)", d: 12000000 },
+        { c: "2845", l: "Amortissements du matériel de transport (Accumulated depreciation)", cr: 12000000 }] },
+    ], note: "Pour expliquer une écriture en anglais : le fait, le principe, l'écriture, l'effet. « The December electricity invoice had not been received, so under the accruals principle I debited electricity expense, CDF 1.8 million, and the input VAT, and credited accrued expenses. »" },
+    { type: "schema", kind: "memoire", titre: "Entraînement : le jeu des paires", consigne: "Retournez deux cartes : un terme anglais de la recherche d'emploi et sa traduction.", paires: [
+      ["Cover letter", "Lettre de motivation"],
+      ["Internship", "Stage"],
+      ["Chartered accountant", "Expert-comptable"],
+      ["Statutory auditor", "Commissaire aux comptes"],
+      ["Notice period", "Préavis"],
+      ["Probation period", "Période d'essai"],
+      ["Job offer", "Offre d'emploi"],
+      ["Achievement", "Réalisation"],
+    ] },
+    { type: "schema", kind: "tableau", titre: "L'offre d'emploi : les mots du contrat", entetes: ["En anglais", "En français", "Dans l'offre faite à Ruth"], lignes: [
+      ["Job offer, offer letter", "Offre d'emploi, lettre d'engagement", "We are pleased to offer you the position of Group Reporting Accountant."],
+      ["Salary package", "Rémunération globale", "Base salary, annual bonus, health insurance and relocation allowance"],
+      ["Gross, net salary", "Salaire brut, net", "Ne comparez deux offres que sur la même base : brut avec brut"],
+      ["Probation period", "Période d'essai", "A probation period of three months applies."],
+      ["Notice period", "Préavis", "Ruth must give her current employer the notice set by her contract and by the law."],
+      ["Start date", "Date de prise de poste", "The proposed start date is 1 February 2027."],
+      ["To accept, to decline an offer", "Accepter, décliner une offre", "I am delighted to accept your offer."],
+    ], note: "Demandez toujours l'offre par écrit avant de démissionner, et relisez-la avec le droit du travail du pays où vous serez employé." },
+    { type: "schema", kind: "dilemme", titre: "Cas pratique : « do you have SAP experience? »", situation: "Pendant l'entretien, Mme DLAMINI demande : « The group is moving to SAP next year. Do you have SAP experience? » Ruth travaille sur Sage depuis sept ans et n'a suivi qu'une formation de deux jours sur SAP en 2025.", options: [
+      { l: "Répondre « Yes, I am fluent in SAP »", pour: "La réponse paraît parfaite sur le moment", contre: "La première semaine sur SAP révélera l'écart ; une affirmation fausse peut aussi coûter le poste pendant la période d'essai" },
+      { l: "Répondre simplement « No »", pour: "La réponse est honnête", contre: "Elle s'arrête là : le recruteur ne sait ni ce que Ruth connaît déjà, ni comment elle compte combler l'écart" },
+      { l: "Répondre honnêtement, avec ce qu'elle sait faire et un plan pour progresser", pour: "Le recruteur voit une candidate fiable, qui apprend vite et qui a un plan", contre: "Il faut avoir préparé la réponse et tenir ensuite l'engagement pris" },
+    ], question: "Que répond Ruth, et comment le dit-elle en anglais ?", piste: "La troisième option. Réponse possible : « My main experience is with Sage, which I have used every day for seven years. I attended a two-day SAP training course in 2025, so I know the basic logic of the general ledger in SAP. If I join the group, I will take the SAP finance training before the go-live. » Une réponse honnête, précise et tournée vers l'action vaut mieux qu'un « yes » qu'on ne pourra pas tenir." },
+    { type: "pieges", puces: [
+      "Écrire **licence** pour une licence universitaire : en anglais, c'est un permis ; dites **Bachelor's degree**.",
+      "Traduire « formation » par **formation** : dites **training** pour une formation suivie, **education** pour les études.",
+      "Écrire **I am graduated** : on dit **I graduated from the University of Kinshasa in 2018**.",
+      "Écrire **Since 2019, I work at Lisanga** : avec since, il faut le present perfect, **I have worked at Lisanga since 2019**.",
+      "Écrire **responsible of** ou **participate to** : on dit **responsible for** et **participate in**.",
+      "Dire **I postulate for this job** : postuler se dit **to apply for a job** ; une candidature, c'est **an application**.",
+    ] },
+    { type: "articles", refs: [
+      "Conseil de l'Europe, Cadre européen commun de référence pour les langues (CECR, 2001 ; volume complémentaire, 2020) : six niveaux, de A1 à C2.",
+      "Union européenne, Europass : modèle de CV et autoévaluation des langues selon le CECR.",
+      "IFAC, International Education Standards (IES 2, 3 et 4) : compétences techniques, compétences professionnelles et valeurs attendues des professionnels comptables.",
+      "OHADA, Acte uniforme relatif au droit comptable et à l'information financière (AUDCIF, 2017) : le référentiel SYSCOHADA révisé, à citer tel quel sur un CV.",
+    ] },
+  ],
+  narration: [
+    "Dernier module du parcours : votre carrière en anglais. En octobre 2026, la maison mère de Johannesburg cherche un Group Reporting Accountant, et Ruth Mbuyi décide de postuler.",
+    "D'abord le CV. En anglais britannique, on dit CV ; en anglais américain, résumé. Il tient en une ou deux pages, commence par un professional summary, puis présente l'expérience en reverse chronological order, le poste actuel d'abord. On n'y met en général ni photo, ni âge.",
+    "On traduit ses diplômes avec soin : la licence devient un Bachelor's degree, le stage une internship. Quand un titre n'a pas d'équivalent, comme le graduat ou le titre d'expert-comptable, on garde le nom d'origine et on l'explique.",
+    "Chaque poste se décrit par des action verbs et des résultats chiffrés : reduced the month-end close from 10 to 6 working days, plutôt que responsible for the closing.",
+    "En entretien, on répond avec la méthode STAR : situation, task, action, result. Aux questions techniques, on explique une écriture en anglais : le fait, le principe, l'écriture et son effet, par exemple une charge à payer ou une charge constatée d'avance.",
+    "Enfin l'offre : le salary package, la probation period, le notice period et la start date. Vous avez terminé les sept modules du parcours : il vous reste l'examen final, pour obtenir votre certificat.",
+  ],
+  qcm: [
+    { q: "Comment dit-on « CV » en anglais américain ?", r: ["Résumé", "Curriculum", "Profile", "Record"], b: 0, e: "En anglais britannique, on dit CV ; aux États-Unis, résumé, souvent d'une page." },
+    { q: "Dans quel ordre présente-t-on l'expérience sur un CV anglophone ?", r: ["Du poste le plus récent au plus ancien", "Du poste le plus ancien au plus récent", "Du poste le plus important au moins important", "Par ordre alphabétique des employeurs"], b: 0, e: "Reverse chronological order : le poste actuel d'abord." },
+    { q: "Comment traduire une « licence » universitaire ?", r: ["Bachelor's degree", "University licence", "Licence degree", "Graduate permit"], b: 0, e: "Licence veut dire permis en anglais." },
+    { q: "Comment traduire « stage » ?", r: ["Internship", "Stage", "Training period", "Apprenticeship course"], b: 0, e: "A stage, en anglais, c'est une scène ou une étape." },
+    { q: "Que fait-on d'un titre sans équivalent exact, comme le graduat ?", r: ["On garde le nom d'origine et on l'explique", "On le remplace par Bachelor's degree", "On le retire du CV pour éviter les questions", "On le traduit mot à mot en anglais"], b: 0, e: "Exemple : Graduat (three-year higher education diploma)." },
+    { q: "Quelle ligne de CV est la plus convaincante ?", r: ["Reduced the month-end close from 10 to 6 days.", "Responsible for the monthly closing process.", "In charge of closing the accounts each month.", "Very good knowledge of the closing process."], b: 0, e: "Un verbe d'action et un résultat chiffré." },
+    { q: "Comment indique-t-on son niveau d'anglais sur un CV ?", r: ["Avec un niveau du CECRL, par exemple C1", "Avec une note sur 20 obtenue au lycée", "Avec la mention « very good English »", "Avec le nombre d'années d'anglais suivies"], b: 0, e: "Le CECRL (CEFR en anglais) va de A1 à C2." },
+    { q: "Que signifie le « T » de la méthode STAR ?", r: ["Task : votre rôle dans la situation", "Time : la durée de la situation", "Team : l'équipe qui vous entourait", "Target : l'objectif chiffré de l'entreprise"], b: 0, e: "Situation, task, action, result." },
+    { q: "Dans la partie « Action » de la méthode STAR, que faut-il dire ?", r: ["Ce que vous avez fait vous-même : « I »", "Ce que l'équipe a fait ensemble : « we »", "Ce que votre chef vous a demandé de faire", "Ce que l'auditeur a recommandé de faire"], b: 0, e: "Le recruteur évalue votre contribution personnelle." },
+    { q: "Quelle est la bonne phrase ?", r: ["I have worked at Lisanga since 2019.", "I work at Lisanga since 2019.", "I am working at Lisanga since 2019.", "I worked at Lisanga since 2019 until now."], b: 0, e: "Since appelle le present perfect." },
+    { q: "Comment dit-on « postuler à un emploi » ?", r: ["To apply for a job", "To postulate for a job", "To candidate to a job", "To present for a job"], b: 0, e: "La candidature : an application." },
+    { q: "Que veut dire « notice period » ?", r: ["Le préavis", "La période d'essai", "La date de prise de poste", "Le délai de réponse à l'offre"], b: 0, e: "La période d'essai, c'est la probation period." },
+    { q: "Comment expliquer l'écriture de la facture d'électricité non reçue à la clôture ?", r: ["Débit 6052 et 4455 (TVA), crédit 408 Factures non parvenues", "Débit 408 Factures non parvenues, crédit 6052 et 4455 (TVA)", "Débit 476 Charges constatées d'avance, crédit 6052 Électricité", "Débit 6052 et 4455 (TVA), crédit 521 Banques locales"], b: 0, e: "An accrued expense : la charge de l'exercice, sans facture reçue." },
+    { q: "Assurance d'un an payée le 1er octobre, 3 600 000 FC. Quelle charge constatée d'avance au 31 décembre ?", r: ["2 700 000 FC", "900 000 FC", "3 600 000 FC", "1 800 000 FC"], b: 0, e: "Neuf mois sur douze concernent l'exercice suivant : 3 600 000 × 9 / 12." },
+    { q: "Que répondre à « Do you have any questions for us? » ?", r: ["Une ou deux questions préparées sur le poste", "« No, everything is clear, thank you »", "Une question sur les congés et les primes", "Une question sur la durée de l'entretien"], b: 0, e: "Ne rien demander donne l'impression d'un manque d'intérêt." },
+  ],
+};
+
+export const MODULES_ANGLAIS_FIN = [APF1, APF2, APF3, APF4, APF5, APF6, APF7];
 
 // Plan du parcours (titres provisoires des modules à rédiger)
 export const PLAN_ANGLAIS_FIN = [
