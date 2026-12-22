@@ -2,7 +2,7 @@ import { MODULES_ANGLAIS_FIN } from "./modules";
 import { TEXTES_EN } from "../anglais/english";
 
 // ══════════════════ ANGLAIS POUR LA FINANCE : VERSION « ENGLISH ONLY » DU DIAPORAMA ══════════════════
-// Sélecteur FR / EN du diaporama (comme le parcours Phrasal verbs) : les trois modules entièrement en anglais,
+// Sélecteur FR / EN du diaporama (comme le parcours Phrasal verbs) : les sept modules entièrement en anglais,
 // voix anglaise britannique. Même structure que src/anglaisfin/modules.js, bloc par bloc (vérifié par english.test.js) :
 // mêmes tableaux, mêmes montants (au format anglais : 1,400 ; 31.3%), mêmes écritures.
 // Les intitulés SYSCOHADA restent en français quand ils sont l'objet de la leçon (tables de correspondance, jeu des paires).
