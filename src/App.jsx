@@ -174,7 +174,7 @@ try{const p=parrainDepuisUrl(window.location.search);if(p)localStorage.setItem(C
 retenirOrigine(window.location.search,document.referrer);
 const parrainRetenu=uid=>{try{const p=localStorage.getItem(CLE_PARRAIN);return p&&p!==uid?p:null;}catch(e){return null;}};
 const oublierParrain=()=>{try{localStorage.removeItem(CLE_PARRAIN);}catch(e){}};
-const MSG_BIENVENUE="Votre compte vient d'être créé avec succès sur Éco-Campus RDC.\n\nCadeau de bienvenue : votre essai complet commence maintenant. Pendant votre période d'essai, tous les parcours, examens finaux, ateliers et cours audio sont ouverts.\n\nÀ la fin de l'essai, vos scores sont conservés et les modules gratuits restent ouverts ; l'abonnement débloque tout le reste et la délivrance des certificats.\n\nÀ très vite !";
+const MSG_BIENVENUE="Votre compte vient d'être créé avec succès sur Éco-Campus RDC.\n\nCadeau de bienvenue : votre essai complet commence maintenant. Pendant votre période d'essai, tous les parcours, examens finaux, ateliers et cours audio sont ouverts. Le certificat est délivré aux abonnés ; vos examens réussis pendant l'essai restent acquis.\n\nÀ la fin de l'essai, vos scores sont conservés et les modules gratuits restent ouverts ; l'abonnement débloque tout le reste et vos certificats.\n\nÀ très vite !";
 // Module de connexion de Firebase chargé à l'avance (8 s au plus) : les boutons Google et Facebook attendent qu'il soit prêt,
 // pour que la fenêtre s'ouvre dans la foulée du clic, même sur une connexion lente.
 let pretP=null;
