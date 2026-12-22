@@ -649,6 +649,115 @@ const APF_EN = {
       ] },
     ],
   },
+  // ─────────────── APF6 · AUDIT AND INTERNAL CONTROL ───────────────
+  APF6: {
+    titre: "Audit and internal control: findings, recommendations and action plans",
+    resume: "Internal control in English (the five COSO components, control activities), the audit engagement step by step, the structure of a finding (criteria, condition, cause, effect, recommendation), severity ratings, then the auditor's management letter and management's action plan, with the entries that follow from it.",
+    objectifs: [
+      "Name in English the components of internal control and the control activities of the purchasing, cash and inventory cycles.",
+      "Read and write an audit finding in English: criteria, condition, cause, effect, recommendation and severity rating.",
+      "Reply in English to a management letter with a dated action plan and a named owner, and follow up its implementation.",
+    ],
+    blocs: [
+      { type: "essentiel", texte: "In English, **internal control** means all the arrangements that give reasonable assurance on the reliability of the accounts, the effectiveness of operations and compliance with laws; **a control** is one specific arrangement (a signature, a reconciliation, a password), not just a check. The most widely quoted framework is **COSO** (2013), with five components: **control environment**, **risk assessment**, **control activities**, **information and communication**, **monitoring activities**. When the auditor finds a weakness, they write a **finding** in five parts: the **criteria** (what should be), the **condition** (what is), the **cause**, the **effect** (the risk) and the **recommendation**. They rate it by severity (**high**, **medium**, **low**) and send it in a **management letter**. Management replies finding by finding: **agreed** or **not agreed**, with an **action plan** naming an **owner** and a **due date**. The following year, the auditor does the **follow-up**: a finding still open becomes a **repeat finding**." },
+      { type: "texte", p: [
+        "At the end of June 2026, Mrs **Grace KABEYA**, a manager at **Bomoko Audit** (a fictitious firm), completes the interim audit of **Lisanga Distribution SARL**. She has tested the purchasing, cash and inventory cycles, and attended the physical stock count on **30 June**.",
+        "On 8 July, she sends her **management letter** to the managing director, Mr **Didier KALALA** (a fictitious person), copying Mr **Pieter VAN WYK**, the group financial controller. Mrs **Ruth MBUYI**, the accountant, prepares the replies and the action plan. Amounts are in Congolese francs (CDF).",
+      ] },
+      { type: "schema", kind: "cartes", titre: "The five components of internal control (COSO 2013)", cartes: [
+        { ico: "building", t: "Control environment", d: "The integrity and example set by management (**tone at the top**), the organisation, the delegation of authority. At Lisanga: a code of conduct signed by every employee." },
+        { ico: "alert-triangle", t: "Risk assessment", d: "Identifying what could stop the company from meeting its objectives: fraud, error, loss of stock. At Lisanga: the risk register reviewed every year with the group." },
+        { ico: "lock", t: "Control activities", d: "The practical arrangements: segregation of duties, authorisations, reconciliations, safeguarding of assets. These are what the auditor tests most." },
+        { ico: "message-circle", t: "Information and communication", d: "Reliable and timely information: written procedures, the accounting software, the reporting of incidents. At Lisanga: the monthly flash report to the group." },
+        { ico: "eye", t: "Monitoring activities", d: "Checking that controls keep working over time: management review, the group's internal audit, the follow-up of recommendations." },
+      ] },
+      { type: "schema", kind: "tableau", titre: "Control activities: the auditor's words", fr: [1], entetes: ["In English", "In French", "Example at Lisanga"], lignes: [
+        ["Segregation of duties", "Séparation des tâches", "Whoever creates a supplier in the system must not approve its payment"],
+        ["Authorisation, approval", "Autorisation, approbation", "Every purchase above CDF 10 million is approved by the managing director"],
+        ["Reconciliation", "Rapprochement", "The monthly bank reconciliation, prepared by the accountant and reviewed by the managing director"],
+        ["Safeguarding of assets", "Protection des actifs", "The locked warehouse, the physical stock count, the surprise cash count"],
+        ["Preventive control", "Contrôle préventif", "It stops the error: the software blocks an invoice already entered"],
+        ["Detective control", "Contrôle de détection", "It finds the error afterwards: the monthly review of payments"],
+        ["Key control", "Contrôle clé", "The control the auditor relies on: if it fails, the risk is no longer covered"],
+        ["Compensating control", "Contrôle compensatoire", "A review by the managing director when the team is too small to segregate duties"],
+      ] },
+      { type: "schema", kind: "flux", titre: "The audit engagement in seven steps", etapes: [
+        { op: "1", l: "Planning", d: "The **scope**, the cycles to test and the timetable, agreed with management" },
+        { op: "2", l: "Walkthrough", d: "The auditor follows one transaction from end to end, from order to payment, to understand the controls" },
+        { op: "3", l: "Testing", d: "**Tests of controls** on a **sample**: did the control operate throughout the year?" },
+        { op: "4", l: "Draft findings", d: "The weaknesses found are discussed with the people concerned, to check the facts" },
+        { op: "5", l: "Exit meeting", d: "The auditor presents the findings to management before writing the final version" },
+        { op: "6", l: "Management letter", d: "The findings, their severity, the recommendations and management's responses" },
+        { op: "7", l: "Follow-up", d: "At the next engagement, the auditor checks each action: **implemented**, **in progress** or **not implemented**", fort: true },
+      ] },
+      { type: "schema", kind: "tableau", titre: "The structure of a finding", entetes: ["Part", "In English", "Example: segregation of duties"], lignes: [
+        ["What should be", "Criteria", "Supplier creation and payment approval should be performed by different people."],
+        ["What was found", "Condition", "The accountant can create a supplier in the system and approve its payment."],
+        ["Why", "Cause", "The finance team has two people, and access rights have never been reviewed."],
+        ["The consequence", "Effect (risk)", "A fictitious supplier could be created and paid without being detected."],
+        ["What to do", "Recommendation", "Restrict access to the supplier master file and have all changes reviewed every month."],
+        ["Management's reply", "Management response", "Agreed. A compensating review by the managing director starts in July."],
+        ["The action plan", "Action plan, with an owner and a due date", "Owner: managing director. Due date: 31 July 2026."],
+      ], note: "Write the condition in the past or present tense, with verifiable facts (number, amount, date); start the recommendation with a verb: restrict, review, document, reconcile." },
+      { type: "schema", kind: "tableau", titre: "The severity of a finding", entetes: ["In English", "What it means", "What is expected of management"], lignes: [
+        ["Deficiency in internal control", "A control that is missing or does not operate as designed (ISA 265)", "Correct it within a reasonable time"],
+        ["Significant deficiency", "A deficiency important enough that the auditor must report it in writing to those charged with governance (ISA 265)", "Prompt action, followed up by the managing director or the board"],
+        ["Material weakness", "A US term (SOX): a weakness that could let a material misstatement into the accounts", "Immediate correction, before the year-end close"],
+        ["High, medium, low", "The usual rating used by audit firms and internal audit", "High: within one month; medium: within three months; low: at the next review"],
+        ["Repeat finding", "A finding already raised the previous year and still open", "Explain why, and give a firm date"],
+      ], note: "The high, medium and low deadlines are an example of common practice, not a standard: each firm and each group sets its own." },
+      { type: "schema", kind: "journal", titre: "The entries that follow from the findings", ecritures: [
+        { date: "30/06", libelle: "Shortage found at the physical stock count, under the perpetual inventory system. In English: inventory shortage written off", lignes: [
+          { c: "6031", l: "Change in inventories", d: 6800000 },
+          { c: "311", l: "Inventories", cr: 6800000 }] },
+        { date: "30/06", libelle: "Unexplained difference at the surprise cash count. In English: unexplained petty cash shortage", lignes: [
+          { c: "6588", l: "Other expenses", d: 350000 },
+          { c: "571", l: "Cash on hand", cr: 350000 }] },
+        { date: "10/07", libelle: "Refund by Kin Express (fictitious) of invoice KE-0412, paid twice on 12 and 19 May. In English: refund of a duplicate payment", lignes: [
+          { c: "521", l: "Cash at bank", d: 4200000 },
+          { c: "401", l: "Trade payables", cr: 4200000 }] },
+      ], note: "The duplicate payment had left a debit balance of CDF 4,200,000 on the supplier's account; the refund clears it. If the cash shortage is attributable to an employee who repays it, it goes to the staff account instead of an expense." },
+      { type: "schema", kind: "memoire", titre: "Practice: the memory game", consigne: "Turn over two cards: an English audit term and its French translation.", paires: [
+        ["Finding", "Constat"],
+        ["Segregation of duties", "Séparation des tâches"],
+        ["Compensating control", "Contrôle compensatoire"],
+        ["Walkthrough", "Test de cheminement"],
+        ["Management letter", "Lettre de recommandations"],
+        ["Significant deficiency", "Déficience importante"],
+        ["Due date", "Date d'échéance"],
+        ["Follow-up", "Suivi des recommandations"],
+      ] },
+      { type: "schema", kind: "tableau", titre: "Bomoko Audit's management letter: the findings", entetes: ["The finding", "What it means", "Severity"], lignes: [
+        ["The accountant can create suppliers and approve payments.", "The same person creates suppliers and approves their payment: no segregation of duties.", "High"],
+        ["Invoice KE-0412 from Kin Express was paid twice, on 12 and 19 May.", "A duplicate payment of CDF 4.2 million: no control detects invoices already paid.", "Medium"],
+        ["The Mwinda Bank reconciliation has not been prepared since March.", "The bank reconciliation has not been done for three months.", "Medium"],
+        ["The stock count on 30 June showed a shortage of CDF 6.8 million, which was not investigated.", "The 30 June count shows a shortage of CDF 6.8 million, left unexplained.", "High"],
+        ["Petty cash is never counted by surprise; a shortage of CDF 350,000 was found.", "Cash is never counted by surprise; CDF 350,000 is missing.", "Low"],
+        ["Two users share the same login to the accounting software.", "Two people use the same login: no one knows who entered what.", "Medium"],
+      ] },
+      { type: "schema", kind: "tableau", titre: "Lisanga's action plan", entetes: ["Finding", "Management response", "Owner and due date"], lignes: [
+        ["Segregation of duties", "Agreed. The managing director will review and sign off all supplier changes and payments above CDF 10 million every month.", "Managing director, 31 July 2026"],
+        ["Duplicate payment", "Agreed. The duplicate has been refunded; the software will now block an invoice number entered twice.", "Accountant, 31 August 2026"],
+        ["Bank reconciliation", "Agreed. Reconciliations from April to June are complete and will be reviewed monthly.", "Accountant, 15 July 2026"],
+        ["Stock shortage", "Agreed. The shortage has been written off; monthly cycle counts start in August, by a person independent of the warehouse.", "Warehouse manager, 31 August 2026"],
+        ["Petty cash", "Agreed. The managing director will count petty cash by surprise at least once a month.", "Managing director, 31 July 2026"],
+        ["Shared login", "Agreed. Each user now has a personal login.", "Accountant, implemented on 9 July 2026"],
+      ], note: "A good response says what has already been done, what remains to be done, who does it and by when. « Noted » or « We will look into it » are not action plans." },
+      { type: "schema", kind: "dilemme", titre: "Case study: « we are too small to segregate duties »", situation: "The managing director, Mr KALALA, wants to reply to the high-rated finding on segregation of duties: « Not agreed: we are a small company and cannot hire another accountant. » Mrs MBUYI must propose a reply before it is sent to the group on 15 July.", options: [
+        { l: "Reject the finding: the company is too small", pour: "No extra work and no new hire", contre: "The risk of a fictitious supplier remains; the auditor will raise it again next year (repeat finding) and the group will ask questions" },
+        { l: "Agree, with no precise plan: « Agreed, this will be addressed »", pour: "The reply is quick and looks positive", contre: "No owner and no date: at the follow-up, the action will be « not implemented » and the finding will stay open" },
+        { l: "Agree, with a compensating control, an owner and a date", pour: "The risk is covered at a reasonable cost, and the auditor can test the review next year", contre: "The managing director must spend time on the review every month and sign it, to keep evidence" },
+      ], question: "Which reply does Mrs MBUYI propose to the managing director, and how is it written in English?", piste: "The third option. When full segregation of duties is impossible, it is replaced by a documented compensating control. A possible reply: « Agreed. Given the size of the finance team, full segregation of duties is not possible. As a compensating control, the managing director will review and sign off all supplier master file changes and all payments above CDF 10 million every month, starting on 31 July 2026. »" },
+      { type: "pieges", puces: [
+        "Translating « ‹contrôle› » as **control** in the sense of a check: in English, **a control** is an arrangement that manages a risk; to check something, say **check** or **review**.",
+        "Reading **material** as « ‹matériel› »: it means **significant**; **materiality** is the significance threshold.",
+        "Spelling it the French way, « ‹recommandation› »: in English it is **recommendation**.",
+        "Mixing up the **management letter** (recommendations, addressed to management) and the **auditor's report** (which contains the opinion on the accounts).",
+        "Replying **Noted** to a finding: it is neither agreement nor a plan. Write **Agreed** or **Not agreed**, with an owner and a date.",
+        "Using **material weakness** in an ISA audit: the term comes from US regulation (SOX); the ISAs speak of **significant deficiency**.",
+      ] },
+    ],
+  },
 };
 
 // Libellés des diapositives en anglais (src/parcours/diapos.js)
