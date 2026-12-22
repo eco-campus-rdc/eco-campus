@@ -3,7 +3,7 @@
 // Chaque module : l'essentiel, schémas, caricature originale (src/fraude/Scenes.jsx), cas pratique avec arguments
 // pour et contre, pièges, références, narration audio et QCM de 15 questions (bonne réponse en premier, mélangée à
 // l'affichage). Sources : Code pénal congolais, art. 145 à 150 g (loi n° 05/006 du 29 mars 2005), loi n° 22/068
-// du 27 décembre 2022 (blanchiment), Acte uniforme OHADA sur les sociétés commerciales, conventions ONU et UA.
+// du 27 décembre 2022 (blanchiment) modifiée par la loi n° 25/048 du 1er juillet 2025, Acte uniforme OHADA sur les sociétés commerciales, conventions ONU et UA.
 // Les caricatures et les cas représentent des personnages génériques : aucune personne ni administration réelle n'est visée.
 
 export const NIVEAUX_FRAUDE = [
@@ -33,7 +33,7 @@ const FC1 = {
       ["Détournement par un agent public", "145", "Travaux forcés de 1 à 20 ans, plus interdictions de 5 à 10 ans"],
       ["Concussion", "146", "Servitude pénale de 6 mois à 5 ans, confiscation"],
       ["Corruption simple", "147 bis, 148", "6 mois à 2 ans et amende de 50 000 à 200 000 FC constants"],
-      ["Corruption aggravée (marchés publics, justice, fraude fiscale…)", "149", "Jusqu'à 15 ans et amende de 500 000 à 1 000 000 FC constants"],
+      ["Corruption aggravée (marchés publics, justice, fraude fiscale…)", "149", "15 ans de servitude pénale et amende de 500 000 à 1 000 000 FC constants"],
       ["Sollicitation pour un acte non payant", "149 ter", "6 mois à 2 ans et/ou amende de 20 000 à 100 000 FC constants"],
       ["Trafic d'influence", "150 e", "6 mois à 3 ans et/ou amende de 100 000 à 1 000 000 FC constants"],
     ] },
@@ -112,12 +112,12 @@ const FC2 = {
       ["145 bis", "Destruction ou dissimulation de documents", "2 à 20 ans de servitude pénale"],
       ["146", "Concussion", "6 mois à 5 ans, confiscation"],
       ["148", "Corruption simple", "6 mois à 2 ans et 50 000 à 200 000 FC"],
-      ["149", "Corruption aggravée (justice, marchés publics, fraude fiscale, financement de partis, organisation criminelle)", "Jusqu'à 15 ans et 500 000 à 1 000 000 FC"],
+      ["149", "Corruption aggravée (justice, marchés publics, fraude fiscale, financement de partis, organisation criminelle)", "15 ans et 500 000 à 1 000 000 FC"],
       ["149 bis", "Mesures complémentaires", "Confiscation, gel et rapatriement des avoirs, interdictions de 5 à 10 ans"],
       ["149 ter", "Sollicitation pour un acte non payant", "6 mois à 2 ans et/ou 20 000 à 100 000 FC"],
       ["149 quinquies", "Représailles contre un témoin ou un expert", "3 à 5 ans et amende jusqu'à 200 000 FC"],
       ["150 e", "Trafic d'influence", "6 mois à 3 ans et/ou 100 000 à 1 000 000 FC"],
-      ["150 f, 150 g", "Abstentions coupables (retenir des fonds de salaires, refuser ou retarder un acte)", "Jusqu'à 2 ou 6 mois et/ou amende"],
+      ["150 f, 150 g", "Abstentions coupables (retenir des fonds de salaires, refuser ou retarder un acte)", "2 mois (150 f) ou 6 mois (150 g) et/ou 10 000 à 100 000 FC"],
     ] },
     { type: "schema", kind: "flux", titre: "du soupçon à la sanction", etapes: [
       { op: "1", l: "Dénonciation ou soupçon", d: "Plainte d'une victime, signalement, rapport d'audit, déclaration de soupçon." },
@@ -140,16 +140,16 @@ const FC2 = {
     ] },
     { type: "articles", refs: [
       "Décret du 30 janvier 1940 portant Code pénal congolais, livre II, titre IV, sections VI et VII, tel que modifié par la loi n° 05/006 du 29 mars 2005.",
-      "Convention des Nations unies contre la corruption (Mérida, 2003).",
-      "Convention de l'Union africaine sur la prévention et la lutte contre la corruption (Maputo, 2003).",
-      "Constitution du 18 février 2006 : obligation de déclarer son patrimoine pour le Président de la République et les membres du Gouvernement (art. 99).",
+      "Convention des Nations unies contre la corruption (Mérida, 2003) : adhésion de la RDC le 23 septembre 2010.",
+      "Convention de l'Union africaine sur la prévention et la lutte contre la corruption (Maputo, 2003) : ratification de la RDC le 23 février 2022.",
+      "Constitution du 18 février 2006, art. 99 : avant leur entrée en fonction et à leur sortie, le Président de la République et les membres du Gouvernement déposent la déclaration écrite de leur patrimoine familial devant la Cour constitutionnelle.",
     ] },
   ],
   narration: [
     "Dans ce deuxième module, nous ouvrons le Code pénal congolais.",
     "La partie qui punit les atteintes à la probité a été réécrite par la loi du 29 mars 2005. Elle couvre deux grandes familles : d'un côté les détournements et la concussion, de l'autre la corruption, le trafic d'influence et les abstentions coupables.",
     "L'article 147 bis énumère sept actes de corruption. Recevoir un avantage. En offrir un. Corrompre dans le secteur privé. Vendre son influence. Cacher ou utiliser le produit de la corruption. Aider à frauder l'impôt ou la douane. Et enfin l'enrichissement illicite.",
-    "La corruption simple est punie de six mois à deux ans de servitude pénale et d'une amende. Mais la peine monte jusqu'à quinze ans lorsque la corruption touche la justice, un marché public, la fraude fiscale ou une organisation criminelle.",
+    "La corruption simple est punie de six mois à deux ans de servitude pénale et d'une amende. Mais la peine est portée à quinze ans lorsque la corruption touche la justice, un marché public, la fraude fiscale ou une organisation criminelle.",
     "Le juge peut aussi confisquer le produit de la corruption, geler les avoirs et interdire au condamné d'exercer des fonctions publiques pendant cinq à dix ans.",
     "La loi protège les témoins : punir ou intimider quelqu'un qui témoigne contre la corruption est une infraction à part entière.",
     "Enfin, la RDC s'est engagée au niveau international en ratifiant la Convention des Nations unies et celle de l'Union africaine contre la corruption.",
@@ -229,7 +229,7 @@ const FC3 = {
     { q: "La mendicité corruptive, c'est :", r: ["Demander de l'argent pour un service que l'on doit déjà rendre", "Mendier dans la rue", "Recevoir un salaire", "Donner un pourboire libre"], b: 0, e: "Le service est dû ; l'argent devient une condition." },
     { q: "Un agent public demande « un geste » pour délivrer un document gratuit. Quel article ?", r: ["Article 149 ter", "Article 145", "Article 150 h", "Article 99 de la Constitution"], b: 0, e: "Sollicitation pour un acte non sujet à salaire." },
     { q: "Le même agent présente la somme comme des « frais officiels » inexistants. C'est plutôt :", r: ["Une concussion (art. 146)", "Un pourboire", "Un trafic d'influence", "Un dividende fictif"], b: 0, e: "Percevoir une somme que l'on sait non due." },
-    { q: "Le gardien d'un supermarché réclame de l'argent après avoir vérifié votre ticket. Il relève :", r: ["De la corruption dans le secteur privé (art. 147 bis 3°, 150 a)", "De l'article 149 ter", "D'aucun texte", "Du Code de la route"], b: 0, e: "Il n'est pas agent public, mais la loi vise aussi les employés privés." },
+    { q: "Le gardien d'un supermarché réclame de l'argent après avoir vérifié votre ticket. Il relève :", r: ["De la corruption dans le secteur privé (art. 147 bis 3°, 150 a)", "Du détournement (art. 145)", "D'aucun texte", "Du Code de la route"], b: 0, e: "Il n'est pas agent public, mais la loi vise aussi les employés privés. L'article 149 ter, qui vise « toute autre personne », peut aussi s'appliquer." },
     { q: "À quel moment l'infraction de sollicitation existe-t-elle ?", r: ["Dès la demande", "Seulement si on paie", "Seulement si un policier est présent", "Seulement au-delà de 10 USD"], b: 0, e: "La demande suffit." },
     { q: "Lequel est un vrai pourboire ?", r: ["Un billet donné librement après un bon service, sans demande", "Un billet exigé pour ouvrir le portail", "Un billet demandé pour tamponner un ticket", "Un billet pour passer devant la file"], b: 0, e: "Libre, après coup, sans condition." },
     { q: "Laquelle de ces phrases annonce une mendicité corruptive ?", r: ["« Et pour le gardien ? »", "« Merci de votre visite »", "« Votre reçu, madame »", "« Bonne journée »"], b: 0, e: "Une demande pour un service déjà rendu." },
@@ -363,11 +363,11 @@ const FC5 = {
       "Oublier que le dirigeant aussi peut frauder : l'abus de biens sociaux vise précisément les dirigeants.",
     ] },
     { type: "articles", refs: [
-      "Acte uniforme OHADA relatif au droit des sociétés commerciales et du GIE, art. 889 à 891 (numérotation à confirmer sur l'édition révisée de 2014).",
+      "Acte uniforme OHADA relatif au droit des sociétés commerciales et du GIE, révisé le 30 janvier 2014 : art. 889 (dividendes fictifs), 890 (états financiers ne donnant pas une image fidèle) et 891 (abus de biens ou du crédit de la société).",
       "Traité OHADA, art. 5 : les États fixent les sanctions pénales des infractions définies par les Actes uniformes.",
       "Acte uniforme relatif au droit comptable et à l'information financière (SYSCOHADA révisé) : image fidèle, pièces justificatives, conservation des documents.",
       "Donald R. Cressey, Other People's Money (1953) : origine du triangle de la fraude.",
-      "Code pénal congolais : abus de confiance, escroquerie et faux en écritures (articles à préciser).",
+      "Code pénal congolais : abus de confiance (art. 95), escroquerie (art. 98), faux en écritures et usage de faux (art. 124 à 126).",
     ] },
   ],
   narration: [
@@ -408,14 +408,14 @@ const FC6 = {
       { op: "2", l: "Empilement", d: "Virements entre plusieurs comptes et pays, sociétés écrans, faux prêts, fausses factures d'import-export." },
       { op: "3", l: "Intégration", d: "Achat d'une parcelle, d'un immeuble, de véhicules, prise de participation dans une entreprise : l'argent paraît propre.", fort: true },
     ] },
-    { type: "texte", p: ["Articles cités par le rapport de suivi du GABAC (groupe d'action contre le blanchiment en Afrique centrale) sur la RDC, 2024."] },
+    { type: "texte", p: ["Articles vérifiés dans le Journal officiel du 11 janvier 2023 et dans la loi modificative de juillet 2025."] },
     { type: "schema", kind: "tableau", titre: "la loi n° 22/068 en points clés", entetes: ["Thème", "Ce que prévoit la loi", "Article"], lignes: [
       ["Institutions financières assujetties", "Banques, établissements financiers et autres institutions financières", "Art. 2"],
-      ["Professions non financières", "Casinos, négociants en pierres et métaux précieux, avocats, notaires et experts-comptables pour certaines opérations, prestataires de services aux sociétés", "Art. 71 à 74"],
+      ["Professions non financières", "Casinos, négociants en pierres et métaux précieux, avocats, notaires et experts-comptables pour certaines opérations, agents immobiliers, prestataires de services aux trusts et aux sociétés", "Art. 70 à 74"],
       ["Personnes politiquement exposées (PPE)", "Définition large (y compris famille et proches) ; mesures renforcées : autorisation de la hiérarchie, origine du patrimoine, surveillance continue", "Art. 3, 53, 56"],
       ["Conservation des documents", "Pièces d'identité et documents conservés 10 ans", "Art. 48"],
       ["Déclaration de soupçon", "Adressée à la CENAREF, structure unique qui reçoit et analyse", "Art. 13, 92 à 94"],
-      ["Sanctions administratives", "La Banque centrale peut infliger une amende de 500 millions à 2 milliards de FC à un établissement", "Art. 171"],
+      ["Sanctions pénales des assujettis", "Ne pas déclarer un soupçon, révéler la déclaration au client ou détruire les pièces : 2 mois à 5 ans et amende jusqu'à 3 fois la somme en jeu, ou l'une de ces peines", "Art. 141, 142, 147"],
     ] },
     { type: "schema", kind: "tableau", titre: "signaux d'alerte pour une banque ou un cabinet", entetes: ["Signal", "Pourquoi c'est suspect"], lignes: [
       ["Dépôts en espèces répétés juste sous un seuil de déclaration", "Fractionnement pour éviter les contrôles"],
@@ -438,8 +438,8 @@ const FC6 = {
       "Considérer que l'achat d'une parcelle payé en espèces est banal : c'est un moyen classique d'intégration.",
     ] },
     { type: "articles", refs: [
-      "Loi n° 22/068 du 27 décembre 2022 portant lutte contre le blanchiment de capitaux et le financement du terrorisme (RDC).",
-      "GABAC, rapport de suivi renforcé de la République démocratique du Congo, 2024 (analyse des articles de la loi n° 22/068).",
+      "Loi n° 22/068 du 27 décembre 2022 portant lutte contre le blanchiment de capitaux et le financement du terrorisme et de la prolifération des armes de destruction massive (Journal officiel, numéro spécial du 11 janvier 2023).",
+      "Loi n° 25/048 du 1er juillet 2025 modifiant et complétant la loi n° 22/068 (notamment art. 48, 70 à 74 et 92).",
       "Code pénal congolais, art. 147 bis, 5° : utiliser, dissimuler ou transférer le produit de la corruption.",
       "Recommandations du GAFI, notamment sur les personnes politiquement exposées et les bénéficiaires effectifs.",
     ] },
@@ -464,7 +464,7 @@ const FC6 = {
     { q: "Prévenir le client qu'une déclaration de soupçon est envoyée :", r: ["Ruine l'enquête et est en principe interdit", "Est obligatoire", "Est une politesse", "Annule la déclaration"], b: 0, e: "La confidentialité protège l'enquête et le déclarant." },
     { q: "Des dépôts répétés juste sous un seuil de déclaration évoquent :", r: ["Un fractionnement pour éviter les contrôles", "Une bonne épargne", "Une erreur de la banque", "Un crédit"], b: 0, e: "C'est un signal de placement." },
     { q: "Le bénéficiaire effectif est :", r: ["La personne qui possède ou contrôle réellement", "Le guichetier", "Le notaire", "Le premier signataire du formulaire"], b: 0, e: "Le signataire peut être un prête-nom." },
-    { q: "Quelle amende administrative la Banque centrale peut-elle infliger à un établissement (art. 171) ?", r: ["500 millions à 2 milliards de FC", "5 000 FC", "1 USD symbolique", "Aucune"], b: 0, e: "Ces sanctions s'ajoutent aux sanctions pénales." },
+    { q: "Quelle peine encourt l'assujetti qui, volontairement, ne fait pas la déclaration de soupçon (art. 147) ?", r: ["2 mois à 5 ans et/ou une amende jusqu'à 3 fois la somme en jeu", "Un simple avertissement écrit de la CENAREF, sans aucune peine pénale", "Une amende fixe de 5 000 FC, sans servitude pénale possible", "Aucune : la déclaration de soupçon reste facultative pour l'assujetti"], b: 0, e: "La même peine frappe celui qui révèle la déclaration au client (art. 141)." },
     { q: "Selon l'article 147 bis 5° du Code pénal, cacher le produit de la corruption est :", r: ["Un acte de corruption", "Un acte neutre", "Une obligation fiscale", "Un placement autorisé"], b: 0, e: "Le lien entre corruption et blanchiment est dans le Code." },
     { q: "Une société sans activité qui reçoit et renvoie de gros virements peut être :", r: ["Une société écran utilisée pour l'empilement", "Une entreprise prospère", "Une ONG", "Une banque centrale"], b: 0, e: "Elle sert à brouiller la piste." },
     { q: "Dans le cas de Grâce, la bonne séquence est :", r: ["Mesures renforcées, puis déclaration de soupçon si les justificatifs manquent", "Exécuter le virement", "Prévenir la cliente", "Fermer le compte sans rien dire à personne"], b: 0, e: "On vérifie, puis on déclare." },
@@ -475,7 +475,7 @@ const FC7 = {
   id: "FC7", niveau: "avance", titre: "Prévenir et signaler : contrôle interne, institutions et alerte", court: "Prévenir et signaler", ico: "umbrella", col: col("avance"), duree: "40 min",
   resume: "Séparation des tâches, double signature, registre des cadeaux, ligne d'alerte ; APLC, IGF, Cour des comptes, CENAREF, parquet ; ce que la loi protège et ce qu'elle ne protège pas encore.",
   blocs: [
-    { type: "essentiel", texte: "Prévenir, c'est **retirer un maillon** de la mécanique vue au module 1 : réduire le pouvoir discrétionnaire, rendre les décisions **traçables** et **contrôlées par une deuxième personne**. Les outils de base du **contrôle interne** sont la **séparation des tâches**, la **double signature**, les **rapprochements** (banque, stock, paie), la **rotation** des postes sensibles, le **code de conduite**, le **registre des cadeaux**, la **déclaration des conflits d'intérêts** et une **ligne d'alerte**. Hors de l'entreprise, plusieurs institutions agissent : l'**APLC** (Agence de prévention et de lutte contre la corruption, créée en 2020 auprès de la Présidence), l'**Inspection générale des finances**, la **Cour des comptes**, la **CENAREF** pour l'argent suspect, et le **parquet** pour les poursuites. La loi punit les représailles contre les **témoins** (art. 149 quinquies), mais la RDC n'a pas encore de **loi générale** de protection des **lanceurs d'alerte** : il faut donc signaler avec méthode." },
+    { type: "essentiel", texte: "Prévenir, c'est **retirer un maillon** de la mécanique vue au module 1 : réduire le pouvoir discrétionnaire, rendre les décisions **traçables** et **contrôlées par une deuxième personne**. Les outils de base du **contrôle interne** sont la **séparation des tâches**, la **double signature**, les **rapprochements** (banque, stock, paie), la **rotation** des postes sensibles, le **code de conduite**, le **registre des cadeaux**, la **déclaration des conflits d'intérêts** et une **ligne d'alerte**. Hors de l'entreprise, plusieurs institutions agissent : l'**APLC** (Agence de prévention et de lutte contre la corruption, créée en 2020 au sein du Cabinet du Président de la République), l'**Inspection générale des finances**, la **Cour des comptes**, la **CENAREF** pour l'argent suspect, et le **parquet** pour les poursuites. La loi punit les représailles contre les **témoins** (art. 149 quinquies), mais la RDC n'a pas encore de **loi générale** de protection des **lanceurs d'alerte** : il faut donc signaler avec méthode." },
     { type: "schema", kind: "tableau", titre: "dix contrôles qui ferment les opportunités", entetes: ["Contrôle", "Ce qu'il empêche"], lignes: [
       ["Séparation des tâches (créer, valider, payer)", "Fournisseurs fictifs, paiements non autorisés"],
       ["Double signature au-delà d'un seuil", "Décisions solitaires sur de gros montants"],
@@ -489,7 +489,7 @@ const FC7 = {
       ["Ligne d'alerte confidentielle", "Silence des témoins"],
     ] },
     { type: "schema", kind: "tableau", titre: "qui fait quoi en RDC", entetes: ["Institution", "Rôle principal"], lignes: [
-      ["APLC", "Prévention et lutte contre la corruption ; reçoit des dénonciations ; rattachée à la Présidence (2020)"],
+      ["APLC", "Prévention et lutte contre la corruption ; peut recevoir plaintes et dénonciations ; service du Cabinet du Président de la République (2020)"],
       ["Inspection générale des finances (IGF)", "Contrôle de la gestion des finances publiques et des entreprises publiques"],
       ["Cour des comptes", "Contrôle juridictionnel des comptes publics"],
       ["CENAREF", "Reçoit et analyse les déclarations de soupçon de blanchiment"],
@@ -518,7 +518,7 @@ const FC7 = {
     ] },
     { type: "articles", refs: [
       "Code pénal congolais, art. 149 quater (pouvoirs d'enquête) et 149 quinquies (protection des témoins et experts).",
-      "Ordonnance présidentielle de 2020 portant création de l'APLC (numéro à confirmer).",
+      "Ordonnance n° 20/013 bis du 17 mars 2020 portant création, organisation et fonctionnement d'un service spécialisé dénommé « Agence de prévention et de lutte contre la corruption », « APLC » en sigle (Journal officiel, numéro spécial du 18 avril 2020).",
       "Loi n° 22/068 du 27 décembre 2022 : rôle de la CENAREF.",
       "Référentiel COSO du contrôle interne : environnement de contrôle, évaluation des risques, activités de contrôle, information, pilotage.",
       "Convention des Nations unies contre la corruption, art. 33 : protection des personnes qui communiquent des informations.",
@@ -537,13 +537,13 @@ const FC7 = {
     { q: "La séparation des tâches signifie :", r: ["Que la même personne ne crée pas, ne valide pas et ne paie pas", "Que chacun travaille dans un bureau différent", "Que les tâches sont tirées au sort", "Que le directeur fait tout"], b: 0, e: "C'est le premier rempart contre la fraude." },
     { q: "Les congés obligatoires et la rotation des postes servent à :", r: ["Révéler les fraudes qui exigent une présence continue", "Réduire les salaires", "Remplacer l'audit", "Récompenser les employés"], b: 0, e: "Un remplaçant découvre les anomalies." },
     { q: "Quelle institution reçoit les déclarations de soupçon de blanchiment ?", r: ["La CENAREF", "La Cour constitutionnelle", "La CCJA", "L'IGF"], b: 0, e: "Loi n° 22/068." },
-    { q: "L'APLC est :", r: ["L'Agence de prévention et de lutte contre la corruption, créée en 2020", "Une banque commerciale", "Une ONG étrangère", "Un tribunal de commerce"], b: 0, e: "Elle est rattachée à la Présidence." },
+    { q: "L'APLC est :", r: ["L'Agence de prévention et de lutte contre la corruption, créée en 2020", "Une banque commerciale", "Une ONG étrangère", "Un tribunal de commerce"], b: 0, e: "Ordonnance n° 20/013 bis du 17 mars 2020 : un service spécialisé du Cabinet du Président de la République." },
     { q: "L'Inspection générale des finances contrôle notamment :", r: ["La gestion des finances publiques et des entreprises publiques", "Les notes des élèves", "Les permis de conduire", "Les matchs de football"], b: 0, e: "C'est un organe de contrôle de l'État." },
     { q: "Première étape avant de signaler :", r: ["Établir les faits précis", "Publier sur les réseaux sociaux", "Accuser en réunion", "Démissionner"], b: 0, e: "Dates, montants, documents." },
     { q: "Si le directeur est impliqué, il faut signaler :", r: ["À un canal indépendant comme l'audit interne", "Au directeur lui-même", "À personne", "Au fournisseur concerné"], b: 0, e: "Le canal ne doit pas dépendre de la personne en cause." },
     { q: "Publier des accusations sur les réseaux sociaux avant tout signalement :", r: ["Expose à des poursuites et peut détruire des preuves", "Est la meilleure méthode", "Est obligatoire", "Protège juridiquement"], b: 0, e: "On passe par les canaux prévus." },
     { q: "Quel article du Code pénal punit les représailles contre un témoin de corruption ?", r: ["Article 149 quinquies", "Article 145", "Article 891 AUSCGIE", "Article 2 de la loi 22/068"], b: 0, e: "3 à 5 ans de servitude pénale." },
-    { q: "La RDC dispose-t-elle d'une loi générale de protection des lanceurs d'alerte ?", r: ["Pas encore", "Oui, depuis 1960", "Oui, dans l'OHADA", "Oui, dans le Code de la route"], b: 0, e: "La CENAREF elle-même recommande d'en adopter une." },
+    { q: "La RDC dispose-t-elle d'une loi générale de protection des lanceurs d'alerte ?", r: ["Pas encore", "Oui, depuis 1960", "Oui, dans l'OHADA", "Oui, dans le Code de la route"], b: 0, e: "Une proposition de loi a été déposée à l'Assemblée nationale en juin 2026, mais elle n'est pas encore adoptée." },
     { q: "Un registre des cadeaux permet :", r: ["De rendre visibles les cadeaux reçus", "De vendre les cadeaux", "D'éviter les impôts", "De remplacer le code de conduite"], b: 0, e: "La transparence réduit l'influence." },
     { q: "Une PME peut-elle mettre en place un contrôle interne ?", r: ["Oui, avec des mesures simples comme la double signature", "Non, c'est réservé aux banques", "Seulement avec 500 employés", "Seulement si elle est cotée"], b: 0, e: "Le contrôle interne s'adapte à la taille." },
     { q: "Copier des documents auxquels on n'a pas accès pour prouver une fraude :", r: ["Met le signalant lui-même en faute", "Est recommandé", "Est obligatoire", "Est sans conséquence"], b: 0, e: "On se limite aux documents légitimement accessibles." },
