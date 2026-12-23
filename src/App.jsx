@@ -4371,7 +4371,8 @@ const seedPlateformes=async()=>{
 function StagePage({stages,plats,ok}){
   const K=useK();const{mob}=useW();
   const{tid}=useContext(Ctx);
-  const[tab,sTab]=useState("offres");
+  // Plateformes d'abord (contenu permanent) ; les offres seulement si aucune plateforme n'est chargée
+  const[tabChoisi,sTab]=useState(null);const tab=tabChoisi||(plats.length||!stages.length?"plats":"offres");
   const[cat,sCat]=useState("Toutes");
   const[search,sSearch]=useState("");
   const isLight=['light','sepia'].includes(tid);
@@ -4387,19 +4388,23 @@ function StagePage({stages,plats,ok}){
   const filPlats=cat==="Toutes"?plats:plats.filter(p=>p.cats?.includes(cat));
 
   return <div style={{animation:"up .3s ease"}}>
-    {/* Bannière */}
-    <div style={{background:`linear-gradient(135deg,${K.wa}18,${K.em}10)`,border:`1px solid ${K.waBd}`,borderRadius:16,padding:mob?"16px":"20px 24px",marginBottom:16}}>
-      <div style={{fontSize:13,color:K.wa,fontWeight:700,marginBottom:5,display:"flex",alignItems:"center",gap:5}}><i className="ti ti-briefcase" style={{fontSize:14}}/> Stages Virtuels</div>
-      <div style={{fontSize:mob?18:22,fontWeight:900,color:K.t1,marginBottom:4}}>Développez votre expérience</div>
-      <div style={{fontSize:14,color:K.t2,marginBottom:14}}>Plateformes internationales · Offres structurées · Certifications reconnues</div>
-      <div style={{display:"flex",gap:8,flexWrap:"wrap"}}>
-        {[[`${plats.length}`,"Plateformes",K.wa],[`${stages.length}`,"Offres",K.em],["4","Catégories",K.in_]].map(([v,l,c])=><div key={l} style={{background:isLight?"rgba(255,255,255,.7)":K.b0,borderRadius:9,padding:"7px 12px",border:`1px solid ${K.b1}`}}><div style={{color:c,fontWeight:800,fontSize:16,lineHeight:1}}>{v}</div><div style={{color:K.t3,fontSize:11,marginTop:2}}>{l}</div></div>)}
+    {/* Bannière : même famille que « Mes formations » (dégradé plein bleu marine → doré, texte blanc) */}
+    <div style={{background:"linear-gradient(135deg,#001433,#0A2A5C 55%,#B7791F)",borderRadius:20,padding:mob?"20px 18px":"26px 28px",color:"#fff",marginBottom:16,position:"relative",overflow:"hidden"}}>
+      <i className="ti ti-briefcase" style={{position:"absolute",right:-10,bottom:-22,fontSize:150,opacity:.1}}/>
+      <div style={{fontSize:12,fontWeight:800,letterSpacing:1.2,textTransform:"uppercase",opacity:.85}}>Stages virtuels</div>
+      <div style={{fontFamily:"'Fraunces',serif",fontWeight:800,fontSize:mob?24:31,lineHeight:1.15,margin:"6px 0 8px"}}>Développez votre expérience</div>
+      <div style={{fontSize:14.5,opacity:.92,lineHeight:1.55,maxWidth:620}}>Des programmes en ligne proposés par de grandes entreprises et plateformes internationales, souvent gratuits et avec une attestation à ajouter à votre CV.</div>
+      <div style={{display:"flex",gap:8,flexWrap:"wrap",marginTop:14}}>
+        {[[plats.length,plats.length>1?"plateformes":"plateforme","world"],[stages.length,stages.length>1?"offres de stage":"offre de stage","target"],[cats.length-1,"domaines","category"]].filter(([v])=>v>0).map(([v,l,ic])=>
+          <span key={l} style={{display:"inline-flex",alignItems:"center",gap:6,background:"rgba(255,255,255,.16)",border:"1px solid rgba(255,255,255,.22)",borderRadius:99,padding:"6px 12px",fontWeight:800,fontSize:13}}><i className={`ti ti-${ic}`} style={{fontSize:15}}/>{v} {l}</span>)}
       </div>
     </div>
 
-    {/* Tabs */}
-    <div style={{display:"flex",background:K.c2,borderRadius:10,padding:3,marginBottom:14,gap:2}}>
-      {[["offres","🎯 Offres de stages"],["plats","🌐 Plateformes"]].map(([k,l])=><button key={k} onClick={()=>sTab(k)} className="bt" style={{flex:1,padding:"9px",borderRadius:7,border:"none",fontWeight:700,fontSize:mob?12:13,fontFamily:"'Outfit',sans-serif",cursor:"pointer",background:tab===k?K.card:"transparent",color:tab===k?K.t1:K.t3,minHeight:38,boxShadow:tab===k?"0 1px 4px rgba(0,0,0,.08)":"none"}}>{l}</button>)}
+    {/* Onglets : Plateformes en premier, nombre d'éléments dans chaque onglet */}
+    <div role="tablist" style={{display:"flex",background:K.c2,border:`1px solid ${K.b0}`,borderRadius:12,padding:4,marginBottom:14,gap:4}}>
+      {[["plats","world","Plateformes",plats.length],["offres","target","Offres de stages",stages.length]].map(([k,ic,l,n])=>{const a=tab===k;return <button key={k} role="tab" aria-selected={a} onClick={()=>sTab(k)} className="bt" style={{flex:1,display:"flex",alignItems:"center",justifyContent:"center",gap:7,padding:"9px 8px",borderRadius:9,border:"none",fontWeight:800,fontSize:mob?13:14,fontFamily:"'Outfit',sans-serif",cursor:"pointer",minHeight:42,
+        background:a?"linear-gradient(135deg,#0A2A5C,#1E4FA3)":"transparent",color:a?"#fff":K.t2,boxShadow:a?"0 4px 12px rgba(10,42,92,.25)":"none"}}>
+        <i className={`ti ti-${ic}`} style={{fontSize:17}}/>{l}<span style={{fontSize:11.5,fontWeight:800,borderRadius:99,padding:"1px 7px",background:a?"rgba(255,255,255,.2)":K.card,color:a?"#fff":K.t3,border:a?"none":`1px solid ${K.b0}`}}>{n}</span></button>;})}
     </div>
 
     {/* Filtres catégories */}
