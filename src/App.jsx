@@ -25,6 +25,8 @@ import{MODULES_GESTION}from"./gestion/modules";
 import Gestion from"./gestion/Gestion";
 import{MODULES_ANGLAIS}from"./anglais/modules";
 import Anglais from"./anglais/Anglais";
+import AnglaisFinance from"./anglaisfin/AnglaisFinance";
+import{MODULES_ANGLAIS_FIN}from"./anglaisfin/modules";
 import{MODULES_IFRS}from"./ifrs/modules";
 import Ifrs from"./ifrs/Ifrs";
 import RepondreApprenant from"./acces/RepondreApprenant";
@@ -172,7 +174,7 @@ try{const p=parrainDepuisUrl(window.location.search);if(p)localStorage.setItem(C
 retenirOrigine(window.location.search,document.referrer);
 const parrainRetenu=uid=>{try{const p=localStorage.getItem(CLE_PARRAIN);return p&&p!==uid?p:null;}catch(e){return null;}};
 const oublierParrain=()=>{try{localStorage.removeItem(CLE_PARRAIN);}catch(e){}};
-const MSG_BIENVENUE="Votre compte vient d'être créé avec succès sur Éco-Campus RDC.\n\nCadeau de bienvenue : votre essai complet commence maintenant. Pendant votre période d'essai, tous les parcours, examens finaux, ateliers et cours audio sont ouverts.\n\nÀ la fin de l'essai, vos scores sont conservés et les modules gratuits restent ouverts ; l'abonnement débloque tout le reste et la délivrance des certificats.\n\nÀ très vite !";
+const MSG_BIENVENUE="Votre compte vient d'être créé avec succès sur Éco-Campus RDC.\n\nCadeau de bienvenue : votre essai complet commence maintenant. Pendant votre période d'essai, tous les parcours, examens finaux, ateliers et cours audio sont ouverts. Le certificat est délivré aux abonnés ; vos examens réussis pendant l'essai restent acquis.\n\nÀ la fin de l'essai, vos scores sont conservés et les modules gratuits restent ouverts ; l'abonnement débloque tout le reste et vos certificats.\n\nÀ très vite !";
 // Module de connexion de Firebase chargé à l'avance (8 s au plus) : les boutons Google et Facebook attendent qu'il soit prêt,
 // pour que la fenêtre s'ouvre dans la foulée du clic, même sur une connexion lente.
 let pretP=null;
@@ -336,7 +338,7 @@ function useUsers({fusionnes=false}={}){
 // activite/{uid} : dernière activité de chaque compte (signal toutes les 90 s quand l'onglet est visible)
 // connexions/{id} : une ligne par ouverture de session (une fois par onglet)
 const ENLIGNE_MS=4*60*1000;
-const VUE_LBL={home:"Accueil",form:"Mes formations",msg:"Messages",pres:"Présentations",jrn:"Monographie ZAO",cpt:"Guide des comptes",audio:"Écouter les cours",fisc:"Code des impôts",fin:"Finance d'entreprise",syc:"SYCEBNL",banq:"Comptabilité bancaire",recouv:"Recouvrement des créances",eduf:"Éducation financière",dtrav:"Droit du travail",paie:"La paie en RDC",ethique:"Éthique",fraude:"Fraude et corruption",mines:"Code minier",dcom:"Documents commerciaux",gest:"Administration des entreprises",angl:"Anglais · phrasal verbs",ifrs:"IFRS",sysn1:"SYSCOHADA N1",filleuls:"Mes filleuls",tdb:"Tableau de bord",parcs:"Parcs et sites de la RDC",sugg:"Suggestions",apropos:"À propos",stages:"Stages",videos:"Vidéos",ef:"États financiers",psycho:"Tests psychotechniques",services:"Services",prog:"Progrès",res:"Résultats",mods:"Mes modules",vids:"Mes vidéos",docs:"Documents",corr:"Corrections",fmsg:"Messages",stats:"Statistiques",admin:"Administration",param:"Paramètres"};
+const VUE_LBL={home:"Accueil",form:"Mes formations",msg:"Messages",pres:"Présentations",jrn:"Monographie ZAO",cpt:"Guide des comptes",audio:"Écouter les cours",fisc:"Code des impôts",fin:"Finance d'entreprise",syc:"SYCEBNL",banq:"Comptabilité bancaire",recouv:"Recouvrement des créances",eduf:"Éducation financière",dtrav:"Droit du travail",paie:"La paie en RDC",ethique:"Éthique",fraude:"Fraude et corruption",mines:"Code minier",dcom:"Documents commerciaux",gest:"Administration des entreprises",angl:"Anglais · phrasal verbs",anglf:"Anglais pour la finance",ifrs:"IFRS",sysn1:"SYSCOHADA N1",filleuls:"Mes filleuls",tdb:"Tableau de bord",parcs:"Parcs et sites de la RDC",sugg:"Suggestions",apropos:"À propos",stages:"Stages",videos:"Vidéos",ef:"États financiers",psycho:"Tests psychotechniques",services:"Services",prog:"Progrès",res:"Résultats",mods:"Mes modules",vids:"Mes vidéos",docs:"Documents",corr:"Corrections",fmsg:"Messages",stats:"Statistiques",admin:"Administration",param:"Paramètres"};
 const appareil=()=>{const ua=navigator.userAgent||"";const os=/Android/i.test(ua)?"Android":/iPhone|iPad|iPod/i.test(ua)?"iOS":/Windows/i.test(ua)?"Windows":/Mac OS/i.test(ua)?"Mac":/Linux/i.test(ua)?"Linux":"Autre";
   const nav=/Edg\//.test(ua)?"Edge":/OPR\//.test(ua)?"Opera":/SamsungBrowser/.test(ua)?"Samsung":/Chrome\//.test(ua)?"Chrome":/Firefox\//.test(ua)?"Firefox":/Safari\//.test(ua)?"Safari":"Navigateur";
   const app=(window.matchMedia&&window.matchMedia("(display-mode: standalone)").matches)||String(document.referrer).startsWith("android-app://")?"Application":"Site web";
@@ -1807,6 +1809,7 @@ function FA({uid,onOut}){
   if(vue==="dcom")return W(<Commerce K={K} mob={mob} apercu/>);
   if(vue==="gest")return W(<Gestion K={K} mob={mob} apercu/>);
   if(vue==="angl")return W(<Anglais K={K} mob={mob} apercu/>);
+  if(vue==="anglf")return W(<AnglaisFinance K={K} mob={mob} apercu/>);
   if(vue==="ifrs")return W(<Ifrs K={K} mob={mob} apercu/>);
   if(vue==="sysn1")return W(<SyscohadaN1 K={K} mob={mob} apercu/>);
   if(vue==="parcs")return W(<ParcsRdc K={K} mob={mob} apercu/>);
@@ -3126,6 +3129,7 @@ function UA({uid,onOut}){
     {vue==="dcom"&&<Commerce K={K} mob={mob} db={db} uid={uid} scores={uData.scores||{}} progress={uData.progress||{}} ok={ok} onSub={()=>sSub(true)} onGo={sV}/>}
     {vue==="gest"&&<Gestion K={K} mob={mob} db={db} uid={uid} scores={uData.scores||{}} progress={uData.progress||{}} ok={ok} onSub={()=>sSub(true)} onGo={sV}/>}
     {vue==="angl"&&<Anglais K={K} mob={mob} db={db} uid={uid} scores={uData.scores||{}} progress={uData.progress||{}} ok={ok} onSub={()=>sSub(true)} onGo={sV}/>}
+    {vue==="anglf"&&<AnglaisFinance K={K} mob={mob} db={db} uid={uid} scores={uData.scores||{}} progress={uData.progress||{}} ok={ok} onSub={()=>sSub(true)} onGo={sV}/>}
     {vue==="ifrs"&&<Ifrs K={K} mob={mob} db={db} uid={uid} scores={uData.scores||{}} progress={uData.progress||{}} ok={ok} onSub={()=>sSub(true)} onGo={sV}/>}
     {vue==="parcs"&&<ParcsRdc K={K} mob={mob} db={db} uid={uid} scores={uData.scores||{}} onGo={sV}/>}
     {vue==="sugg"&&<Suggestions K={K} mob={mob} db={db} me={{uid,nom:uData.nom,mail:uData.mail,role:"apprenant"}}/>}
@@ -4193,16 +4197,18 @@ function MesResultats({pr,sc,gp,nd,nTot=12,ok,abonne,mods,u,uid,onSub,onGo,verif
       {cle:"AE-FINAL",titre:"Examen final Administration des entreprises (30 questions, coefficient 2)",sous:"Administration des entreprises · certificat",s:sc["AE-FINAL"],go:"gest"}],
     angl:[...MODULES_ANGLAIS.map(m=>({cle:`PV-${m.id}`,titre:`${m.id} · ${m.court}`,sous:"Anglais · phrasal verbs (jeux)",s:sc[`PV-${m.id}`],col:m.col,go:"angl"})),
       {cle:"PV-FINAL",titre:"Examen final Anglais · phrasal verbs (30 questions, coefficient 2)",sous:"Anglais · certificat",s:sc["PV-FINAL"],go:"angl"}],
+    anglf:[...MODULES_ANGLAIS_FIN.map(m=>({cle:`APF-${m.id}`,titre:`${m.id} · ${m.court}`,sous:"Anglais pour la finance",s:sc[`APF-${m.id}`],col:m.col,go:"anglf"})),
+      {cle:"APF-FINAL",titre:"Examen final Anglais pour la finance (30 questions, coefficient 2)",sous:"Anglais pour la finance · certificat",s:sc["APF-FINAL"],go:"anglf"}],
     ifrs:[...MODULES_IFRS.map(m=>({cle:`IF-${m.id}`,titre:`${m.id} · ${m.titre}`,sous:"IFRS",s:sc[`IF-${m.id}`],col:m.col,go:"ifrs"})),
       {cle:"IF-FINAL",titre:"Examen final IFRS (30 questions, coefficient 2)",sous:"IFRS · certificat",s:sc["IF-FINAL"],go:"ifrs"}],
     exo:[{cle:"JRN-ZAO",titre:"Monographie ZAO IMMO : du journal aux états financiers",sous:"États financiers",s:sc["JRN-ZAO"],go:"jrn"},
       ...CLES_CPT.map(c=>({cle:c,titre:c==="CPT-T"?"« Quel compte ? » : toutes les classes":`« Quel compte ? » : classe ${c.slice(4)}`,sous:"Guide des comptes",s:sc[c],go:"cpt"})),
       {cle:"SYS2-FINAL",titre:"Examen final SYSCOHADA Niveau 2 : passer les écritures (30 questions)",sous:"SYSCOHADA · certificat",s:sc["SYS2-FINAL"],go:"jrn"}],
   };
-  const qcm=[...L.cours,...L.fisc,...L.fin,...L.syc,...L.banq,...L.recouv,...L.eduf,...L.dtrav,...L.paie,...L.ethique,...L.fraude,...L.mines,...L.dcom,...L.gest,...L.angl,...L.ifrs].filter(x=>x.s&&x.s.pct!=null);
+  const qcm=[...L.cours,...L.fisc,...L.fin,...L.syc,...L.banq,...L.recouv,...L.eduf,...L.dtrav,...L.paie,...L.ethique,...L.fraude,...L.mines,...L.dcom,...L.gest,...L.angl,...L.anglf,...L.ifrs].filter(x=>x.s&&x.s.pct!=null);
   const moy=moyenne(qcm.map(x=>x.s.pct)),best=qcm.length?Math.max(...qcm.map(x=>x.s.pct)):null;
   const reussis=qcm.filter(x=>x.s.pct>=SEUIL_ELEMENT).length;
-  const ONGLETS=[["cours","book-2","SYSCOHADA N1"],["exo","notebook","SYSCOHADA N2 et exercices"],["fisc","receipt-tax","Fiscalité RDC"],["fin","chart-pie","Finance d'entreprise"],["banq","building-bank","Banque"],["recouv","gavel","Recouvrement"],["syc","building-community","SYCEBNL"],["dtrav","scale","Droit du travail"],["paie","receipt","Paie"],["ethique","compass","Éthique"],["fraude","shield-x","Fraude et corruption"],["mines","pick","Code minier"],["dcom","file-invoice","Documents commerciaux"],["gest","building-store","Administration"],["angl","language","Anglais"],["ifrs","world","IFRS"],["eduf","pig-money","Éducation financière"]];
+  const ONGLETS=[["cours","book-2","SYSCOHADA N1"],["exo","notebook","SYSCOHADA N2 et exercices"],["fisc","receipt-tax","Fiscalité RDC"],["fin","chart-pie","Finance d'entreprise"],["banq","building-bank","Banque"],["recouv","gavel","Recouvrement"],["syc","building-community","SYCEBNL"],["dtrav","scale","Droit du travail"],["paie","receipt","Paie"],["ethique","compass","Éthique"],["fraude","shield-x","Fraude et corruption"],["mines","pick","Code minier"],["dcom","file-invoice","Documents commerciaux"],["gest","building-store","Administration"],["angl","language","Anglais"],["anglf","file-dollar","Anglais finance"],["ifrs","world","IFRS"],["eduf","pig-money","Éducation financière"]];
   const nFaits=k=>L[k].filter(x=>(x.s&&x.s.pct!=null)||x.fait).length;
   const liste=L[onglet];
   return <div style={{maxWidth:760,margin:"0 auto",animation:"fadeIn .3s ease"}}>
@@ -5120,6 +5126,7 @@ function AA({onOut}){
           {k:"dcom",ico:"file-invoice", label:"Documents commerciaux",col:"#C2410C"},
           {k:"gest",ico:"building-store",label:"Administration des entreprises",col:"#0E7490"},
           {k:"angl",ico:"language",label:"Anglais · phrasal verbs",col:"#EA580C"},
+          {k:"anglf",ico:"file-dollar",label:"Anglais pour la finance",col:"#0F766E"},
           {k:"ifrs",ico:"world",        label:"IFRS",col:"#0F766E"},
           {k:"sysn1",ico:"book-2",      label:"SYSCOHADA N1",col:"#0A2A5C"},
           {k:"sysn2",ico:"notebook",    label:"SYSCOHADA N2",col:"#0A2A5C"},
@@ -5851,6 +5858,7 @@ function AA({onOut}){
     {tab==="dcom"&&<Commerce K={K} mob={mob} apercu/>}
     {tab==="gest"&&<Gestion K={K} mob={mob} apercu/>}
     {tab==="angl"&&<Anglais K={K} mob={mob} apercu/>}
+    {tab==="anglf"&&<AnglaisFinance K={K} mob={mob} apercu/>}
     {tab==="ifrs"&&<Ifrs K={K} mob={mob} apercu/>}
     {tab==="sysn1"&&<SyscohadaN1 K={K} mob={mob} apercu/>}
     {/* SYSCOHADA N2 : la pratique (monographie ZAO, du journal aux états financiers ; Guide des comptes dans le même outil) */}
@@ -5860,7 +5868,9 @@ function AA({onOut}){
     {tab==="essai"&&<AdminEssai K={K} mob={mob} db={db} users={users}/>}
     {tab==="dbl"&&<Doublons K={K} mob={mob} users={tousComptes} connexions={connexions} onLienMdp={lienMdp}
       onFusion={async(gUid,g,aUid,a)=>{await updateDoc(doc(db,"users",gUid),g);await updateDoc(doc(db,"users",aUid),a);
-        sMsg({t:"o",m:`✓ Comptes fusionnés : ${a.fusionneVersMail} gardé.`});setTimeout(()=>sMsg({t:"",m:""}),4000);}}/>}
+        sMsg({t:"o",m:`✓ Comptes fusionnés : ${a.fusionneVersMail} gardé.`});setTimeout(()=>sMsg({t:"",m:""}),4000);}}
+      onRetablir={async(rUid,r,nUid,n)=>{await updateDoc(doc(db,"users",rUid),r);await updateDoc(doc(db,"users",nUid),n);
+        sMsg({t:"o",m:`✓ Compte rétabli : ${n.fusionneVersMail}. Il peut se reconnecter avec cette adresse.`});setTimeout(()=>sMsg({t:"",m:""}),5000);}}/>}
     {tab==="pl"&&(()=>{
       const apprs=users.filter(u=>u.role!=="formateur"&&u.mail!==ADM_EMAIL);
       const day=plAll.find(p=>p.id===plDate);

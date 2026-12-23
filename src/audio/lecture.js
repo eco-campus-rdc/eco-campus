@@ -202,6 +202,11 @@ export function texteModuleAnglais(mod) {
     ...(mod.fiches || []).map(f => point(`${f.v} : ${f.sens} Par exemple : ${f.fr}`))]);
 }
 
+// ── Module d'anglais pour la finance (src/anglaisfin/modules.js) : narration écrite pour l'oral
+export function texteModuleAnglaisFinance(mod) {
+  return segments([point(`Anglais pour la finance, module ${String(mod.id).replace(/^APF/, "")}. ${mod.titre}`), ...(mod.narration || []).map(point)]);
+}
+
 // ── Module d'administration des entreprises (src/gestion/modules.js) : narration écrite pour l'oral
 export function texteModuleGestion(mod) {
   return segments([point(`Administration des entreprises, module ${String(mod.id).replace(/^AE/, "")}. ${mod.titre}`), ...(mod.narration || []).map(point)]);

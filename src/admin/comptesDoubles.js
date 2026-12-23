@@ -57,3 +57,31 @@ export function planFusion(garde, ancien, maintenant = Date.now()) {
       preferences: { ...(ancien.preferences || {}), notifEmails: false } },
   };
 }
+
+// ══════════════════ RÉTABLIR UN COMPTE FUSIONNÉ ══════════════════
+// Une fusion a gardé le mauvais compte (par exemple une adresse mal saisie, où les e-mails n'arrivent pas : l'apprenant ne peut
+// ni se connecter ni recevoir de lien « mot de passe »). Rétablir refait la fusion dans l'autre sens : le compte fusionné redevient
+// le compte actif (progression et scores des deux comptes, abonnement), l'autre est neutralisé et renvoie vers lui à la connexion.
+
+// Fin d'accès proposée (AAAA-MM-JJ) : la plus lointaine des dates encore à venir des deux comptes, sinon vide
+export function finParDefaut(ancien, garde, maintenant = Date.now()) {
+  const t = Math.max(finAbo(ancien), finAbo(garde));
+  if (t <= maintenant) return "";
+  const d = new Date(t), z = n => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}`;
+}
+
+// { retabli: champs du compte rétabli, neutralise: champs du compte qui avait été gardé }
+// fin (AAAA-MM-JJ, facultative) : fin de l'accès du compte rétabli, jusqu'à 23 h 59 ce jour-là.
+export function planRetablissement(ancien, garde, fin, maintenant = Date.now()) {
+  const p = planFusion({ ...ancien, abonnement: "aucun" }, garde, maintenant);
+  const retabli = { ...p.garde, fusionneVers: null, fusionneVersMail: null, retabliLe: new Date(maintenant).toISOString(),
+    preferences: { ...(ancien.preferences || {}), notifEmails: true } };
+  const t = fin ? new Date(`${fin}T23:59:59`).getTime() : 0;
+  if (t > maintenant) {
+    Object.assign(retabli, { abonnement: "actif", codeValide: true, dateExpiration: new Date(t).toISOString(),
+      dureeId: retabli.dureeId || garde.dureeId || ancien.dureeId || null,
+      activationCode: retabli.activationCode || garde.activationCode || ancien.activationCode || null });
+  }
+  return { retabli, neutralise: p.ancien };
+}

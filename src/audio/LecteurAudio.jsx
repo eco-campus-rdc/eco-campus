@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useEcranAllume, useAuRetour } from "./veille";
 import { dureeMinutes } from "./lecture";
 import { lireBilingue, voixAnglaise } from "../anglais/langues";
+import { lireTermes } from "../anglaisfin/termes";
 import { jouerHD, prechargerHD, voixHDEnCours } from "../voix/lecteurHD";
 
 // ══════════════ LECTEUR AUDIO (synthèse vocale du navigateur) ══════════════
@@ -41,7 +42,8 @@ function choisirVoix(R) {
 }
 
 // bilingue : texte mêlant français et anglais (parcours d'anglais) : chaque passage est lu avec sa voix (src/anglais/langues.js)
-export default function LecteurAudio({ K, segments, titre = "Écouter", sx, compact, autoStart, onFin, bilingue }) {
+// termes : texte français aux termes anglais (anglais pour la finance) : idem, découpage de src/anglaisfin/termes.js
+export default function LecteurAudio({ K, segments, titre = "Écouter", sx, compact, autoStart, onFin, bilingue, termes }) {
   const [etat, sEtat] = useState("arret"); // arret | lecture | pause
   const [i, sI] = useState(0);
   const [vitesse, sVitesse] = useState(() => { try { return +localStorage.getItem("ec_audio_vitesse") || 1; } catch (e) { return 1; } });
@@ -60,16 +62,16 @@ export default function LecteurAudio({ K, segments, titre = "Écouter", sx, comp
     const t = ++jeton.current;
     iRef.current = n; sI(n); sEtat("lecture");
     // Voix HD (MP3, src/voix/lecteurHD.js) ; la voix du téléphone prend le relais si le fichier est indisponible
-    const mode = bilingue ? "bi0" : "fr0";
+    const mode = bilingue ? "bd0" : termes ? "te0" : "fr0";
     if (n + 1 < segs.length) prechargerHD(segs[n + 1], mode);
     annulerHD.current = jouerHD(segs[n], mode, () => { if (jeton.current === t) lire(n + 1); },
       { vitesse: vRef.current, secours: () => { if (jeton.current === t) lireNavigateur(n, t, s); return () => {}; } });
   };
   const lireNavigateur = (n, t, s) => {
     const { v, pitch } = choisirVoix(rRef.current);
-    if (bilingue) {
+    if (bilingue || termes) {
       const ven = voixAnglaise();
-      lireBilingue(segs[n], (txt, en, suite) => {
+      (termes ? lireTermes : lireBilingue)(segs[n], (txt, en, suite) => {
         if (jeton.current !== t) return () => {};
         const p = new SpeechSynthesisUtterance(txt);
         if (en) { if (ven) p.voice = ven; p.lang = ven ? ven.lang : "en-GB"; p.rate = vRef.current * 0.9; p.pitch = 1; }

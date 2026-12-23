@@ -7,9 +7,10 @@ test("bulletin de l'exemple 1 du module F11 (SARL BOMOKO)", () => {
     cnssEmployeur: 175500, inpp: 47250, onem: 6750, coutEmployeur: 2089500 });
 });
 
-test("logement au-delà de 30 % du salaire de base : l'excédent est imposable (exemple 3)", () => {
+test("logement au-delà de 30 % du salaire de base : l'excédent est imposable mais pas cotisable (exemple 3)", () => {
   const r = calculPaie({ base: 800000, logement: 400000, transport: 60000, charges: 2 });
-  expect(r).toMatchObject({ logementImmunise: 240000, logementImposable: 160000, assiette: 960000, ipr: 112666, net: 1099334 });
+  expect(r).toMatchObject({ logementImmunise: 240000, logementImposable: 160000, assietteCotisations: 800000, assiette: 960000,
+    cnssSalarie: 40000, imposable: 920000, ipr: 113818, net: 1106182, cnssEmployeur: 104000, inpp: 28000, onem: 4000 });
 });
 
 test("IPR : SMIG, minimum mensuel, plafond de 30 % et 9 personnes à charge au plus", () => {
@@ -31,6 +32,6 @@ test("les exemples chiffrés du module F11 sont cohérents avec le moteur", () =
   const fin = e => e.lignes[e.lignes.length - 1][1];
   expect(fin(ex[0])).toBe(1633400);
   expect(fin(ex[1])).toBe(2089500);
-  expect(fin(ex[2])).toBe(1099334);
+  expect(fin(ex[2])).toBe(1106182);
   expect(fin(ex[3])).toBe(calculPaie({ base: 559000 }).net);
 });

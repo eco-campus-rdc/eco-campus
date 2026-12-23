@@ -187,6 +187,19 @@ export const OBJECTIFS = {
       "Parler d'argent et d'affaires avec pay back, run out of, cut down on, take over et turn down.",
     ],
   },
+  APF: {
+    general: "Travailler en anglais avec une maison mère, un auditeur ou un investisseur : nommer les comptes, lire et présenter des états financiers SYSCOHADA en anglais, échanger avec la banque, écrire au groupe ou à l'auditeur, et présenter sa candidature à un poste en anglais.",
+    competences: [
+      "Nommer en anglais les livres, les cinq familles de comptes et les principaux comptes SYSCOHADA (trial balance, ledger, payables, receivables).",
+      "Lire en anglais les écritures de fin d'exercice (accruals, prepayments, depreciation, provisions) et éviter les faux amis d'un reporting.",
+      "Lire un balance sheet, un income statement et un statement of cash flows en anglais, retrouver les soldes SYSCOHADA et commenter les ratios : marges, liquidité, délai clients.",
+      "Présenter en anglais les états financiers SYSCOHADA d'une société congolaise, références comprises, et en expliquer les écarts avec les IFRS.",
+      "Rédiger en anglais le commentaire de gestion d'un exercice et répondre aux questions d'un investisseur ou d'un auditeur.",
+      "Échanger en anglais avec une banque : KYC, lutte contre le blanchiment (AML), crédit documentaire selon les UCP 600 et reporting de trésorerie au groupe.",
+      "Rédiger en anglais un e-mail professionnel, le rapport mensuel au groupe avec ses écarts sur budget, les réponses aux demandes de l'auditeur et le plan d'action daté qui répond à ses constats.",
+      "Rédiger son CV en anglais, réussir un entretien d'embauche avec la méthode STAR et expliquer une écriture comptable à un recruteur.",
+    ],
+  },
   DTRAV: {
     general: "Connaître et appliquer le Code du travail congolais, à jour de la réforme de 2016, du côté du travailleur comme de l'employeur.",
     competences: [
