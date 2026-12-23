@@ -57,3 +57,10 @@ Aucune publication sans l'accord explicite de Gédéon (post par post ou lot val
   Note : `/me/accounts` renvoie une liste vide ; jeton de Page obtenu par `GET /{page-id}?fields=access_token`.
 - Budget prévu : 12 USD (3 USD/jour × 4 jours), objectif visites du site → inscriptions, lancé par Gédéon dans Business Suite.
 - 19 déc. : le jeton de FB_PAGE_TOKEN (jeton utilisateur) est **toujours actif** → à révoquer après usage.
+
+## Boost « Quiz du comptable » (23 déc. 2026)
+- **Publié le 23 déc. 2026 à 17 h 18 (Kinshasa)**, à la demande de Gédéon : post 1396850606853991_122112750135575634,
+  https://www.facebook.com/122098883799575634/posts/122112750135575634 (à booster dans Business Suite).
+- Texte et réglages : `boost-quiz.md`. Lien du bouton : `https://ecocampus-rdc.com/?src=facebook&inscription=1` (PR #239).
+- À faire le 24 déc. : épingler le commentaire de réponse (B — 4452), texte dans `boost-quiz.md`.
+- Boost précédent « Inscription gratuite » : 262 vues de page de destination, ~0,035 $/visite, ~15 inscrits Facebook estimés (19–23 déc.).
