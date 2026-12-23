@@ -83,6 +83,9 @@ test("offre limitée : lecture bornée et offre ouverte", () => {
   expect(offreOuverte(cfg, Date.parse("2026-12-20T10:00:00Z"))).toMatchObject({ jours: 14 });
   expect(offreOuverte(cfg, Date.parse("2027-01-01T00:00:00Z"))).toBeNull();
   expect(offreOuverte({ ...cfg, actif: false }, Date.parse("2026-12-20T10:00:00Z"))).toBeNull();
+  // une offre qui ne dépasse pas l'essai normal n'est ni affichée ni appliquée
+  expect(offreOuverte({ ...cfg, jours: 14 }, Date.parse("2026-12-20T10:00:00Z"))).toBeNull();
+  expect(offreOuverte({ jours: 15, offre: { jours: 7, du, au } }, Date.parse("2026-12-20T10:00:00Z"))).toBeNull();
 });
 
 test("offre limitée ouverte aux inscrits actuels : campagne programmée au début de l'offre", () => {

@@ -21,7 +21,8 @@ function lireOffre(o) {
 // Offre ouverte à cet instant (pour l'afficher sur l'accueil et à l'inscription)
 const offreOuverte = (cfg, maintenant = Date.now()) => {
   const o = lireConfigEssai(cfg).offre;
-  return o && lireConfigEssai(cfg).actif && maintenant >= dateEnMs(o.du) && maintenant < dateEnMs(o.au) ? o : null;
+  // Une offre qui ne dépasse pas l'essai normal n'apporte rien : elle n'est ni affichée ni appliquée
+  return o && lireConfigEssai(cfg).actif && o.jours > lireConfigEssai(cfg).jours && maintenant >= dateEnMs(o.du) && maintenant < dateEnMs(o.au) ? o : null;
 };
 
 // « 3/10/2026 » (inscription) ou ISO → horodatage
