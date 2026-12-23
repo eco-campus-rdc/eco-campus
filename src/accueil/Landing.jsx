@@ -26,7 +26,7 @@ export function catalogue(){
   });
 }
 const OUTILS=[
-  {ico:"headphones",col:"#0E7490",t:"Cours audio",d:"Chaque leçon s'écoute comme un podcast, dans les transports ou en marchant."},
+  {ico:"headphones",col:"#0E7490",t:"Cours audio",d:"Chaque leçon s'écoute comme un podcast, en voix naturelle. Dans les parcours d'anglais, un bouton passe du français à l'anglais."},
   {ico:"calculator",col:ROUGE,t:"Simulateurs",d:"Paie, TVA, budget du mois, coût d'un crédit, épargne : vous changez les chiffres, le calcul suit."},
   {ico:"report-money",col:BLEU,t:"Atelier États financiers",d:"Bilan, compte de résultat, tableau des flux et notes annexes construits à partir d'une balance."},
   {ico:"books",col:"#7C3AED",t:"Guide des comptes SYSCOHADA",d:"Contenu et fonctionnement de chaque compte, avec l'exercice « Quel compte ? » classe par classe."},
@@ -71,16 +71,16 @@ export default function Landing({K,mob,onLogin,onInscrire=onLogin,logo,logoClair
           {offre&&<button onClick={onInscrire} className="bt" style={{display:"flex",alignItems:"center",gap:12,width:"100%",textAlign:"left",background:"rgba(242,169,59,.16)",border:`2px dashed ${OR}`,borderRadius:16,padding:mob?"12px 14px":"14px 18px",marginBottom:18,color:"#fff",cursor:"pointer",fontFamily:SANS}}>
             <i className="ti ti-gift" style={{fontSize:mob?30:36,color:OR,flexShrink:0}}/>
             <span><span style={{display:"block",fontWeight:900,fontSize:mob?16:18,color:OR}}>Offre : {offre.jours} jours d'accès complet offerts</span>
-              <span style={{display:"block",fontSize:mob?13.5:14.5,opacity:.92,lineHeight:1.45}}>Pour toute inscription jusqu'au {finOffre(offre)} inclus. Tous les parcours, examens et cours audio ouverts.</span></span>
+              <span style={{display:"block",fontSize:mob?13.5:14.5,opacity:.92,lineHeight:1.45}}>Pour toute inscription jusqu'au {finOffre(offre)} inclus. Tous les parcours, examens et cours audio ouverts. Le certificat est délivré aux abonnés ; vos examens réussis pendant l'essai restent acquis.</span></span>
           </button>}
           <div style={{display:"inline-flex",alignItems:"center",gap:8,background:"rgba(255,255,255,.12)",border:"1px solid rgba(255,255,255,.22)",borderRadius:99,padding:"6px 14px",marginBottom:18,fontSize:13,fontWeight:700}}>
             <span style={{width:7,height:7,borderRadius:"50%",background:OR,display:"inline-block"}}/>Formations certifiantes · RDC et espace OHADA
           </div>
           <h1 style={{margin:"0 0 16px",fontFamily:SERIF,fontWeight:700,fontSize:mob?"2.05rem":"3.25rem",lineHeight:1.08,letterSpacing:"-.8px"}}>
-            Maîtrisez la comptabilité, la fiscalité et la finance <span style={{color:OR}}>telles qu'on les pratique en RDC</span>
+            Maîtrisez la comptabilité, la fiscalité et la finance <span style={{color:OR}}>telles qu'on les pratique en RDC et dans l'espace OHADA</span>
           </h1>
           <p style={{margin:"0 0 24px",fontSize:mob?15.5:18,lineHeight:1.65,color:"rgba(255,255,255,.88)",maxWidth:560}}>
-            {cat.length} parcours certifiants : SYSCOHADA révisé, documents commerciaux, administration des entreprises, fiscalité à jour de la réforme 2026, comptabilité bancaire, finance d'entreprise, SYCEBNL, droit du travail, éthique, Code minier, IFRS, éducation financière pour tous et anglais (phrasal verbs, anglais pour la finance). Des leçons claires, des exemples en francs congolais, un examen final et un certificat vérifiable.
+            {cat.length} parcours certifiants, du SYSCOHADA révisé à l'anglais pour la finance : fiscalité à jour de la réforme 2026, paie, banque, recouvrement, IFRS, SYCEBNL, fraude et corruption… Des leçons claires, des exemples chiffrés en francs congolais et en dollars, un examen final et un certificat vérifiable.
           </p>
           <div style={{display:"flex",gap:12,flexWrap:"wrap",marginBottom:18}}>
             <button onClick={onInscrire} className="bt" style={{...btnP,flex:mob?"1 1 100%":"0 0 auto"}}>Créer mon compte gratuit<i className="ti ti-arrow-right" style={{fontSize:18}}/></button>
