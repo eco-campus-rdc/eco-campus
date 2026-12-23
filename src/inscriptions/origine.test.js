@@ -1,4 +1,4 @@
-import { origineDepuisUrl, normaliserOrigine, libelleOrigine, retenirOrigine, origineRetenue, oublierOrigine } from "./origine";
+import { origineDepuisUrl, normaliserOrigine, libelleOrigine, retenirOrigine, origineRetenue, oublierOrigine, inscriptionDemandee } from "./origine";
 
 test("origine depuis l'adresse : étiquette, utm, fbclid et site précédent", () => {
   expect(origineDepuisUrl("?src=facebook")).toBe("facebook");
@@ -32,4 +32,18 @@ test("origine retenue 30 jours, sinon parrainage ou directe", () => {
   expect(origineRetenue({ maintenant: t0 + 31 * 86400000 })).toBe("direct");
   oublierOrigine();
   expect(origineRetenue({ maintenant: t0 })).toBe("direct");
+});
+
+describe("inscriptionDemandee", () => {
+  it("reconnaît ?inscription=1, ?inscription et ?inscription=oui", () => {
+    expect(inscriptionDemandee("?src=facebook&inscription=1")).toBe(true);
+    expect(inscriptionDemandee("?inscription")).toBe(true);
+    expect(inscriptionDemandee("?inscription=OUI")).toBe(true);
+  });
+  it("ignore les autres adresses", () => {
+    expect(inscriptionDemandee("")).toBe(false);
+    expect(inscriptionDemandee("?src=facebook")).toBe(false);
+    expect(inscriptionDemandee("?inscription=0")).toBe(false);
+    expect(inscriptionDemandee(undefined)).toBe(false);
+  });
 });
