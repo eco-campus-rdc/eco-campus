@@ -153,11 +153,12 @@ export default function MesFormations({ K, mob, db, user, mods, ok, onGo, onExam
 
     {bascule}
     {enTuiles && <GrilleTuiles K={K} mob={mob} tuiles={tuiles} onClic={ouvrirTuile} />}
-    {!enTuiles && <div style={{ display: "grid", gridTemplateColumns: mob ? "1fr" : "repeat(2,minmax(0,1fr))", gap: 12 }}>
+    {/* minmax(0,1fr) : une colonne ne s'élargit jamais au-delà de l'écran (texte long sur une ligne dans le bouton) */}
+    {!enTuiles && <div style={{ display: "grid", gridTemplateColumns: mob ? "minmax(0,1fr)" : "repeat(2,minmax(0,1fr))", gap: 12 }}>
       {lignes.map(({ f, p, et, ev, etape }, i) => {
         const { n, fait, pct } = avancement(et);
         const verrou = !ok && !f.libre, nouveau = fait === 0 && ev.moyenne == null && !parcoursCommence(f.id, user);
-        return <div key={f.id} style={{ ...carte, padding: "15px 16px", display: "flex", flexDirection: "column", gap: 8, borderTop: `4px solid ${f.col}` }}>
+        return <div key={f.id} style={{ ...carte, minWidth: 0, padding: "15px 16px", display: "flex", flexDirection: "column", gap: 8, borderTop: `4px solid ${f.col}` }}>
           <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
             <div style={{ width: 42, height: 42, borderRadius: 12, background: `${f.col}16`, border: `1px solid ${f.col}35`, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}><i className={`ti ti-${f.ico}`} style={{ fontSize: 21, color: f.col }} /></div>
             <div style={{ flex: 1, minWidth: 0 }}>
@@ -186,7 +187,7 @@ export default function MesFormations({ K, mob, db, user, mods, ok, onGo, onExam
           <button onClick={() => verrou ? onSub && onSub() : agir(f.id, etape)} className="bt" style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 7, minHeight: 42, borderRadius: 11, fontWeight: 800, fontSize: 13.5, cursor: "pointer", fontFamily: "'Outfit',sans-serif", textAlign: "center", lineHeight: 1.3, padding: "8px 12px",
             ...(verrou ? { background: K.c2, color: K.t1, border: `1px solid ${K.b1}` } : { background: `linear-gradient(135deg,${f.col},${f.col}CC)`, color: "#fff", border: "none" }) }}>
             <i className={`ti ti-${verrou ? "lock" : etape.ico}`} style={{ fontSize: 16, flexShrink: 0 }} />
-            <span style={{ minWidth: 0, display: "flex", flexDirection: "column", alignItems: "center" }}>
+            <span style={{ minWidth: 0, maxWidth: "100%", display: "flex", flexDirection: "column", alignItems: "center" }}>
               <span>{verrou ? LIB_ACCES : etape.court || etape.lib}</span>
               {!verrou && etape.sous && <span title={etape.sous} style={{ fontSize: 11.5, fontWeight: 600, opacity: .85, maxWidth: "100%", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{etape.sous}</span>}
             </span></button>
