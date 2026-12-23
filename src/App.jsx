@@ -90,7 +90,7 @@ import{CarteExamenFinal,ExamenFinal}from"./parcours/ExamenFinal";
 import MesFormations,{FORMATIONS,parcoursEnCours}from"./parcours/MesFormations";
 import{useCompteurs}from"./communaute/Compteurs";
 import{compteursFrais}from"./communaute/compteurs";
-import{GrilleTuiles,tuilesAdmin}from"./parcours/Tuiles";
+import{GrilleTuiles,tuilesAdmin,BandeauSection}from"./parcours/Tuiles";
 import Objectifs,{ObjectifsModule}from"./parcours/Objectifs";
 import{useLecture,dureeMinLecture,FinLecon}from"./parcours/lecture";
 import{objectifsModule,OBJECTIFS_MODULES}from"./parcours/objectifsModules";
@@ -1732,7 +1732,7 @@ function FA({uid,onOut}){
       ].map((t,i)=><ActionTile key={t.label} {...t} i={i}/>)}
     </div>
 
-    <div className="h-sec" style={{color:K.t1,marginBottom:4}}>Les parcours certifiants</div>
+    <BandeauSection K={K} mob={mob} ico="certificate" titre="Les parcours certifiants" droite={`${GROUPES_FORMATEUR.find(g=>g.k==="parc").vues.length} rubriques`}/>
     <div style={{fontSize:13,color:K.t3,marginBottom:12,lineHeight:1.5}}>Aperçu complet pour préparer vos séances : leçons, diaporamas commentés en voix HD, QCM et examens finaux.</div>
     <div style={{marginBottom:24}}><GrilleTuiles K={K} mob={mob} tuiles={tuilesAdmin(GROUPES_FORMATEUR.find(g=>g.k==="parc").vues,FORMATIONS)} onClic={t=>sV(t.k)}/></div>
 
@@ -5187,12 +5187,9 @@ function AA({onOut}){
           {(()=>{const T_=Object.fromEntries(dashTiles.map(t=>[t.k,t]));return <div style={{display:"grid",gridTemplateColumns:mob?"1fr":"repeat(auto-fill,minmax(250px,1fr))",gap:10,marginBottom:26}}>
             {GROUPES_ADMIN.filter(g=>g.k!=="home").map(g=>{const col=T_[g.vues[0][0]]?.col||"#0A2A5C",bg=badgeGroupe(g,badgesAdmin);
               // Parcours métier : en tuiles, sur toute la largeur, après Contenus et Pilotage côte à côte (src/parcours/Tuiles.jsx)
-              const parcCard=g.k==="pil"&&<div key="parc" style={{gridColumn:"1 / -1",background:K.card,border:`1px solid ${K.b0}`,boxShadow:K.sh,borderRadius:16,padding:mob?"12px 10px":"14px 14px"}}>
-                <div style={{display:"flex",alignItems:"center",gap:9,marginBottom:11}}>
-                  <div style={{width:34,height:34,borderRadius:10,background:`linear-gradient(135deg,#0A2A5C,#0A2A5CB0)`,display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0}}><i className={`ti ti-route`} style={{fontSize:18,color:"#fff"}}/></div>
-                  <div style={{fontWeight:800,fontSize:15,color:K.t1,flex:1}}>Parcours métier</div>
-                  <span style={{fontSize:12.5,color:K.t3,fontWeight:700}}>{PARCOURS_ADMIN.length} rubriques</span>
-                </div>
+              // Sans cadre : bandeau kuba puis tuiles posées directement sur le fond de la page
+              const parcCard=g.k==="pil"&&<div key="parc" style={{gridColumn:"1 / -1",marginTop:6}}>
+                <BandeauSection K={K} mob={mob} ico="route" titre="Parcours métier" droite={`${PARCOURS_ADMIN.length} rubriques`}/>
                 <GrilleTuiles K={K} mob={mob} tuiles={tuilesAdmin(PARCOURS_ADMIN,FORMATIONS,badgesAdmin)} onClic={t=>sT(t.k)}/>
               </div>;
               return <React.Fragment key={g.k}><div style={{background:K.card,border:`1px solid ${K.b0}`,boxShadow:K.sh,borderRadius:16,padding:"12px 12px 6px"}}>

@@ -27,6 +27,19 @@ export function tuilesAdmin(vues,formations,badges={}){
   });
 }
 
+// Bandeau d'en-tête de section : filigrane kuba (thème Éco-Campus), tuiles posées ensuite sur le fond de la page
+const KUBA_SVG="data:image/svg+xml,"+encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' width='44' height='44' viewBox='0 0 56 56'><g fill='none' stroke='#0A2A5C' stroke-opacity='.24' stroke-width='1.4'><path d='M28 4 52 28 28 52 4 28Z'/><path d='M28 14 42 28 28 42 14 28Z'/><path d='M0 0 8 8M56 0 48 8M0 56 8 48M56 56 48 48'/></g><circle cx='28' cy='28' r='2.2' fill='#B7791F' fill-opacity='.55'/></svg>");
+export function BandeauSection({K,mob,ico,col="#0A2A5C",titre,droite}){
+  return <div style={{position:"relative",overflow:"hidden",display:"flex",alignItems:"center",gap:10,marginBottom:mob?10:12,padding:mob?"10px 12px":"11px 14px",borderRadius:14,
+    border:`1px solid ${K.b0}`,boxShadow:K.sh,
+    background:K.motif?`linear-gradient(90deg,${K.card} 0%,${K.card}D9 30%,${K.card}33 100%),url("${KUBA_SVG}") 0 0/44px 44px,linear-gradient(90deg,rgba(10,42,92,.04),rgba(242,169,59,.16))`:K.c2}}>
+    <span style={{position:"absolute",left:0,top:0,bottom:0,width:4,background:`linear-gradient(${col},#B7791F)`}}/>
+    <div style={{width:34,height:34,borderRadius:10,background:`linear-gradient(135deg,${col},${col}B0)`,display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0}}><i className={`ti ti-${ico}`} style={{fontSize:18,color:"#fff"}}/></div>
+    <div style={{fontWeight:800,fontSize:15.5,color:K.t1,flex:1,minWidth:0}}>{titre}</div>
+    {droite&&<span style={{fontSize:12.5,color:K.t2,fontWeight:700,background:K.card,border:`1px solid ${K.b0}`,borderRadius:99,padding:"3px 10px",flexShrink:0}}>{droite}</span>}
+  </div>;
+}
+
 export function GrilleTuiles({K,mob,tuiles,onClic}){
   return <div style={{display:"grid",gridTemplateColumns:mob?"repeat(2,minmax(0,1fr))":"repeat(auto-fill,minmax(190px,1fr))",gap:mob?9:12}}>
     {tuiles.map(t=>{const ok=t.etat==="reussi",lk=t.etat==="verrou";
