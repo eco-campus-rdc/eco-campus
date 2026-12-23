@@ -11,7 +11,9 @@ import{CONTACT_EMAIL}from"../site";
 // Dernier jour de l'offre limitée (« au » est le lendemain à 0 h, heure de Kinshasa)
 export const finOffre=o=>new Date(Date.parse(o.au)-1).toLocaleDateString("fr-FR",{day:"numeric",month:"long",timeZone:"Africa/Kinshasa"});
 
-const NAVY="#0A2A5C",BLEU="#1E4FA3",ROUGE="#A3122A",OR="#F2A93B";
+const NAVY="#0A2A5C",BLEU="#1E4FA3",ROUGE="#A3122A",OR="#F2A93B",OR_FONCE="#B7791F";
+// Filigrane inspiré des tissus en raphia kuba (même motif que le fond Éco-Campus de l'application), avec halo bleu et doré
+const KUBA=`radial-gradient(900px 460px at 50% -80px,rgba(30,79,163,.16),transparent 70%),radial-gradient(560px 400px at 100% 40px,rgba(242,169,59,.16),transparent 70%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cg fill='none' stroke='%230A2A5C' stroke-opacity='.10' stroke-width='1.2'%3E%3Cpath d='M28 4 52 28 28 52 4 28Z'/%3E%3Cpath d='M28 14 42 28 28 42 14 28Z'/%3E%3Cpath d='M0 0 8 8M56 0 48 8M0 56 8 48M56 56 48 48'/%3E%3C/g%3E%3Ccircle cx='28' cy='28' r='2' fill='%23B7791F' fill-opacity='.22'/%3E%3C/svg%3E")`;
 const SERIF="'Fraunces',serif",SANS="'Outfit',sans-serif";
 
 // Catalogue affiché : une carte par parcours, avec le nombre d'éléments hors examen final
@@ -48,6 +50,11 @@ export default function Landing({K,mob,onLogin,onInscrire=onLogin,logo,logoClair
   const carte={background:K.card,border:`1px solid ${K.b0}`,boxShadow:K.sh,borderRadius:18};
   const btnP={background:"#fff",border:"none",borderRadius:12,padding:"14px 24px",color:NAVY,fontWeight:800,fontSize:15.5,cursor:"pointer",fontFamily:SANS,minHeight:50,display:"inline-flex",alignItems:"center",justifyContent:"center",gap:9,boxShadow:"0 10px 26px rgba(0,0,0,.25)"};
   const btnS={background:"rgba(255,255,255,.1)",border:"1.5px solid rgba(255,255,255,.35)",borderRadius:12,padding:"14px 22px",color:"#fff",fontWeight:700,fontSize:15.5,cursor:"pointer",fontFamily:SANS,minHeight:50,display:"inline-flex",alignItems:"center",justifyContent:"center",gap:9};
+  // En-tête clair avec filigrane kuba sur les thèmes clairs ; en-tête bleu nuit sur les thèmes sombres
+  const cl=!sombre;
+  const hP=cl?{...btnP,background:`linear-gradient(135deg,${NAVY},${BLEU})`,color:"#fff",boxShadow:"0 10px 24px rgba(10,42,92,.22)"}:btnP;
+  const hS=cl?{...btnS,background:"#fff",border:`1.5px solid ${K.b1}`,color:NAVY}:btnS;
+  const nClair=scrolled||cl; // barre de navigation sur fond clair
 
   return <div style={{minHeight:"100vh",background:K.bg,fontFamily:SANS,overflowX:"hidden"}}>
 
@@ -55,46 +62,47 @@ export default function Landing({K,mob,onLogin,onInscrire=onLogin,logo,logoClair
     <nav style={{position:"fixed",top:0,left:0,right:0,zIndex:100,transition:"background .3s,border-color .3s",
       background:scrolled?`${K.card}f2`:"transparent",backdropFilter:scrolled?"blur(18px)":"none",WebkitBackdropFilter:scrolled?"blur(18px)":"none",
       borderBottom:`1px solid ${scrolled?K.b0:"transparent"}`,padding:mob?"10px 16px":"12px 32px",display:"flex",alignItems:"center",justifyContent:"space-between",gap:10}}>
-      <img src={scrolled&&!sombre?logo:logoClair} alt="Éco-Campus" style={{height:mob?28:34,width:"auto",display:"block"}}/>
+      <img src={nClair&&!sombre?logo:logoClair} alt="Éco-Campus" style={{height:mob?28:34,width:"auto",display:"block"}}/>
       <div style={{display:"flex",alignItems:"center",gap:mob?6:10}}>
-        {!mob&&<button onClick={()=>aller("parcours")} className="bt" style={{background:"none",border:"none",color:scrolled?K.t2:"rgba(255,255,255,.9)",fontWeight:700,fontSize:14.5,cursor:"pointer",fontFamily:SANS,padding:"8px 10px"}}>Les parcours</button>}
-        {!mob&&<button onClick={()=>aller("certificat")} className="bt" style={{background:"none",border:"none",color:scrolled?K.t2:"rgba(255,255,255,.9)",fontWeight:700,fontSize:14.5,cursor:"pointer",fontFamily:SANS,padding:"8px 10px"}}>Le certificat</button>}
-        <button onClick={onLogin} className="bt" style={{background:scrolled?`linear-gradient(135deg,${NAVY},${BLEU})`:"#fff",border:"none",borderRadius:10,padding:mob?"9px 16px":"10px 20px",color:scrolled?"#fff":NAVY,fontWeight:800,fontSize:14.5,cursor:"pointer",fontFamily:SANS,minHeight:40}}>Se connecter</button>
+        {!mob&&<button onClick={()=>aller("parcours")} className="bt" style={{background:"none",border:"none",color:nClair?K.t2:"rgba(255,255,255,.9)",fontWeight:700,fontSize:14.5,cursor:"pointer",fontFamily:SANS,padding:"8px 10px"}}>Les parcours</button>}
+        {!mob&&<button onClick={()=>aller("certificat")} className="bt" style={{background:"none",border:"none",color:nClair?K.t2:"rgba(255,255,255,.9)",fontWeight:700,fontSize:14.5,cursor:"pointer",fontFamily:SANS,padding:"8px 10px"}}>Le certificat</button>}
+        <button onClick={onLogin} className="bt" style={{background:nClair?`linear-gradient(135deg,${NAVY},${BLEU})`:"#fff",border:"none",borderRadius:10,padding:mob?"9px 16px":"10px 20px",color:nClair?"#fff":NAVY,fontWeight:800,fontSize:14.5,cursor:"pointer",fontFamily:SANS,minHeight:40}}>Se connecter</button>
       </div>
     </nav>
 
     {/* ── EN-TÊTE ── */}
-    <header style={{background:`radial-gradient(1200px 500px at 85% -10%,rgba(163,18,42,.55),transparent 60%),linear-gradient(150deg,#001433,${NAVY} 55%,${BLEU})`,color:"#fff",padding:mob?"96px 18px 44px":"132px 32px 84px",position:"relative",overflow:"hidden"}}>
-      <i className="ti ti-certificate" style={{position:"absolute",right:mob?-40:-30,bottom:mob?-50:-70,fontSize:mob?220:380,opacity:.06,pointerEvents:"none"}}/>
+    <header style={{background:cl?K.bg:`radial-gradient(1200px 500px at 85% -10%,rgba(163,18,42,.55),transparent 60%),linear-gradient(150deg,#001433,${NAVY} 55%,${BLEU})`,color:cl?K.t1:"#fff",padding:mob?"96px 18px 44px":"132px 32px 84px",position:"relative",overflow:"hidden"}}>
+      {cl&&<div aria-hidden="true" style={{position:"absolute",inset:0,backgroundImage:KUBA,backgroundSize:"auto,auto,56px 56px",WebkitMaskImage:"linear-gradient(#000 45%,transparent)",maskImage:"linear-gradient(#000 45%,transparent)",pointerEvents:"none"}}/>}
+      <i className="ti ti-certificate" style={{position:"absolute",right:mob?-40:-30,bottom:mob?-50:-70,fontSize:mob?220:380,opacity:cl?.05:.06,color:cl?NAVY:undefined,pointerEvents:"none"}}/>
       <div style={{...large,display:"grid",gridTemplateColumns:mob?"1fr":"1.15fr .85fr",gap:mob?30:48,alignItems:"center",position:"relative"}}>
         <div style={{animation:"up .5s ease"}}>
-          {offre&&<button onClick={onInscrire} className="bt" style={{display:"flex",alignItems:"center",gap:12,width:"100%",textAlign:"left",background:"rgba(242,169,59,.16)",border:`2px dashed ${OR}`,borderRadius:16,padding:mob?"12px 14px":"14px 18px",marginBottom:18,color:"#fff",cursor:"pointer",fontFamily:SANS}}>
-            <i className="ti ti-gift" style={{fontSize:mob?30:36,color:OR,flexShrink:0}}/>
-            <span><span style={{display:"block",fontWeight:900,fontSize:mob?16:18,color:OR}}>Offre : {offre.jours} jours d'accès complet offerts</span>
+          {offre&&<button onClick={onInscrire} className="bt" style={{display:"flex",alignItems:"center",gap:12,width:"100%",textAlign:"left",background:cl?"rgba(242,169,59,.12)":"rgba(242,169,59,.16)",border:`2px dashed ${cl?OR_FONCE:OR}`,borderRadius:16,padding:mob?"12px 14px":"14px 18px",marginBottom:18,color:cl?K.t1:"#fff",cursor:"pointer",fontFamily:SANS}}>
+            <i className="ti ti-gift" style={{fontSize:mob?30:36,color:cl?OR_FONCE:OR,flexShrink:0}}/>
+            <span><span style={{display:"block",fontWeight:900,fontSize:mob?16:18,color:cl?OR_FONCE:OR}}>Offre : {offre.jours} jours d'accès complet offerts</span>
               <span style={{display:"block",fontSize:mob?13.5:14.5,opacity:.92,lineHeight:1.45}}>Pour toute inscription jusqu'au {finOffre(offre)} inclus. Tous les parcours, examens et cours audio ouverts. Le certificat est délivré aux abonnés ; vos examens réussis pendant l'essai restent acquis.</span></span>
           </button>}
-          <div style={{display:"inline-flex",alignItems:"center",gap:8,background:"rgba(255,255,255,.12)",border:"1px solid rgba(255,255,255,.22)",borderRadius:99,padding:"6px 14px",marginBottom:18,fontSize:13,fontWeight:700}}>
+          <div style={{display:"inline-flex",alignItems:"center",gap:8,background:cl?"#fff":"rgba(255,255,255,.12)",border:`1px solid ${cl?K.b1:"rgba(255,255,255,.22)"}`,borderRadius:99,padding:"6px 14px",marginBottom:18,fontSize:13,fontWeight:700,color:cl?NAVY:undefined}}>
             <span style={{width:7,height:7,borderRadius:"50%",background:OR,display:"inline-block"}}/>Formations certifiantes · RDC et espace OHADA
           </div>
           <h1 style={{margin:"0 0 16px",fontFamily:SERIF,fontWeight:700,fontSize:mob?"2.05rem":"3.25rem",lineHeight:1.08,letterSpacing:"-.8px"}}>
-            Maîtrisez la comptabilité, la fiscalité et la finance <span style={{color:OR}}>telles qu'on les pratique en RDC et dans l'espace OHADA</span>
+            Maîtrisez la comptabilité, la fiscalité et la finance <span style={{color:cl?BLEU:OR}}>telles qu'on les pratique en RDC et dans l'espace OHADA</span>
           </h1>
-          <p style={{margin:"0 0 24px",fontSize:mob?15.5:18,lineHeight:1.65,color:"rgba(255,255,255,.88)",maxWidth:560}}>
+          <p style={{margin:"0 0 24px",fontSize:mob?15.5:18,lineHeight:1.65,color:cl?K.t2:"rgba(255,255,255,.88)",maxWidth:560}}>
             {cat.length} parcours certifiants, du SYSCOHADA révisé à l'anglais pour la finance : fiscalité à jour de la réforme 2026, paie, banque, recouvrement, IFRS, SYCEBNL, fraude et corruption… Des leçons claires, des exemples chiffrés en francs congolais et en dollars, un examen final et un certificat vérifiable.
           </p>
           <div style={{display:"flex",gap:12,flexWrap:"wrap",marginBottom:18}}>
-            <button onClick={onInscrire} className="bt" style={{...btnP,flex:mob?"1 1 100%":"0 0 auto"}}>Créer mon compte gratuit<i className="ti ti-arrow-right" style={{fontSize:18}}/></button>
-            <button onClick={()=>aller("parcours")} className="bt" style={{...btnS,flex:mob?"1 1 100%":"0 0 auto"}}>Voir les parcours</button>
+            <button onClick={onInscrire} className="bt" style={{...hP,flex:mob?"1 1 100%":"0 0 auto"}}>Créer mon compte gratuit<i className="ti ti-arrow-right" style={{fontSize:18}}/></button>
+            <button onClick={()=>aller("parcours")} className="bt" style={{...hS,flex:mob?"1 1 100%":"0 0 auto"}}>Voir les parcours</button>
           </div>
-          <div style={{display:"flex",gap:"8px 18px",flexWrap:"wrap",fontSize:13.5,color:"rgba(255,255,255,.85)",fontWeight:600}}>
+          <div style={{display:"flex",gap:"8px 18px",flexWrap:"wrap",fontSize:13.5,color:cl?K.t2:"rgba(255,255,255,.85)",fontWeight:600}}>
             {[["device-mobile","Sur téléphone et ordinateur"],["gift",`${libres} modules d'essai gratuits`],["qrcode","Certificat vérifiable par QR code"]].map(([ic,l])=>
-              <span key={l} style={{display:"inline-flex",alignItems:"center",gap:6}}><i className={`ti ti-${ic}`} style={{fontSize:16,color:OR}}/>{l}</span>)}
+              <span key={l} style={{display:"inline-flex",alignItems:"center",gap:6}}><i className={`ti ti-${ic}`} style={{fontSize:16,color:cl?OR_FONCE:OR}}/>{l}</span>)}
           </div>
         </div>
 
         {/* Illustration : un certificat et une étape réussie (exemple) */}
         <div style={{position:"relative",maxWidth:mob?340:400,width:"100%",margin:mob?"6px auto 0":"0 0 0 auto",animation:"up .6s ease .1s both"}} aria-hidden="true">
-          <div style={{background:"#fff",color:"#0B1730",borderRadius:18,padding:mob?"18px 18px 16px":"24px 24px 20px",boxShadow:"0 24px 60px rgba(0,0,0,.35)",transform:mob?"none":"rotate(1.5deg)",border:`1px solid rgba(183,121,31,.45)`}}>
+          <div style={{background:"#fff",color:"#0B1730",borderRadius:18,padding:mob?"18px 18px 16px":"24px 24px 20px",boxShadow:cl?"0 22px 50px rgba(10,42,92,.16)":"0 24px 60px rgba(0,0,0,.35)",transform:mob?"none":"rotate(1.5deg)",border:`1px solid rgba(183,121,31,.45)`}}>
             <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:10,marginBottom:12}}>
               <img src={logo} alt="" style={{height:24,width:"auto"}}/>
               <span style={{fontSize:10.5,fontWeight:800,letterSpacing:1.2,color:"#B7791F",textTransform:"uppercase"}}>Exemple</span>
@@ -110,7 +118,7 @@ export default function Landing({K,mob,onLogin,onInscrire=onLogin,logo,logoClair
               <div style={{display:"flex",alignItems:"center",gap:8,fontSize:11.5,color:"#6B7A94",fontWeight:700,textAlign:"right",lineHeight:1.3}}>Vérifiable<br/>en ligne<i className="ti ti-qrcode" style={{fontSize:40,color:NAVY}}/></div>
             </div>
           </div>
-          <div style={{position:mob?"relative":"absolute",left:mob?0:-34,bottom:mob?0:-58,marginTop:mob?12:0,background:K.card,color:K.t1,border:`1px solid ${K.b0}`,borderRadius:14,padding:"11px 14px",boxShadow:"0 14px 34px rgba(0,0,0,.28)",display:"flex",alignItems:"center",gap:11,maxWidth:mob?"none":270}}>
+          <div style={{position:mob?"relative":"absolute",left:mob?0:-34,bottom:mob?0:-58,marginTop:mob?12:0,background:K.card,color:K.t1,border:`1px solid ${K.b0}`,borderRadius:14,padding:"11px 14px",boxShadow:cl?"0 12px 30px rgba(10,42,92,.14)":"0 14px 34px rgba(0,0,0,.28)",display:"flex",alignItems:"center",gap:11,maxWidth:mob?"none":270}}>
             <div style={{width:38,height:38,borderRadius:11,background:"#0D7A6B",display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0}}><i className="ti ti-check" style={{fontSize:20,color:"#fff"}}/></div>
             <div style={{minWidth:0}}>
               <div style={{fontWeight:800,fontSize:14,lineHeight:1.25}}>Module réussi : 90 %</div>
@@ -123,9 +131,9 @@ export default function Landing({K,mob,onLogin,onInscrire=onLogin,logo,logoClair
       {/* Chiffres clés, calculés à partir du catalogue */}
       <div style={{...large,display:"grid",gridTemplateColumns:mob?"repeat(2,1fr)":"repeat(4,1fr)",gap:mob?10:14,marginTop:mob?30:64,position:"relative"}}>
         {[[String(cat.length),"parcours certifiants"],[`${Math.floor(total/10)*10}+`,"modules et exercices"],[`${SEUIL_ELEMENT} %`,"pour valider un module"],["100 %","en ligne, à votre rythme"]].map(([v,l])=>
-          <div key={l} style={{background:"rgba(255,255,255,.09)",border:"1px solid rgba(255,255,255,.16)",borderRadius:14,padding:mob?"12px 12px":"16px 18px"}}>
-            <div style={{fontFamily:SERIF,fontWeight:700,fontSize:mob?24:30,lineHeight:1}}>{v}</div>
-            <div style={{fontSize:13,color:"rgba(255,255,255,.8)",marginTop:5,lineHeight:1.3}}>{l}</div>
+          <div key={l} style={{background:cl?K.card:"rgba(255,255,255,.09)",border:`1px solid ${cl?K.b0:"rgba(255,255,255,.16)"}`,boxShadow:cl?K.sh:"none",borderRadius:14,padding:mob?"12px 12px":"16px 18px"}}>
+            <div style={{fontFamily:SERIF,fontWeight:700,fontSize:mob?24:30,lineHeight:1,color:cl?NAVY:undefined}}>{v}</div>
+            <div style={{fontSize:13,color:cl?K.t3:"rgba(255,255,255,.8)",marginTop:5,lineHeight:1.3}}>{l}</div>
           </div>)}
       </div>
     </header>
