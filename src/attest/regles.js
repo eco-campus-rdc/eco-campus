@@ -132,6 +132,17 @@ const ANG = [
   ["PV5", "Au téléphone et en réunion : call back, hang up, hold on, point out, go over"], ["PV6", "Argent et affaires : pay back, run out of, cut down on, take over, turn down"],
 ];
 const cleAng = id => `PV-${id}`;
+// Anglais pour la finance (aligné sur src/anglaisfin/modules — vérifié par les tests). Modules rédigés seulement :
+const APF = [
+  ["APF1", "Le vocabulaire comptable anglais et sa correspondance SYSCOHADA"],
+  ["APF2", "Lire des états financiers en anglais : balance sheet, income statement, cash flow"],
+  ["APF3", "Cas pratique : les états financiers de ZAO IMMO SARL présentés en anglais"],
+  ["APF4", "L'anglais bancaire : KYC, AML, compliance, crédit documentaire et reporting au groupe"],
+  ["APF5", "Les écrits professionnels : e-mails, rapports mensuels, réponses aux auditeurs"],
+  ["APF6", "Audit et contrôle interne : findings, recommandations, plans d'action"],
+  ["APF7", "Carrière : CV et entretien en anglais pour un poste en finance"],
+];
+const cleApf = id => `APF-${id}`;
 // Administration des entreprises (aligné sur src/gestion/modules — vérifié par les tests)
 const GES = [
   ["AE1", "L'entreprise, son environnement et sa forme juridique"], ["AE2", "Organiser : structures, postes et processus"],
@@ -175,6 +186,7 @@ const EXAMENS = {
   COMM: { cle: "DC-FINAL", nbQ: 30, heures: 1, vue: "dcom", progressif: true },
   GEST: { cle: "AE-FINAL", nbQ: 30, heures: 1, vue: "gest", progressif: true },
   ANG: { cle: "PV-FINAL", nbQ: 30, heures: 1, vue: "angl", progressif: true },
+  APF: { cle: "APF-FINAL", nbQ: 30, heures: 1, vue: "anglf", progressif: true },
 };
 
 const PARCOURS = [
@@ -212,6 +224,8 @@ const PARCOURS = [
     description: "Les 7 modules d'administration des entreprises (l'entreprise, son environnement et sa forme juridique OHADA ; organisation, postes et processus ; leadership, décision et motivation ; ressources humaines ; marketing et fidélisation ; qualité et amélioration continue ; budget, écarts et tableau de bord), avec caricatures animées et cas pratiques, et l'examen final de 30 questions, coefficient 2." },
   { id: "ANG", titre: "Anglais : les phrasal verbs — comprendre et parler au quotidien et au bureau", court: "Anglais · phrasal verbs", certificat: true,
     description: "Les 6 modules d'anglais consacrés aux phrasal verbs (se déplacer ; s'habiller ; regarder et chercher ; au bureau ; au téléphone et en réunion ; argent et affaires), 30 verbes illustrés avec prononciation, des évaluations sous forme de jeux et l'examen final de 30 questions, coefficient 2." },
+  { id: "APF", titre: "Anglais pour la finance — comptabilité, états financiers et reporting", court: "Anglais pour la finance", certificat: true,
+    description: "Les modules d'anglais professionnel des comptables et financiers (vocabulaire comptable et correspondance SYSCOHADA ; lecture des états financiers en anglais ; cas ZAO IMMO SARL présenté en anglais à un investisseur), avec tableaux de correspondance, écritures lues en anglais, jeu des paires, cas pratiques et l'examen final de 30 questions, coefficient 2." },
 ];
 
 // Modules de cours pris en compte : ceux publiés (on !== false), dans l'ordre du catalogue
@@ -242,6 +256,8 @@ function elementsBase(id, modules) {
   if (id === "IFRS") return IFRS.map(([f, t]) => ({ cle: cleIfrs(f), titre: `${f} · ${t}`, heures: 2, evalue: true }));
   // 1 h par module (fiches illustrées, prononciation, jeu des paires, évaluation en jeux)
   if (id === "ANG") return ANG.map(([f, t]) => ({ cle: cleAng(f), titre: `${f} · ${t}`, heures: 1, evalue: true }));
+  // 1 h par module (leçon, tableaux de correspondance, écritures, jeu des paires, audio, QCM)
+  if (id === "APF") return APF.map(([f, t]) => ({ cle: cleApf(f), titre: `${f} · ${t}`, heures: 1, evalue: true }));
   if (id === "GEST") return GES.map(([f, t]) => ({ cle: cleAe(f), titre: `${f} · ${t}`, heures: 1.5, evalue: true }));
   if (id === "COMM") return DOC.map(([f, t]) => ({ cle: cleDc(f), titre: `${f} · ${t}`, heures: 1.5, evalue: true }));
   if (id === "MINES") return MIN.map(([f, t]) => ({ cle: cleMin(f), titre: `${f} · ${t}`, heures: 1.5, evalue: true }));
@@ -335,4 +351,4 @@ function numeroAttestation(alea = Math.random, annee = new Date().getFullYear())
 }
 const numeroValide = n => /^EC-\d{4}-[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{6}$/.test(String(n || ""));
 
-module.exports = { SEUIL_ELEMENT, SEUIL_MOYENNE, SIGNATAIRE, ORGANISME, FISC, FIN, SYC, BQ, cleBq, RC, cleRc, EF, cleEf, DT, cleDt, PA, clePa, ETH, cleEth, FC, cleFc, MIN, cleMin, IFRS, cleIfrs, DOC, cleDc, GES, cleAe, ANG, cleAng, SYS1, cleSys1, CLE_FINAL_SYC, COEF_FINAL_SYC, COEF_FINAL, EXAMENS, cleSyc, etatSyc, etatParcours, verrouCpt, PARCOURS, elementsBase, elementsParcours, evaluer, mention, numeroAttestation, numeroValide, modulesActifs };
+module.exports = { SEUIL_ELEMENT, SEUIL_MOYENNE, SIGNATAIRE, ORGANISME, FISC, FIN, SYC, BQ, cleBq, RC, cleRc, EF, cleEf, DT, cleDt, PA, clePa, ETH, cleEth, FC, cleFc, MIN, cleMin, IFRS, cleIfrs, DOC, cleDc, GES, cleAe, ANG, cleAng, APF, cleApf, SYS1, cleSys1, CLE_FINAL_SYC, COEF_FINAL_SYC, COEF_FINAL, EXAMENS, cleSyc, etatSyc, etatParcours, verrouCpt, PARCOURS, elementsBase, elementsParcours, evaluer, mention, numeroAttestation, numeroValide, modulesActifs };

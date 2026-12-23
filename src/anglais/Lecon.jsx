@@ -5,7 +5,8 @@ import{parlerAnglais,synthese,EVT_AUDIO}from"../mines/voix";
 
 // ══════════════════ ANGLAIS : FICHES ILLUSTRÉES ET JEU DES PAIRES (blocs de leçon) ══════════════════
 // kind « fiches » : une fiche par phrasal verb (verbe, sens, exemple avec la particule en couleur, traduction, dessin,
-// prononciation anglaise). kind « memoire » : jeu des paires anglais ↔ français, pour s'entraîner (non noté).
+// prononciation anglaise). kind « memoire » : jeu des paires anglais ↔ français, pour s'entraîner (non noté) ; consigne
+// facultative (par défaut celle des phrasal verbs), utilisée aussi par le parcours d'anglais pour la finance.
 
 const ORANGE="#EA580C";
 export function Exemple({ex,col=ORANGE,taille=15}){
@@ -41,7 +42,7 @@ export function Fiches({K,col,fiches=[]}){
 
 // ── Jeu des paires : retrouver chaque phrasal verb et son sens ──
 const melanger=a=>{const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;};
-export function Memoire({K,col,paires=[]}){
+export function Memoire({K,col,paires=[],consigne="Retournez deux cartes : un phrasal verb et son sens."}){
   const c=col||ORANGE;
   const nouvelles=()=>melanger(paires.flatMap(([en,fr],i)=>[{id:`e${i}`,p:i,t:en,en:true},{id:`f${i}`,p:i,t:fr,en:false}]));
   const[cartes,sCartes]=useState(nouvelles),[ouvertes,sOuvertes]=useState([]),[trouvees,sTrouvees]=useState([]),[coups,sCoups]=useState(0);
@@ -51,7 +52,7 @@ export function Memoire({K,col,paires=[]}){
   const tourner=k=>{if(ouvertes.length>=2||ouvertes.includes(k.id)||trouvees.includes(k.p))return;const o=[...ouvertes,k.id];sOuvertes(o);if(o.length===2)sCoups(n=>n+1);};
   const rejouer=()=>{sCartes(nouvelles());sOuvertes([]);sTrouvees([]);sCoups(0);};
   return <div>
-    <div style={{fontSize:13,color:K.t2,marginBottom:10,lineHeight:1.5}}>Retournez deux cartes : un phrasal verb et son sens. Les paires trouvées restent visibles. <b>Ce jeu ne compte pas dans la note</b> : il sert à mémoriser avant l'évaluation.</div>
+    <div style={{fontSize:13,color:K.t2,marginBottom:10,lineHeight:1.5}}>{consigne} Les paires trouvées restent visibles. <b>Ce jeu ne compte pas dans la note</b> : il sert à mémoriser avant l'évaluation.</div>
     <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(118px,1fr))",gap:8}}>
       {cartes.map(k=>{const vu=ouvertes.includes(k.id)||trouvees.includes(k.p),ok=trouvees.includes(k.p);
         return <button key={k.id} onClick={()=>tourner(k)} className="bt" aria-label={vu?k.t:"Carte cachée"} style={{minHeight:74,borderRadius:12,padding:"8px 9px",cursor:vu?"default":"pointer",fontFamily:"'Outfit',sans-serif",

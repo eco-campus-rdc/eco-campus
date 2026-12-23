@@ -5,9 +5,15 @@
 // v1 : Google Chirp 3 HD, un passage par langue. v2 : Gemini 2.5 Pro TTS (voix Orus), une seule synthèse par texte
 // guidée par une consigne de ton, temps morts retirés ; Chirp 3 HD reste la voix de secours.
 // Modes : « fr » texte français préparé pour l'oral (texteOral) ; « fr0 » déjà préparé (segments d'« Écouter le cours ») ;
-// « en » texte anglais ; « bi » et « bi0 » texte mêlant français et anglais (parcours d'anglais).
+// « en » texte anglais ; « bd » et « bd0 » texte mêlant français et anglais (phrasal verbs ; « bi », « bi0 » avant
+// décembre 2026 : une seule voix Gemini) ; « te » et « te0 » texte français aux termes anglais (anglais pour la finance).
+// Modes « bd » et « te » : chaque passage lu par la voix Chirp de sa langue, même timbre en français et en anglais
+// (VOIX_HD.termes), passages raccordés, voir api/voix.js.
+// Depuis le 22 décembre 2026 (coût) : plus de Gemini (modele vide). Les voix Gemini déjà rangées restent servies telles
+// quelles (mêmes clés v2) ; tout texte nouveau ou modifié est lu par Chirp 3 HD, voix Orus en français et en anglais
+// britannique (VOIX_HD.termes), dans la franchise gratuite mensuelle de Chirp. Remettre « gemini-2.5-pro-tts » rétablit Gemini.
 
-export const VOIX_HD = { version: "v2", modele: "gemini-2.5-pro-tts", voix: "Orus", fr: "fr-FR-Chirp3-HD-Orus", en: "en-GB-Chirp3-HD-Charon" };
+export const VOIX_HD = { version: "v2", modele: "", voix: "Orus", fr: "fr-FR-Chirp3-HD-Orus", en: "en-GB-Chirp3-HD-Charon", termes: { fr: "fr-FR-Chirp3-HD-Orus", en: "en-GB-Chirp3-HD-Orus" } };
 
 // Empreinte rapide sur 53 bits (cyrb53), en base 36
 export function empreinte(str, graine = 0) {

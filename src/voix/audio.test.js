@@ -1,5 +1,5 @@
 // Traitement du son des voix HD (api/_audio.js) : silences de début et de fin retirés, temps morts raccourcis
-const { pcm, resserrer, TAUX } = require("../../api/_audio");
+const { pcm, resserrer, raccorder, TAUX } = require("../../api/_audio");
 
 const seg = (s, amp) => Int16Array.from({ length: Math.round(s * TAUX) }, (_, i) => (amp ? Math.round(amp * Math.sin(i / 8)) : 0));
 const suite = (...a) => { const o = new Int16Array(a.reduce((x, m) => x + m.length, 0)); let k = 0; a.forEach(m => { o.set(m, k); k += m.length; }); return o; };
@@ -19,4 +19,12 @@ test("lecture du son reçu de Google : WAV (LINEAR16) ou PCM brut", () => {
   h.writeUInt16LE(1, 20); h.writeUInt16LE(1, 22); h.writeUInt32LE(TAUX, 24); h.writeUInt32LE(TAUX * 2, 28); h.writeUInt16LE(2, 32); h.writeUInt16LE(16, 34); h.write("data", 36); h.writeUInt32LE(data.length, 40);
   expect(Array.from(pcm(Buffer.concat([h, data])))).toEqual(Array.from(s));
   expect(Array.from(pcm(data))).toEqual(Array.from(s));
+});
+
+test("passages d'une voix par langue raccordés : bords rognés au plus près, 0,06 s entre deux passages", () => {
+  const morceau = parole => Buffer.from(suite(seg(0.4, 0), seg(parole, 8000), seg(0.5, 0)).buffer);
+  const s = raccorder([morceau(1), morceau(0.5), morceau(0.8)]);
+  expect(duree(s)).toBeCloseTo(3 * (0.03 + 0.05) + 1 + 0.5 + 0.8 + 2 * 0.06, 1);
+  // un passage muet ne laisse pas de trou
+  expect(duree(raccorder([morceau(1), Buffer.from(seg(0.5, 0).buffer)]))).toBeCloseTo(0.03 + 1 + 0.05, 1);
 });

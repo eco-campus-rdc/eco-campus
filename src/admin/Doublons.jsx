@@ -1,17 +1,19 @@
 import React,{useMemo,useState}from"react";
-import{groupesDoublons,planFusion}from"./comptesDoubles";
+import{groupesDoublons,planFusion,planRetablissement,finParDefaut}from"./comptesDoubles";
 
 // ══════════════════ ADMINISTRATION : COMPTES EN DOUBLE ══════════════════
 // Apprenants réinscrits avec une autre adresse (mot de passe oublié). Le compte connecté le plus récemment est proposé
 // comme compte à garder ; « Fusionner » lui transfère la progression, les scores et l'abonnement le plus favorable de l'autre,
 // qui ne reçoit plus d'e-mails ni de relances. onFusion(gardeUid, champsGarde, ancienUid, champsAncien) écrit dans Firestore.
+// « Rétablir ce compte » (comptes déjà fusionnés) refait la fusion dans l'autre sens, quand le mauvais compte a été gardé :
+// onRetablir(retabliUid, champsRetabli, neutraliseUid, champsNeutralise).
 const fJ=ms=>ms?new Date(ms).toLocaleDateString("fr-FR",{day:"2-digit",month:"2-digit",year:"numeric"}):"jamais";
 const nMods=u=>Object.values(u.progress||{}).filter(v=>v==="done").length;
 const abo=u=>u.abonnement==="actif"?`actif jusqu'au ${u.dateExpiration?new Date(u.dateExpiration).toLocaleDateString("fr-FR"):"—"}`:u.abonnement||"aucun";
 
-export default function Doublons({K,mob,users,connexions,onFusion,onLienMdp}){
+export default function Doublons({K,mob,users,connexions,onFusion,onLienMdp,onRetablir}){
   const groupes=useMemo(()=>groupesDoublons(users,connexions),[users,connexions]);
-  const[choix,sChoix]=useState({}),[busy,sBusy]=useState("");
+  const[choix,sChoix]=useState({}),[busy,sBusy]=useState(""),[ret,sRet]=useState(null),[fin,sFin]=useState("");
   const fusionnes=users.filter(u=>u.fusionneVers);
   const carte={background:K.card,border:`1px solid ${K.b0}`,boxShadow:K.sh,borderRadius:16,padding:mob?"13px":"16px 18px",marginBottom:12};
   const bt=(v)=>({display:"inline-flex",alignItems:"center",gap:5,border:v==="p"?"none":`1px solid ${K.b1}`,background:v==="p"?K.em:K.c2,color:v==="p"?"#fff":K.t1,borderRadius:10,padding:"7px 12px",fontWeight:800,fontSize:13,cursor:"pointer",fontFamily:"'Outfit',sans-serif",minHeight:36});
@@ -22,6 +24,14 @@ export default function Doublons({K,mob,users,connexions,onFusion,onLienMdp}){
     try{let cible=garde;
       for(const a of autres){const p=planFusion(cible,a);await onFusion(cible.uid,p.garde,a.uid,p.ancien);cible={...cible,...p.garde};}
     }catch(e){window.alert("Fusion impossible : "+e.message);}
+    sBusy("");
+  };
+  const ouvrir=u=>{const g=users.find(x=>x.uid===u.fusionneVers);sRet(ret===u.uid?null:u.uid);sFin(g?finParDefaut(u,g):"");};
+  const retablir=async(u,g)=>{
+    if(!window.confirm(`Rétablir le compte ${u.mail} ?\n\nIl reprend la progression, les scores et l'accès de ${g.mail}${fin?` (accès jusqu'au ${new Date(fin+"T12:00:00").toLocaleDateString("fr-FR")})`:""}.\n${g.mail} est neutralisé : à la connexion, il renvoie vers ${u.mail}.`))return;
+    sBusy(u.uid);
+    try{const p=planRetablissement(u,g,fin);await onRetablir(u.uid,p.retabli,g.uid,p.neutralise);sRet(null);}
+    catch(e){window.alert("Rétablissement impossible : "+e.message);}
     sBusy("");
   };
   return <div>
@@ -44,7 +54,28 @@ export default function Doublons({K,mob,users,connexions,onFusion,onLienMdp}){
       </div>;})}
     {fusionnes.length>0&&<div style={carte}>
       <div style={{fontWeight:800,fontSize:14,color:K.t1,marginBottom:6}}>Comptes déjà fusionnés ({fusionnes.length})</div>
-      {fusionnes.map(u=><div key={u.uid} style={{fontSize:13,color:K.t2,padding:"4px 0",borderTop:`1px solid ${K.b0}`,wordBreak:"break-all"}}>{u.mail} <i className="ti ti-arrow-right"/> {u.fusionneVersMail||"—"} <span style={{color:K.t3}}>({u.fusionneLe?new Date(u.fusionneLe).toLocaleDateString("fr-FR"):""})</span></div>)}
+      <div style={{fontSize:12.5,color:K.t3,lineHeight:1.5,marginBottom:4}}>Le mauvais compte a été gardé (adresse mal saisie, e-mails qui n'arrivent pas) ? <b style={{color:K.t2}}>Rétablir ce compte</b> refait la fusion dans l'autre sens.</div>
+      {fusionnes.map(u=>{const g=users.find(x=>x.uid===u.fusionneVers),ouvert=ret===u.uid;
+        return <div key={u.uid} style={{fontSize:13,color:K.t2,padding:"7px 0",borderTop:`1px solid ${K.b0}`}}>
+          <div style={{display:"flex",alignItems:"center",gap:8,flexWrap:mob?"wrap":"nowrap"}}>
+            <div style={{flex:"1 1 220px",minWidth:0,overflowWrap:"anywhere",lineHeight:1.5}}>
+              <div style={{fontWeight:700,color:K.t1}}>{u.mail}</div>
+              <div style={{fontSize:12.5,color:K.t3}}>fusionné dans <span style={{color:K.t2}}>{u.fusionneVersMail||"—"}</span>{u.fusionneLe?` le ${new Date(u.fusionneLe).toLocaleDateString("fr-FR")}`:""}</div>
+            </div>
+            {onRetablir&&g&&!g.fusionneVers&&<button onClick={()=>ouvrir(u)} className="bt" style={{...bt(ouvert?"p":"s"),padding:"6px 10px",flexShrink:0}}><i className="ti ti-arrow-back-up"/>Rétablir ce compte</button>}
+          </div>
+          {ouvert&&g&&<div style={{marginTop:8,background:K.c2,border:`1px solid ${K.b0}`,borderRadius:12,padding:"11px 12px",lineHeight:1.55}}>
+            <div style={{color:K.t1,fontWeight:700,marginBottom:4,overflowWrap:"anywhere"}}>{u.mail} redevient le compte de connexion</div>
+            <div style={{fontSize:12.5,color:K.t3,marginBottom:8,overflowWrap:"anywhere"}}>Il reprend la progression et les scores des deux comptes. {g.mail} (abonnement : {abo(g)}) est neutralisé : à la connexion, il renvoie vers {u.mail}.</div>
+            <label style={{display:"block",fontSize:12.5,fontWeight:700,color:K.t1,marginBottom:4}}>Fin de l'accès</label>
+            <input type="date" value={fin} onChange={e=>sFin(e.target.value)} style={{padding:"8px 10px",background:K.card,border:`1px solid ${K.b1}`,borderRadius:10,color:K.t1,fontSize:14,fontFamily:"'Outfit',sans-serif",marginBottom:4}}/>
+            <div style={{fontSize:12,color:K.t3,marginBottom:9}}>Proposée : la date la plus lointaine des deux comptes. Aucun montant n'est enregistré en recette.</div>
+            <div style={{display:"flex",gap:8,justifyContent:"flex-end",flexWrap:"wrap"}}>
+              <button onClick={()=>sRet(null)} className="bt" style={bt("s")}>Annuler</button>
+              <button onClick={()=>retablir(u,g)} disabled={!!busy} className="bt" style={{...bt("p"),opacity:busy?.5:1}}><i className="ti ti-arrow-back-up"/>{busy===u.uid?"Rétablissement…":"Rétablir"}</button>
+            </div>
+          </div>}
+        </div>;})}
     </div>}
   </div>;
 }

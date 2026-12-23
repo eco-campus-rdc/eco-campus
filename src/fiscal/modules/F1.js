@@ -60,7 +60,7 @@ export default {
       puces: [
         "**IS** : bénéfice net des sociétés et autres personnes morales, au taux de **30 %** (art. 56), jamais moins de **1 % du chiffre d'affaires** (art. 57). Module F15.",
         "**IRPP** : six catégories (salaires, capitaux mobiliers, plus-values, bénéfices commerciaux, non commerciaux et agricoles), barème de **3 %, 15 %, 30 % et 40 %**, impôt plafonné à **30 % de la base** (art. 118). Module F14.",
-        "**Retenues à la source** : l'employeur retient l'IRPP sur les salaires ; la société qui paie retient **20 %** sur les revenus de capitaux mobiliers et les plus-values visés (art. 119-120).",
+        "**Retenues à la source** : ce n'est pas un second impôt, mais une **avance sur l'IRPP**. L'employeur la prélève sur les salaires et la société qui paie retient **20 %** sur les revenus de capitaux mobiliers et les plus-values visés (art. 119-120). En fin d'année, ces retenues **s'imputent** sur l'IRPP calculé au barème (art. 121).",
         "**Prélèvements** : **14 %** sur les sommes payées aux prestataires de services non-résidents (art. 142-144) et **25 %** sur les rémunérations du personnel expatrié, à charge de l'employeur (art. 145-149).",
         "**Hors de l'IRPP** : les revenus locatifs, imposés par les provinces, avec une retenue du locataire personne morale reversée dans les dix jours du mois suivant (art. 57 L. n° 004/2003).",
       ],

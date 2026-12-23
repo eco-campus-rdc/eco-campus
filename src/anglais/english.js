@@ -84,7 +84,9 @@ export const ANGLAIS = {
 // Libellés des diapositives en anglais (src/parcours/diapos.js)
 export const TEXTES_EN = { module: "Module", essentiel: "Key points", retenir: "Remember", pieges: "Common mistakes", objectifs: "By the end of this module, you will be able to",
   finTitre: "Well done!", finTexte: "You have finished this module. Now play the games to check what you remember.",
-  finDit: "Well done! You have finished this module. Now play the games to check what you remember.", traduction: false, deuxPoints: ": " };
+  finDit: "Well done! You have finished this module. Now play the games to check what you remember.", traduction: false, deuxPoints: ": ",
+  debit: "Debit", credit: "Credit", liste: "; ", milliers: ",", si: "If", alors: "Then", option: "Option", pour: "For", contre: "Against",
+  situation: "Situation.", interactif: "This is an interactive activity: try it, then press Next to continue.", badgeInteractif: "Interactive: try it, then press Next" };
 
 // Le module, réécrit en anglais pour le diaporama : mêmes fiches (exemples, dessins), définitions anglaises
 export function moduleEnAnglais(mod) {
@@ -100,3 +102,6 @@ export function moduleEnAnglais(mod) {
       { type: "pieges", puces: a.pieges },
     ] };
 }
+
+// Version anglaise du parcours, pour le bouton FR | EN du diaporama (src/parcours/Diaporama.jsx) et la liste des voix HD
+export const VERSION_PV_EN = { module: moduleEnAnglais, parcours: "English · phrasal verbs", objectifs: id => (ANGLAIS[id] || {}).objectifs || [], textes: TEXTES_EN, voix: "en" };

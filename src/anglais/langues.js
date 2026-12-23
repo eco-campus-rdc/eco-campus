@@ -78,8 +78,9 @@ export function voixAnglaise() {
 
 // Lit un texte bilingue : chaque passage avec sa voix, l'un après l'autre. lire(t, en, fin) lit un passage et renvoie
 // une fonction d'annulation ; fin() est appelée une fois à la fin du texte. Renvoie une fonction d'annulation.
-export function lireBilingue(texte, lire, fin) {
-  const parts = segmentsLangues(texte);
+export function lireBilingue(texte, lire, fin) { return lireParties(segmentsLangues(texte), lire, fin); }
+// Même lecture pour des passages déjà découpés [{ t, en }] (par exemple segmentsTermes, anglais pour la finance)
+export function lireParties(parts, lire, fin) {
   let i = 0, stop = false, annuler = () => {};
   const suite = () => { if (stop) return; if (i >= parts.length) { fin(); return; } const p = parts[i++]; annuler = lire(p.t, p.en, suite); };
   suite();

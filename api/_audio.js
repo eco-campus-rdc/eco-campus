@@ -29,7 +29,7 @@ function pcm(buf) {
 }
 
 // Rogne le début et la fin, raccourcit les longs silences intérieurs
-function resserrer(s, taux = TAUX) {
+function resserrer(s, taux = TAUX, { debut = MARGE_DEBUT, fin: margeFin = MARGE_FIN } = {}) {
   const n = Math.ceil(s.length / TRAME), voix = new Uint8Array(n);
   for (let t = 0; t < n; t++) {
     let m = 0; const fin = Math.min(s.length, (t + 1) * TRAME);
@@ -38,8 +38,8 @@ function resserrer(s, taux = TAUX) {
   }
   const premiere = voix.indexOf(1), derniere = voix.lastIndexOf(1);
   if (premiere < 0) return s.subarray(0, 0);
-  const a = Math.max(0, premiere * TRAME - Math.round(MARGE_DEBUT * taux));
-  const b = Math.min(s.length, (derniere + 1) * TRAME + Math.round(MARGE_FIN * taux));
+  const a = Math.max(0, premiere * TRAME - Math.round(debut * taux));
+  const b = Math.min(s.length, (derniere + 1) * TRAME + Math.round(margeFin * taux));
   const max = Math.round(PAUSE_MAX * taux / TRAME), garde = Math.round(PAUSE_GARDEE * taux / TRAME);
   const morceaux = []; let i = a;
   for (let t = premiere; t <= derniere; t++) {
@@ -72,4 +72,16 @@ async function encoderMp3(s, taux = TAUX, kbps = 48) {
 // LINEAR16 → MP3 sans temps morts
 async function mp3SansTempsMorts(buf) { return encoderMp3(resserrer(pcm(buf))); }
 
-module.exports = { TAUX, pcm, resserrer, encoderMp3, mp3SansTempsMorts };
+// Plusieurs passages LINEAR16 (une voix par langue) → un seul MP3 : bords rognés au plus près,
+// une courte pause entre deux passages, pour que la phrase s'enchaîne comme d'une seule voix
+const RACCORD = 0.06; // s de silence entre deux passages
+function raccorder(bufs, taux = TAUX) {
+  const morceaux = bufs.map(b => resserrer(pcm(b), taux, { debut: 0.03, fin: 0.05 })).filter(m => m.length);
+  const pause = Math.round(RACCORD * taux), total = morceaux.reduce((n, m) => n + m.length, 0) + pause * Math.max(0, morceaux.length - 1);
+  const out = new Int16Array(total); let o = 0;
+  morceaux.forEach((m, i) => { if (i) o += pause; out.set(m, o); o += m.length; });
+  return out;
+}
+async function assembler(bufs, taux = TAUX) { return encoderMp3(raccorder(bufs, taux), taux); }
+
+module.exports = { TAUX, pcm, resserrer, encoderMp3, mp3SansTempsMorts, raccorder, assembler };
