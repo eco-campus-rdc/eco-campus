@@ -1,6 +1,7 @@
 // ══════════════ ATTESTATION : DOCUMENT PDF ══════════════
 // Généré dans le navigateur à partir de l'attestation délivrée par le serveur (attestations/{numero}).
 // jsPDF et le générateur de QR code sont chargés à la demande (cdnjs) ; sans QR code, le lien reste imprimé.
+import { doc, getDoc } from "firebase/firestore";
 import { SITE_LABEL } from "../site";
 
 const charger = (src, test) => new Promise((ok, ko) => {
@@ -25,8 +26,24 @@ export async function chargerImage(url) {
 
 export const chargerSceau = (url = "/sceau.png") => chargerImage(url);
 
+// Signature de la Direction : image PNG (data URL) dans config/signature, importée par l'administrateur.
+// Gardée hors du dépôt et hors des fichiers publics ; lisible par les seuls utilisateurs connectés. Sans elle : ligne vide.
+export const SIGNATURE_MAX = 400 * 1024;
+export async function chargerSignature(db) {
+  if (!db) return null;
+  try { const s = await getDoc(doc(db, "config", "signature")); const im = s.exists() && s.data().image; return typeof im === "string" && im.startsWith("data:image/png;base64,") ? im : null; }
+  catch (e) { return null; }
+}
+
 export const lienVerification = numero => `${window.location.origin}/?attestation=${encodeURIComponent(numero)}`;
 const dateFr = iso => (iso ? new Date(iso).toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit", year: "numeric" }) : "—");
+
+// Signature manuscrite de la Direction (config/signature, encre bleue sur fond transparent), posée sur la ligne
+function signer(d, signature, sx, yLigne, l = 38) {
+  if (!signature) return;
+  const h = l * 0.714;
+  try { d.addImage(signature, "PNG", sx - l / 2 + 3, yLigne - h + 1.5, l, h, "signature", "FAST"); } catch (e) { /* facultative */ }
+}
 
 // Fond blanc et filet or sous le QR code (lisible sur le fond ivoire à motif)
 function cadreQR(d, x, y, t) { d.setFillColor(255, 255, 255); d.setDrawColor(...OR); d.setLineWidth(0.3); d.roundedRect(x - 2, y - 2, t + 4, t + 4, 1.5, 1.5, "FD"); }
@@ -70,11 +87,11 @@ function filetOrne(d, C, y, demi = 50) {
   d.setFillColor(...OR_FONCE); losange(d, C, y, 2.2, "F");
 }
 
-export async function telechargerAttestation(a) {
+export async function telechargerAttestation(a, db) {
   const jsPDF = await jsPDFdispo();
   let qrcode = null;
   try { qrcode = await qrDispo(); } catch (e) { qrcode = null; }
-  const [sceau, logo, filigrane] = await Promise.all([chargerSceau(), chargerImage("/logo.png"), chargerImage("/certif-filigrane.png")]);
+  const [sceau, logo, filigrane, signature] = await Promise.all([chargerSceau(), chargerImage("/logo.png"), chargerImage("/certif-filigrane.png"), chargerSignature(db)]);
   const nom = nomAffiche(a.nom);
   const reussite = a.type === "reussite", lien = lienVerification(a.numero);
   const certificat = reussite && !!a.certificat;
@@ -129,6 +146,7 @@ export async function telechargerAttestation(a) {
   d.setFontSize(10.5); d.setTextColor(80, 80, 80);
   d.text(`Fait à Kinshasa, le ${dateFr(a.date)}`, 52, 172);
   const sx = 215;
+  signer(d, signature, sx, 172);
   d.setDrawColor(150, 150, 150); d.setLineWidth(0.3); d.line(sx - 32, 172, sx + 32, 172);
   d.setFont("helvetica", "bold"); d.setFontSize(11); d.setTextColor(20, 20, 20);
   d.text("Pour Éco-Campus RDC", sx, 178, { align: "center" });
@@ -144,12 +162,12 @@ export async function telechargerAttestation(a) {
   d.text(`Vérifier l'authenticité : ${lien}${E.length ? "  ·  Relevé de notes en page 2" : ""}`, C, 188.5, { align: "center" });
   d.setFont("helvetica", "bold"); d.setTextColor(...MARINE); d.setFontSize(8.5);
   d.text(`Éco-Campus RDC · ${SITE_LABEL} · +243 894 405 989`, C, 193.5, { align: "center" });
-  if (E.length) releve(d, a, { certificat, reussite, lien, qrcode, logo, nom });
+  if (E.length) releve(d, a, { certificat, reussite, lien, qrcode, logo, nom, signature });
   d.save(`${certificat ? "certificat" : "attestation"}-${a.numero}.pdf`);
 }
 
 // Page 2 : relevé de notes (chaque élément, coefficient, note, résultat ; moyenne pondérée et mention)
-function releve(d, a, { certificat, reussite, lien, qrcode, logo, nom }) {
+function releve(d, a, { certificat, reussite, lien, qrcode, logo, nom, signature }) {
   const E = a.elements || [], C = 148.5, seuilE = (a.seuils && a.seuils.element) || 70, seuilM = (a.seuils && a.seuils.moyenne) || 80;
   d.addPage("a4", "landscape");
   decor(d, { logo, logoY: 18, logoL: 36 });
@@ -202,6 +220,7 @@ function releve(d, a, { certificat, reussite, lien, qrcode, logo, nom }) {
   d.setFontSize(10); d.setTextColor(80, 80, 80);
   d.text(`Fait à Kinshasa, le ${dateFr(a.date)}`, 60, 180);
   const sx = 215;
+  signer(d, signature, sx, 178, 32);
   d.setDrawColor(150, 150, 150); d.setLineWidth(0.3); d.line(sx - 32, 178, sx + 32, 178);
   d.setFont("helvetica", "bold"); d.setFontSize(10.5); d.setTextColor(20, 20, 20);
   d.text("Pour Éco-Campus RDC", sx, 184, { align: "center" });

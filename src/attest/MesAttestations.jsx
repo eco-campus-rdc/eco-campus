@@ -35,7 +35,7 @@ export default function MesAttestations({ K, mob, db, uid, user, mods, ok, onSub
       const j = await r.json().catch(() => ({}));
       if (!r.ok || !j.ok) throw new Error(j.raison || "Délivrance impossible pour le moment.");
       sMsg({ t: "o", m: `Attestation ${j.attestation.numero} délivrée. Le téléchargement démarre.` });
-      await telechargerAttestation(j.attestation);
+      await telechargerAttestation(j.attestation, db);
     } catch (e) { sMsg({ t: "e", m: e.message || String(e) }); }
     sEncours(null);
   };
@@ -62,7 +62,7 @@ export default function MesAttestations({ K, mob, db, uid, user, mods, ok, onSub
         const as = trouve(p.id, "suivi"), ar = trouve(p.id, "reussite"), pct = ev.nTotal ? Math.round((ev.nFaits / ev.nTotal) * 100) : 0;
         const action = (type, a, eligible) => a
           ? <span style={{ display: "inline-flex", gap: 6, flexWrap: "wrap" }}>
-            <button onClick={() => telechargerAttestation(a).catch(e => sMsg({ t: "e", m: e.message }))} className="bt" style={btn(K, "p")}><i className="ti ti-download" style={{ fontSize: 14 }} />{type === "reussite" ? (p.certificat ? "Certificat" : "Réussite") : "Suivi"} · PDF</button>
+            <button onClick={() => telechargerAttestation(a, db).catch(e => sMsg({ t: "e", m: e.message }))} className="bt" style={btn(K, "p")}><i className="ti ti-download" style={{ fontSize: 14 }} />{type === "reussite" ? (p.certificat ? "Certificat" : "Réussite") : "Suivi"} · PDF</button>
             <button onClick={() => partager(a)} className="bt" style={btn(K)}><i className="ti ti-share" style={{ fontSize: 14 }} />Lien</button></span>
           : !eligible ? null // pas de bouton grisé : l'attestation apparaît quand elle peut être délivrée
           : <button onClick={() => obtenir(p.id, type)} disabled={!!encours} className="bt" style={{ ...btn(K, "p"), opacity: encours ? 0.5 : 1 }}>
