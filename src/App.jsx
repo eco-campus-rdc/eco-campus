@@ -105,6 +105,10 @@ import Recouvrement from"./recouvrement/Recouvrement";
 import{MODULES_EDUF}from"./eduf/modules";
 import VerifAttestation from"./attest/VerifAttestation";
 import AdminAttestations from"./attest/AdminAttestations";
+import DefiSemaine from"./defi/DefiSemaine";
+import CarteDefi from"./defi/CarteDefi";
+import DefiPublic from"./defi/DefiPublic";
+import AdminDefis from"./defi/AdminDefis";
 import AdminTemps from"./temps/AdminTemps";
 import{demarrerSuivi,definirRubrique,definirModule}from"./temps/suivi";
 import LOGO from"./assets/logo.png";
@@ -340,7 +344,7 @@ function useUsers({fusionnes=false}={}){
 // activite/{uid} : dernière activité de chaque compte (signal toutes les 90 s quand l'onglet est visible)
 // connexions/{id} : une ligne par ouverture de session (une fois par onglet)
 const ENLIGNE_MS=4*60*1000;
-const VUE_LBL={home:"Accueil",form:"Mes formations",msg:"Messages",pres:"Présentations",jrn:"Monographie ZAO",cpt:"Guide des comptes",audio:"Écouter les cours",fisc:"Code des impôts",fin:"Finance d'entreprise",syc:"SYCEBNL",banq:"Comptabilité bancaire",recouv:"Recouvrement des créances",eduf:"Éducation financière",dtrav:"Droit du travail",paie:"La paie en RDC",ethique:"Éthique",fraude:"Fraude et corruption",mines:"Code minier",dcom:"Documents commerciaux",gest:"Administration des entreprises",angl:"Anglais · phrasal verbs",anglf:"Anglais pour la finance",ifrs:"IFRS",sysn1:"SYSCOHADA N1",filleuls:"Mes filleuls",tdb:"Tableau de bord",parcs:"Parcs et sites de la RDC",sugg:"Suggestions",apropos:"À propos",stages:"Stages",videos:"Vidéos",ef:"États financiers",psycho:"Tests psychotechniques",services:"Services",prog:"Progrès",res:"Résultats",mods:"Mes modules",vids:"Mes vidéos",docs:"Documents",corr:"Corrections",fmsg:"Messages",stats:"Statistiques",admin:"Administration",param:"Paramètres"};
+const VUE_LBL={home:"Accueil",defi:"Défi de la semaine",form:"Mes formations",msg:"Messages",pres:"Présentations",jrn:"Monographie ZAO",cpt:"Guide des comptes",audio:"Écouter les cours",fisc:"Code des impôts",fin:"Finance d'entreprise",syc:"SYCEBNL",banq:"Comptabilité bancaire",recouv:"Recouvrement des créances",eduf:"Éducation financière",dtrav:"Droit du travail",paie:"La paie en RDC",ethique:"Éthique",fraude:"Fraude et corruption",mines:"Code minier",dcom:"Documents commerciaux",gest:"Administration des entreprises",angl:"Anglais · phrasal verbs",anglf:"Anglais pour la finance",ifrs:"IFRS",sysn1:"SYSCOHADA N1",filleuls:"Mes filleuls",tdb:"Tableau de bord",parcs:"Parcs et sites de la RDC",sugg:"Suggestions",apropos:"À propos",stages:"Stages",videos:"Vidéos",ef:"États financiers",psycho:"Tests psychotechniques",services:"Services",prog:"Progrès",res:"Résultats",mods:"Mes modules",vids:"Mes vidéos",docs:"Documents",corr:"Corrections",fmsg:"Messages",stats:"Statistiques",admin:"Administration",param:"Paramètres"};
 const appareil=()=>{const ua=navigator.userAgent||"";const os=/Android/i.test(ua)?"Android":/iPhone|iPad|iPod/i.test(ua)?"iOS":/Windows/i.test(ua)?"Windows":/Mac OS/i.test(ua)?"Mac":/Linux/i.test(ua)?"Linux":"Autre";
   const nav=/Edg\//.test(ua)?"Edge":/OPR\//.test(ua)?"Opera":/SamsungBrowser/.test(ua)?"Samsung":/Chrome\//.test(ua)?"Chrome":/Firefox\//.test(ua)?"Firefox":/Safari\//.test(ua)?"Safari":"Navigateur";
   const app=(window.matchMedia&&window.matchMedia("(display-mode: standalone)").matches)||String(document.referrer).startsWith("android-app://")?"Application":"Site web";
@@ -1103,6 +1107,7 @@ function PrivacyModal({onClose}){
     {ico:"ti-shield-lock",title:"Utilisation des données",body:"Vos données sont utilisées exclusivement pour : gérer votre accès à la formation, suivre votre progression, vous envoyer votre code d'activation, et améliorer le contenu pédagogique."},
     {ico:"ti-history",title:"Journal de connexion",body:"Pour la sécurité de la plateforme et le suivi pédagogique, nous enregistrons la date et l'heure de vos connexions, le type d'appareil (téléphone ou ordinateur, système, navigateur ou application) et la rubrique consultée. Ces informations sont visibles uniquement par l'administrateur."},
     {ico:"ti-clock-hour-4",title:"Temps de formation",body:"Nous comptons le temps actif passé sur chaque parcours et chaque module (application ouverte et utilisée, ou cours audio en lecture), pour votre suivi et celui de l'administrateur. Vous voyez votre propre temps dans « Mes formations » ; celui des autres apprenants ne vous est jamais montré."},
+    {ico:"ti-flame",title:"Défi de la semaine",body:"Pour le défi, nous enregistrons vos réponses, votre score, votre temps et votre série. Le classement public n'affiche que votre prénom et l'initiale de votre nom ; vous pouvez vous en retirer à tout moment depuis la page du défi."},
     {ico:"ti-share",title:"Partage des données",body:"Vos données ne sont jamais vendues ni partagées avec des tiers à des fins commerciales. Elles sont stockées de manière sécurisée sur Firebase (Google Cloud), conforme au RGPD."},
     {ico:"ti-clock",title:"Durée de conservation",body:"Vos données sont conservées pendant la durée de votre abonnement et 12 mois après expiration. Vous pouvez demander la suppression de votre compte à tout moment."},
     {ico:"ti-adjustments",title:"Vos droits",body:"Vous disposez d'un droit d'accès, de rectification et de suppression de vos données. Pour toute demande : "+CONTACT_EMAIL},
@@ -3100,6 +3105,8 @@ function UA({uid,onOut}){
     {vue==="home"&&uData.abonnement==="demande"&&uData.activationCode&&!uData.codeValide&&<CodePret K={K} mob={mob} code={uData.activationCode} duree={DUR.find(d=>d.id===uData.dureeId)?.l} expiration={uData.dateExpiration?fD(uData.dateExpiration):null}
       onActiver={async()=>{const r=await activerCode(uid,uData.activationCode);if(r&&r.ok)window.location.reload();return r;}}/>}
     {vue==="home"&&<BandeauVerifMail K={K} mob={mob} v={verifMail}/>}
+    {vue==="home"&&<CarteDefi K={K} mob={mob} onOuvrir={()=>sV("defi")}/>}
+    {vue==="defi"&&<DefiSemaine K={K} mob={mob} uid={uid} nom={uData.nom} onLecon={(v,cle)=>{demanderOuverture(cle);sV(v);window.scrollTo({top:0});}}/>}
     {vue==="home"&&estObs&&<button onClick={()=>sV("tdb")} className="bt" style={{width:"100%",display:"flex",alignItems:"center",gap:12,textAlign:"left",background:"linear-gradient(135deg,#011B33,#1E4FA3)",color:"#fff",border:"none",borderRadius:16,padding:"14px 16px",marginBottom:14,cursor:"pointer",fontFamily:"'Outfit',sans-serif"}}>
       <i className="ti ti-chart-dots" style={{fontSize:26,flexShrink:0}}/><span style={{flex:1}}><span style={{display:"block",fontWeight:800,fontSize:15}}>Tableau de bord Éco-Campus</span><span style={{display:"block",fontSize:13,opacity:.85}}>Accès en lecture seule accordé par l'administration</span></span><i className="ti ti-chevron-right" style={{fontSize:20}}/></button>}
     {vue==="tdb"&&(estObs?<TableauLecture K={K} mob={mob}/>:<div style={{textAlign:"center",color:K.t3,padding:30}}>Votre compte n'a pas accès au tableau de bord.</div>)}
@@ -5122,6 +5129,7 @@ function AA({onOut}){
           {k:"au",ico:"shield-check",   label:"Audit",          col:"#011B33"},
           {k:"cx",ico:"plug-connected", label:"Connexions",     col:"#0D7A6B"},
           {k:"tps",ico:"clock-hour-4",  label:"Temps de formation",col:"#0E7490"},
+          {k:"defis",ico:"flame",       label:"Défi de la semaine",col:"#C2410C"},
           {k:"bloc",ico:"alert-triangle",label:"Apprenants qui bloquent",col:"#DC2626"},
           {k:"mails",ico:"mail",        label:"E-mails",        col:"#2563EB"},
           {k:"pl",ico:"calendar-check", label:"Présentiel",     col:"#0A2A5C"},
@@ -5687,6 +5695,7 @@ function AA({onOut}){
         </div>
       </div>
       {tab==="bloc"&&<Difficultes K={K} mob={mob} users={users} exclure={[ADM_EMAIL]}/>}
+      {tab==="defis"&&<AdminDefis K={K} mob={mob} db={db} users={users}/>}
       {tab==="tps"&&<AdminTemps K={K} mob={mob} db={db} users={users} libelles={VUE_LBL} modules={mods}/>}
       {tab==="mails"&&<><RelancesEmail K={K} mob={mob}/>
       <SuiviCourriels K={K} mob={mob}/></>}
@@ -5990,6 +5999,9 @@ export default function App(){
   const[showTP,sShowTP]=useState(false);
   const K=bK(tid);
   const[verif,sVerif]=useState(()=>{try{return new URLSearchParams(window.location.search).get("attestation");}catch{return null;}});
+  // Lien partagé du défi (?vue=defi) : page publique pour les visiteurs, page du défi pour les inscrits
+  const[defiPub,sDefiPub]=useState(()=>{try{return new URLSearchParams(window.location.search).get("vue")==="defi";}catch{return false;}});
+  const{mob:mobApp}=useW();
   function setT(id){sTid(id);try{localStorage.setItem("ap_theme",id);}catch{}}
   useEffect(()=>{
     resultatRedirection().then(()=>{if(lireSocial())sShowAuth(true);});
@@ -6023,7 +6035,8 @@ export default function App(){
     </button>}
     <InstallPrompt/>
     {loading&&<Spin/>}
-    {!loading&&!who&&!showAuth&&<LandingPage onLogin={()=>sShowAuth("l")} onInscrire={()=>sShowAuth("r")}/>}
+    {!loading&&!who&&!showAuth&&defiPub&&<DefiPublic K={K} mob={mobApp} logo={<Logo/>} onInscrire={()=>sShowAuth("r")} onConnexion={()=>sShowAuth("l")} onSite={()=>{try{window.history.replaceState(null,"",window.location.pathname);}catch{}sDefiPub(false);}}/>}
+    {!loading&&!who&&!showAuth&&!defiPub&&<LandingPage onLogin={()=>sShowAuth("l")} onInscrire={()=>sShowAuth("r")}/>}
     {!loading&&!who&&showAuth&&<Auth init={showAuth==="r"?"r":"l"} onL={(role,user)=>{const r=role==="__admin__"?{role:"admin",user}:role?.startsWith("__formateur__:")?{role:"formateur",uid:role.split(":")[1],user}:{role:"user",uid:user.uid,user};sW(r);sShowAuth(false);}}/>}
     {!loading&&who?.role==="admin"&&<ErrorBoundary><AA onOut={async()=>{await signOut(auth);sW(null);}}/></ErrorBoundary>}
     {!loading&&who?.role==="formateur"&&<ErrorBoundary><FA uid={who.uid} onOut={async()=>{await signOut(auth);sW(null);}}/></ErrorBoundary>}
