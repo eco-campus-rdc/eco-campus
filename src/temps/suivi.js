@@ -6,7 +6,7 @@
 // Envoi toutes les 2 minutes d'activité (et quand l'onglet est masqué), au plus 3 minutes par envoi (règle Firestore).
 // Le temps antérieur à la mise en ligne n'est pas connu.
 import { doc, increment, serverTimestamp, setDoc } from "firebase/firestore";
-import { EXAMENS } from "../attest/regles";
+import { tempsEffectifParcours, vuesParcours as vuesP } from "../attest/regles";
 
 export const PAS = 15;          // secondes entre deux relevés
 export const ENVOI = 120;       // secondes d'activité avant un envoi
@@ -19,8 +19,9 @@ export const cleChamp = s => String(s == null ? "" : s).replace(/[^A-Za-z0-9_-]/
 export const jourCle = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
 // Rubriques qui hébergent chaque parcours certifiant (SYSCOHADA N2 : monographie ZAO et Guide des comptes)
-export const vuesParcours = id => (id === "SYS-N2" ? ["jrn", "cpt"] : EXAMENS[id] ? [EXAMENS[id].vue] : []);
-export const tempsParcours = (t, id) => vuesParcours(id).reduce((n, v) => n + ((t && t.r && t.r[cleChamp(v)]) || 0), 0);
+// (définies dans src/attest/regles.js, partagées avec le serveur qui fige le temps effectif sur le certificat)
+export const vuesParcours = vuesP;
+export const tempsParcours = tempsEffectifParcours;
 
 // Temps des N derniers jours (aujourd'hui compris)
 export function tempsJours(t, n, maintenant = new Date()) {

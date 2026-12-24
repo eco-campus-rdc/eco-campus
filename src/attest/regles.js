@@ -308,6 +308,13 @@ function etatSyc(scores) {
 const mention = moy => (moy == null ? null : moy >= 95 ? "Excellent" : moy >= 90 ? "Très bien" : moy >= SEUIL_MOYENNE ? "Bien" : null);
 
 // Évaluation d'un parcours pour un apprenant ({ scores, progress })
+// ── Temps effectif (temps/{uid}, src/temps/suivi.js) : rubriques qui hébergent chaque parcours ──
+// SYSCOHADA N2 : monographie ZAO et Guide des comptes. Suivi du temps en service depuis le 24/12/2026.
+const DEBUT_SUIVI_TEMPS = "2026-12-24";
+const TEMPS_MIN_CERTIF = 30 * 60; // en dessous de 30 minutes, le temps effectif n'est pas imprimé
+const vuesParcours = id => (id === "SYS-N2" ? ["jrn", "cpt"] : EXAMENS[id] ? [EXAMENS[id].vue] : []);
+const tempsEffectifParcours = (t, id) => vuesParcours(id).reduce((n, v) => n + ((t && t.r && typeof t.r[v] === "number") ? t.r[v] : 0), 0);
+
 function evaluer(id, modules, user) {
   const scores = (user && user.scores) || {}, progress = (user && user.progress) || {};
   const elements = elementsParcours(id, modules).map(e => {
@@ -351,4 +358,4 @@ function numeroAttestation(alea = Math.random, annee = new Date().getFullYear())
 }
 const numeroValide = n => /^EC-\d{4}-[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{6}$/.test(String(n || ""));
 
-module.exports = { SEUIL_ELEMENT, SEUIL_MOYENNE, SIGNATAIRE, ORGANISME, FISC, FIN, SYC, BQ, cleBq, RC, cleRc, EF, cleEf, DT, cleDt, PA, clePa, ETH, cleEth, FC, cleFc, MIN, cleMin, IFRS, cleIfrs, DOC, cleDc, GES, cleAe, ANG, cleAng, APF, cleApf, SYS1, cleSys1, CLE_FINAL_SYC, COEF_FINAL_SYC, COEF_FINAL, EXAMENS, cleSyc, etatSyc, etatParcours, verrouCpt, PARCOURS, elementsBase, elementsParcours, evaluer, mention, numeroAttestation, numeroValide, modulesActifs };
+module.exports = { DEBUT_SUIVI_TEMPS, TEMPS_MIN_CERTIF, vuesParcours, tempsEffectifParcours, SEUIL_ELEMENT, SEUIL_MOYENNE, SIGNATAIRE, ORGANISME, FISC, FIN, SYC, BQ, cleBq, RC, cleRc, EF, cleEf, DT, cleDt, PA, clePa, ETH, cleEth, FC, cleFc, MIN, cleMin, IFRS, cleIfrs, DOC, cleDc, GES, cleAe, ANG, cleAng, APF, cleApf, SYS1, cleSys1, CLE_FINAL_SYC, COEF_FINAL_SYC, COEF_FINAL, EXAMENS, cleSyc, etatSyc, etatParcours, verrouCpt, PARCOURS, elementsBase, elementsParcours, evaluer, mention, numeroAttestation, numeroValide, modulesActifs };

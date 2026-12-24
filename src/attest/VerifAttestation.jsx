@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { doc, getDoc } from "firebase/firestore";
 import { numeroValide } from "./regles";
+import { texteTempsEffectif } from "./pdf";
 
 // ══════════════ VÉRIFICATION PUBLIQUE D'UNE ATTESTATION ══════════════
 // Ouverte par le QR code ou le lien imprimé : /?attestation=EC-AAAA-XXXXXX (sans connexion).
@@ -47,6 +48,7 @@ export default function VerifAttestation({ K, db, numero, logo, onFermer }) {
               {ligne("Parcours", a.parcoursTitre)}
               {a.type === "reussite" && ligne("Résultat", `Moyenne ${a.moyenne} %${a.mention ? ` — mention ${a.mention}` : ""}`)}
               {ligne("Volume horaire", `${a.heures} h (indicatif)`)}
+              {texteTempsEffectif(a) && ligne("Temps effectif", `${texteTempsEffectif(a)}, enregistré sur la plateforme`)}
               {ligne("Période", `du ${dateFr(a.debut)} au ${dateFr(a.fin)}`)}
               {ligne("Délivrée le", dateFr(a.date))}
               {ligne("Signataire", "La Direction pédagogique d'Éco-Campus RDC")}

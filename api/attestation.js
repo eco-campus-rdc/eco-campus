@@ -63,6 +63,10 @@ module.exports = async (req, res) => {
     return res.status(422).json({ ok: false, raison: `Réussite non atteinte : ${motifs.join(", ")}.`, aAmeliorer: ev.aAmeliorer, aFaire: ev.aFaire });
   }
 
+  // Temps effectif sur ce parcours au moment de la délivrance (figé sur l'attestation)
+  let tempsEffectif = null;
+  try { const t = await db.collection("temps").doc(jeton.uid).get(); if (t.exists) tempsEffectif = Math.round(R.tempsEffectifParcours(t.data(), parcours.id)); }
+  catch { tempsEffectif = null; }
   const maintenant = new Date().toISOString();
   const donnees = {
     uid: jeton.uid, nom, parcours: parcours.id, parcoursTitre: parcours.titre, type,
@@ -70,6 +74,7 @@ module.exports = async (req, res) => {
     elements: ev.elements.map(e => ({ titre: e.titre, pct: e.pct, evalue: e.evalue, coef: e.coef || 1 })),
     certificat: !!parcours.certificat,
     heures: ev.heures, debut: versIso(u.createdAt) || maintenant, fin: maintenant, date: maintenant,
+    tempsEffectif, tempsDepuis: R.DEBUT_SUIVI_TEMPS,
     seuils: { element: R.SEUIL_ELEMENT, moyenne: R.SEUIL_MOYENNE },
     signataire: R.SIGNATAIRE, organisme: R.ORGANISME, statut: "valide",
     creeLe: admin.firestore.FieldValue.serverTimestamp(),
