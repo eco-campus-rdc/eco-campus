@@ -143,6 +143,32 @@ function Engrenages({K,roues,sens}){
   </svg>;
 }
 
+// Raisonnement numérique : tableau de chiffres et histogramme
+const nb=v=>typeof v==="number"?String(v).replace(/\B(?=(\d{3})+(?!\d))/g," "):v;
+function Tableau({K,s}){
+  return <div style={{width:"100%",overflowX:"auto"}}>
+    {s.titre&&<div style={{fontSize:13,fontWeight:800,color:K.t1,textAlign:"center",marginBottom:8}}>{s.titre}</div>}
+    <table style={{borderCollapse:"collapse",margin:"0 auto",fontSize:13.5,color:K.t1,background:K.card,borderRadius:8}}>
+      <thead><tr>{s.cols.map((c,i)=><th key={i} scope="col" style={{padding:"7px 12px",borderBottom:`2px solid ${K.t1}`,textAlign:i?"right":"left",fontWeight:800,whiteSpace:"nowrap"}}>{c}</th>)}</tr></thead>
+      <tbody>{s.lignes.map((l,i)=><tr key={i} style={l[0]==="Total"?{background:K.c2}:undefined}>{l.map((v,j)=><td key={j} style={{padding:"6px 12px",borderBottom:`1px solid ${K.b1}`,textAlign:j?"right":"left",fontWeight:j&&l[0]!=="Total"?600:800,fontVariantNumeric:"tabular-nums",whiteSpace:"nowrap"}}>{nb(v)}</td>)}</tr>)}</tbody>
+    </table>
+  </div>;
+}
+function Barres({K,s}){
+  const n=s.items.length,W=340,H=200,bas=H-28,haut=26,max=Math.max(...s.items.map(x=>x[1])),pas=(W-16)/n,lb=pas*.58;
+  return <div style={{width:"100%"}}>
+    {s.titre&&<div style={{fontSize:13,fontWeight:800,color:K.t1,textAlign:"center",marginBottom:4}}>{s.titre}</div>}
+    <svg viewBox={`0 0 ${W} ${H}`} width="100%" style={{maxWidth:440,display:"block",margin:"0 auto"}} role="img" aria-label={`${s.titre||"histogramme"} : ${s.items.map(([l,v])=>`${l} ${v}`).join(", ")}`}>
+      <line x1={8} y1={bas} x2={W-8} y2={bas} stroke={K.t1} strokeWidth={1.5}/>
+      {s.items.map(([l,v],i)=>{const h=(bas-haut)*v/max,x=8+pas*i+(pas-lb)/2;return <g key={i}>
+        <rect x={x} y={bas-h} width={lb} height={h} rx={3} fill="#0F766E" opacity={.88}/>
+        <text x={x+lb/2} y={bas-h-6} textAnchor="middle" fontSize={13} fontWeight={800} fill={K.t1}>{nb(v)}</text>
+        <text x={x+lb/2} y={bas+16} textAnchor="middle" fontSize={n>4?10.5:11.5} fontWeight={600} fill={K.t2}>{l}</text>
+      </g>;})}
+    </svg>
+  </div>;
+}
+
 export default function Schema({K,s}){
   if(!s)return null;
   const rang={display:"flex",flexWrap:"wrap",gap:8,justifyContent:"center",alignItems:"center"};
@@ -156,6 +182,8 @@ export default function Schema({K,s}){
   else if(s.t==="roue")corps=<div style={rang}><Roue K={K} items={s.items}/></div>;
   else if(s.t==="triangles")corps=<div style={rang}>{s.items.map((t,i)=><Triangle key={i} K={K} t={t}/>)}</div>;
   else if(s.t==="pyramide")corps=<div style={rang}><Pyramide K={K} rangs={s.rangs}/></div>;
+  else if(s.t==="tableau")corps=<Tableau K={K} s={s}/>;
+  else if(s.t==="barres")corps=<Barres K={K} s={s}/>;
   else if(s.t==="engrenages")corps=<div style={rang}><Engrenages K={K} roues={s.roues} sens={s.sens}/></div>;
   return <div style={{background:K.c2,border:`1px solid ${K.b0}`,borderRadius:14,padding:"14px 10px",margin:"0 0 18px"}}>{corps}</div>;
 }

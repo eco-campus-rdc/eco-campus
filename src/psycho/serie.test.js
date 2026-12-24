@@ -57,9 +57,9 @@ describe("Séries équilibrées par matière", () => {
   const cats = ["suites", "fig", "dominos", "calc", "intel", "fr", "ang", "att", "meca", "num", "mat", "logv"];
   const pool = cats.flatMap(c => Array.from({ length: 4 }, (_, i) => ({ id: `${c}${i}`, cat: c, opts: ["a", "b", "c", "d"], a: 0 })));
   const gen = alea => c => genererQuestion(c, "moyen", { alea });
-  const GEN = ["suites", "calc", "dominos", "num", "meca"];
+  const GEN = ["suites", "calc", "dominos", "num", "meca", "rnum"];
 
-  test("chaque matière est représentée dès 9 questions ; pas de doublon", () => {
+  test("chaque matière est représentée dès 10 questions ; pas de doublon", () => {
     for (let s = 1; s < 40; s++) {
       const alea = graine(s), serie = tirerSerieEquilibree(pool, 10, [], { generer: gen(alea), catsGenerees: GEN, alea });
       expect(serie).toHaveLength(10);
@@ -70,7 +70,7 @@ describe("Séries équilibrées par matière", () => {
   });
   test("quotas : total respecté, au moins un par matière", () => {
     const m = MATIERES.map((x, i) => ({ id: x.id, poids: i + 1 }));
-    [9, 10, 12, 15, 20].forEach(n => { const q = quotas(m, n, graine(n)); expect(Object.values(q).reduce((a, b) => a + b, 0)).toBe(n); Object.values(q).forEach(v => expect(v).toBeGreaterThanOrEqual(1)); });
+    [10, 12, 15, 20].forEach(n => { const q = quotas(m, n, graine(n)); expect(Object.values(q).reduce((a, b) => a + b, 0)).toBe(n); Object.values(q).forEach(v => expect(v).toBeGreaterThanOrEqual(1)); });
     const q5 = quotas(m, 5, graine(2)); expect(Object.values(q5).reduce((a, b) => a + b, 0)).toBe(5);
   });
   test("questions déjà vues évitées ; banque épuisée → questions générées", () => {

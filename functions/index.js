@@ -11,6 +11,7 @@ const ROUTES = {
   doublon: () => require("./api/doublon"),
   filleuls: () => require("./api/filleuls"),
   formateur: () => require("./api/formateur"),
+  psycho: () => require("./api/psycho"),
   push: () => require("./api/push"),
   tableau: () => require("./api/tableau"),
   verifmail: () => require("./api/verifmail"),

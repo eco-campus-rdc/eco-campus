@@ -3,7 +3,7 @@ import{resumePsycho,csvPsycho,dateHeure,duree,SEUIL_PSY}from"./psycho";
 
 // ══════════════════ ADMIN › PILOTAGE › TESTS PSYCHOTECHNIQUES ══════════════════
 // Qui a passé les tests, avec quels résultats ; statistiques par type de test et par niveau ; export CSV.
-const COL_FAMILLE={"Test mixte":"#1E4FA3","Suites et schémas":"#7C3AED","Puzzle de la carte":"#15803D","Où se trouve ?":"#C2410C"};
+const COL_FAMILLE={"Mode concours":"#0F766E","Test mixte":"#1E4FA3","Suites et schémas":"#7C3AED","Puzzle de la carte":"#15803D","Où se trouve ?":"#C2410C"};
 
 export default function Psychotechnique({K,mob,scores,exclus=[]}){
   const R=useMemo(()=>resumePsycho(scores,{exclus}),[scores,exclus]);
