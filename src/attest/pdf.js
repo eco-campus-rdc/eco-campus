@@ -3,6 +3,8 @@
 // jsPDF et le générateur de QR code sont chargés à la demande (cdnjs) ; sans QR code, le lien reste imprimé.
 import { doc, getDoc } from "firebase/firestore";
 import { SITE_LABEL } from "../site";
+import { TEMPS_MIN_CERTIF } from "./regles";
+import { duree } from "../temps/suivi";
 
 const charger = (src, test) => new Promise((ok, ko) => {
   if (test()) return ok(test());
@@ -33,6 +35,14 @@ export async function chargerSignature(db) {
   if (!db) return null;
   try { const s = await getDoc(doc(db, "config", "signature")); const im = s.exists() && s.data().image; return typeof im === "string" && im.startsWith("data:image/png;base64,") ? im : null; }
   catch (e) { return null; }
+}
+
+// Temps effectif figé à la délivrance (api/attestation.js) : imprimé à partir de 30 minutes ;
+// « depuis le 24/12/2026 » si l'apprenant était inscrit avant la mise en service du suivi du temps.
+export function texteTempsEffectif(a) {
+  if (!a || typeof a.tempsEffectif !== "number" || a.tempsEffectif < TEMPS_MIN_CERTIF) return null;
+  const depuis = a.tempsDepuis && a.debut && String(a.debut).slice(0, 10) < a.tempsDepuis ? ` (depuis le ${dateFr(a.tempsDepuis)})` : "";
+  return `${duree(a.tempsEffectif)}${depuis}`;
 }
 
 export const lienVerification = numero => `${window.location.origin}/?attestation=${encodeURIComponent(numero)}`;
@@ -125,7 +135,8 @@ export async function telechargerAttestation(a, db) {
     if (t2) { d.setFont("helvetica", "bold"); d.setTextColor(...OR_FONCE); d.text(t2, x0 + w1, 104); }
   } else if (a.moyenne != null) d.text(`Score moyen obtenu : ${a.moyenne} %`, C, 104, { align: "center" });
   d.setFont("helvetica", "normal"); d.setFontSize(9.5); d.setTextColor(100, 100, 100);
-  d.text(`Volume horaire indicatif : ${a.heures} h  ·  Période : du ${dateFr(a.debut)} au ${dateFr(a.fin)}`, C, 110.5, { align: "center" });
+  const te = texteTempsEffectif(a);
+  d.text(`Volume horaire indicatif : ${a.heures} h${te ? `  ·  Temps effectif : ${te}` : ""}  ·  Période : du ${dateFr(a.debut)} au ${dateFr(a.fin)}`, C, 110.5, { align: "center", maxWidth: 255 });
 
   // Éléments du parcours (deux colonnes au-delà de 6)
   const E = a.elements || [], deux = E.length > 6, lignes = deux ? Math.ceil(E.length / 2) : E.length;
@@ -181,7 +192,7 @@ function releve(d, a, { certificat, reussite, lien, qrcode, logo, nom, signature
   d.setFont("helvetica", "normal"); d.setTextColor(40, 40, 40); d.text(a.parcoursTitre || "", 22, 58.5, { maxWidth: 170 });
   d.setFontSize(9.5); d.setTextColor(90, 90, 90);
   d.text(`Période : du ${dateFr(a.debut)} au ${dateFr(a.fin)}`, 275, 53, { align: "right" });
-  d.text(`Volume horaire indicatif : ${a.heures} h`, 275, 58.5, { align: "right" });
+  d.text(`Volume horaire indicatif : ${a.heures} h${texteTempsEffectif(a) ? `  ·  Temps effectif : ${texteTempsEffectif(a)}` : ""}`, 275, 58.5, { align: "right" });
 
   // Tableau
   const x = [22, 34, 196, 216, 240, 275], y0 = 64, h = Math.min(8, 96 / Math.max(E.length, 1));
