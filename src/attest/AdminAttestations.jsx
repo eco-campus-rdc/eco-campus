@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
-import { collection, doc, onSnapshot, updateDoc } from "firebase/firestore";
+import { collection, deleteDoc, doc, onSnapshot, setDoc, updateDoc } from "firebase/firestore";
 import { PARCOURS } from "./regles";
-import { lienVerification, telechargerAttestation } from "./pdf";
+import { SIGNATURE_MAX, lienVerification, telechargerAttestation } from "./pdf";
 
 // ══════════════ ADMIN : ATTESTATIONS DÉLIVRÉES ══════════════
 // Liste, recherche, téléchargement du PDF, révocation et rétablissement (seuls statut, revoqueLe et motif changent).
@@ -24,6 +24,26 @@ export default function AdminAttestations({ K, mob, db }) {
   }, [liste, q, filtre]);
   const nb = type => (liste || []).filter(a => a.type === type && a.statut === "valide").length;
 
+  // Signature de la Direction (config/signature) : PNG à fond transparent, apposé sur les certificats et relevés
+  const [signature, sSignature] = useState(undefined), [sigMsg, sSigMsg] = useState("");
+  useEffect(() => onSnapshot(doc(db, "config", "signature"), s => sSignature(s.exists() ? s.data() : null), () => sSignature(null)), [db]);
+  const importerSignature = e => {
+    const f = e.target.files && e.target.files[0]; e.target.value = "";
+    if (!f) return;
+    if (f.type !== "image/png") return sSigMsg("Choisissez une image PNG à fond transparent.");
+    if (f.size > SIGNATURE_MAX) return sSigMsg("Image trop lourde (400 Ko au maximum).");
+    const r = new FileReader();
+    r.onload = async () => {
+      try { await setDoc(doc(db, "config", "signature"), { image: r.result, maj: new Date().toISOString() }); sSigMsg("Signature enregistrée : elle figure sur les prochains PDF téléchargés."); }
+      catch (err) { sSigMsg(err.message); }
+    };
+    r.readAsDataURL(f);
+  };
+  const retirerSignature = async () => {
+    if (!window.confirm("Retirer la signature des certificats ?")) return;
+    try { await deleteDoc(doc(db, "config", "signature")); sSigMsg("Signature retirée."); } catch (err) { sSigMsg(err.message); }
+  };
+
   const revoquer = async a => {
     const motif = window.prompt(`Révoquer l'attestation ${a.numero} de ${a.nom} ?\nMotif (affiché uniquement aux administrateurs) :`, "");
     if (motif == null) return;
@@ -41,6 +61,21 @@ export default function AdminAttestations({ K, mob, db }) {
   return <div style={{ animation: "fadeIn .35s ease" }}>
     <div style={{ fontFamily: "'Fraunces',serif", fontWeight: 700, fontSize: 21, color: K.t1, display: "flex", alignItems: "center", gap: 7, marginBottom: 4 }}><i className="ti ti-certificate" style={{ color: K.em }} />Attestations</div>
     <div style={{ fontSize: 13, color: K.t3, marginBottom: 12 }}>{liste ? `${nb("reussite")} de réussite · ${nb("suivi")} de suivi en vigueur` : "Chargement…"}</div>
+    <div style={{ background: K.card, border: `1px solid ${K.b0}`, borderRadius: 12, padding: "11px 13px", marginBottom: 12, display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap" }}>
+      <div style={{ width: 150, height: 74, borderRadius: 9, background: "#FBF8F0", border: `1px solid ${K.b1}`, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+        {signature && signature.image ? <img src={signature.image} alt="Signature de la Direction" style={{ maxWidth: 136, maxHeight: 64 }} /> : <span style={{ fontSize: 12, color: "#8A8A8A" }}>{signature === undefined ? "…" : "Aucune signature"}</span>}
+      </div>
+      <div style={{ flex: 1, minWidth: 180 }}>
+        <div style={{ fontWeight: 800, fontSize: 14, color: K.t1 }}>Signature de la Direction</div>
+        <div style={{ fontSize: 12.5, color: K.t3, marginTop: 2, lineHeight: 1.45 }}>Apposée au-dessus de « Pour Éco-Campus RDC » sur les certificats et relevés de notes. Image PNG à fond transparent, 400 Ko au maximum. Conservée dans la base, hors du site public.</div>
+        {sigMsg && <div style={{ fontSize: 12.5, color: K.t2, marginTop: 4 }}>{sigMsg}</div>}
+      </div>
+      <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+        <label className="bt" style={petit(K.em, true)}><i className="ti ti-signature" style={{ fontSize: 14 }} />{signature && signature.image ? "Remplacer" : "Importer"}
+          <input type="file" accept="image/png" onChange={importerSignature} style={{ display: "none" }} /></label>
+        {signature && signature.image && <button onClick={retirerSignature} className="bt" style={petit(K.er)}><i className="ti ti-trash" style={{ fontSize: 14 }} />Retirer</button>}
+      </div>
+    </div>
     {err && <div style={{ background: K.erBg, border: `1px solid ${K.erBd}`, color: K.er, borderRadius: 10, padding: "9px 12px", fontSize: 13, marginBottom: 10 }}>{err}</div>}
     <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 12 }}>
       <input value={q} onChange={e => sQ(e.target.value)} placeholder="Nom ou numéro EC-…" style={{ flex: 1, minWidth: 180, padding: "9px 12px", borderRadius: 10, border: `1px solid ${K.b1}`, background: K.card, color: K.t1, fontSize: 14, fontFamily: "'Outfit',sans-serif" }} />
@@ -61,7 +96,7 @@ export default function AdminAttestations({ K, mob, db }) {
             {!ok && <div style={{ fontSize: 12, color: K.er, marginTop: 2 }}>Révoquée le {dateFr(a.revoqueLe)}{a.motif ? ` — ${a.motif}` : ""}</div>}
           </div>
           <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-            <button onClick={() => telechargerAttestation(a).catch(e => sErr(e.message))} className="bt" style={petit(K.t2)}><i className="ti ti-download" style={{ fontSize: 14 }} />PDF</button>
+            <button onClick={() => telechargerAttestation(a, db).catch(e => sErr(e.message))} className="bt" style={petit(K.t2)}><i className="ti ti-download" style={{ fontSize: 14 }} />PDF</button>
             <a href={lienVerification(a.numero)} target="_blank" rel="noreferrer" className="bt" style={{ ...petit(K.t2), textDecoration: "none" }}><i className="ti ti-external-link" style={{ fontSize: 14 }} />Vérifier</a>
             {ok ? <button onClick={() => revoquer(a)} className="bt" style={petit(K.er)}><i className="ti ti-ban" style={{ fontSize: 14 }} />Révoquer</button>
               : <button onClick={() => retablir(a)} className="bt" style={petit(K.em, true)}><i className="ti ti-restore" style={{ fontSize: 14 }} />Rétablir</button>}
