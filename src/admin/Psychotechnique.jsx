@@ -52,6 +52,18 @@ export default function Psychotechnique({K,mob,scores,exclus=[]}){
       </div>
     </div>
 
+    {/* Par matière (détail enregistré depuis la mise en ligne du bilan par matière) */}
+    {R.parMatiere.length>0&&<div style={carte}>
+      <div style={{fontWeight:800,fontSize:15,color:K.t1,marginBottom:3}}>Réussite par matière</div>
+      <div style={{fontSize:12.5,color:K.t3,marginBottom:10}}>Toutes les questions des tests mixtes et « Suites et schémas », de la matière la moins réussie à la mieux réussie.</div>
+      <div style={{display:"grid",gridTemplateColumns:mob?"1fr":"1fr 1fr",gap:"8px 18px"}}>
+        {R.parMatiere.map(m=><div key={m.id}>
+          <div style={{display:"flex",justifyContent:"space-between",gap:8,fontSize:13,color:K.t1,marginBottom:3}}><span>{m.label}</span><span><b style={{color:couleur(m.pct)}}>{m.pct} %</b> <span style={{color:K.t3,fontSize:12}}>({m.bonnes}/{m.total})</span></span></div>
+          <div style={{height:6,background:K.b0,borderRadius:99,overflow:"hidden"}}><div style={{height:"100%",width:`${Math.max(m.pct,2)}%`,background:couleur(m.pct),borderRadius:99}}/></div>
+        </div>)}
+      </div>
+    </div>}
+
     {/* Par personne */}
     <div style={carte}>
       <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:8,flexWrap:"wrap",marginBottom:10}}>

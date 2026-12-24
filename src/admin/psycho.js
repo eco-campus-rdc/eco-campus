@@ -2,6 +2,8 @@
 // Résultats enregistrés dans psychoScores (un document par test passé) :
 // { uid, nom, mail, niveau, niveauLabel, score, total, pct, erreurs?, dureeUtilisee, ts }
 // niveau : « <niveau> » (test mixte), « schemas-<niveau> », « carte-<niveau> » (puzzle), « ou-<niveau> » (Où se trouve ?)
+import { MATIERES } from "../psycho/serie";
+
 export const SEUIL_PSY = 70; // un test est « réussi » à partir de 70 %
 const JOUR = 86400000;
 
@@ -58,9 +60,16 @@ export function resumePsycho(scores, { exclus = [], maintenant = Date.now() } = 
     reussite: Math.round(g.pcts.filter(p => p >= SEUIL_PSY).length / g.pcts.length * 100),
   })).sort((a, b) => ORDRE.indexOf(a.famille) - ORDRE.indexOf(b.famille) || b.n - a.n);
 
+  // Réussite par matière (tests mixtes et schémas enregistrés avec le détail « parMatiere »)
+  const parMatiere = MATIERES.map(m => {
+    let bonnes = 0, total = 0, tests = 0;
+    L.forEach(s => { const v = s.parMatiere && s.parMatiere[m.id]; if (v && v[1]) { bonnes += v[0]; total += v[1]; tests++; } });
+    return { id: m.id, label: m.label, bonnes, total, tests, pct: total ? Math.round(bonnes / total * 100) : null };
+  }).filter(m => m.total > 0).sort((a, b) => a.pct - b.pct);
+
   const depuis = j => L.filter(s => s.t != null && s.t >= maintenant - j * JOUR);
   return {
-    total: L.length, personnes, parTest, moyenne: moy(L.map(s => s.pct)),
+    total: L.length, personnes, parTest, parMatiere, moyenne: moy(L.map(s => s.pct)),
     reussite: L.length ? Math.round(L.filter(s => s.pct >= SEUIL_PSY).length / L.length * 100) : null,
     j7: { tests: depuis(7).length, personnes: new Set(depuis(7).map(s => s.uid)).size },
     j30: { tests: depuis(30).length, personnes: new Set(depuis(30).map(s => s.uid)).size },

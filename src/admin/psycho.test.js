@@ -44,3 +44,12 @@ test("l'écran s'affiche avec et sans résultats", () => {
   expect(html).toContain("Awa");
   expect(renderToStaticMarkup(React.createElement(Psychotechnique, { K, mob: false, scores: [] }))).toContain("Aucun test passé");
 });
+
+test("réussite par matière, de la moins réussie à la mieux réussie", () => {
+  const R = resumePsycho([
+    { uid: "a", pct: 50, niveau: "facile", parMatiere: { calcul: [1, 2], francais: [2, 2] } },
+    { uid: "b", pct: 70, niveau: "moyen", parMatiere: { calcul: [0, 2] } },
+    { uid: "c", pct: 80, niveau: "carte-facile" },
+  ]);
+  expect(R.parMatiere.map(m => [m.id, m.bonnes, m.total, m.pct, m.tests])).toEqual([["calcul", 1, 4, 25, 2], ["francais", 2, 2, 100, 1]]);
+});
