@@ -11,7 +11,8 @@ async function pousser(admin, notifId, n, base) {
   else if (n.dest !== "all") q = q.where("uid", "==", n.dest);
   const jetons = (await q.get()).docs.map(d => d.id).filter(j => j);
   if (!jetons.length) return { envoyes: 0, invalides: 0 };
-  const lien = n.vue ? `${base}/?vue=${encodeURIComponent(n.vue)}` : `${base}/`;
+  // Défi de la semaine : « via=push » compte les ouvertures depuis la notification (api/defi.js, action « ouverture »)
+  const lien = n.vue ? `${base}/?vue=${encodeURIComponent(n.vue)}${n.vue === "defi" ? "&via=push" : ""}` : `${base}/`;
   const corps = String(n.texte || "").slice(0, 180);
   let envoyes = 0; const invalides = [];
   for (let i = 0; i < jetons.length; i += 500) {

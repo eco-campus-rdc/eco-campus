@@ -343,6 +343,10 @@ service cloud.firestore {
         allow read: if estAdmin() || (connecte() && request.auth.uid == uid);
         allow write: if false;
       }
+      match /vus/{uid} {
+        allow read: if estAdmin();
+        allow write: if false;
+      }
     }
     match /defisMois/{mois} {
       allow read: if true;

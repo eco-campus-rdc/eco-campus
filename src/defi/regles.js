@@ -129,6 +129,21 @@ function badgesGagnes({ serie = 0, score = 0, participations = 0 } = {}) {
   return b;
 }
 
+// ── Statistiques ──
+// Entonnoir de la page publique (visiteurs) et provenance des ouvertures de la page du défi (inscrits)
+const EVENEMENTS = ["visite", "essai", "clic_inscription"];
+const SOURCES = ["accueil", "menu", "notification", "banniere", "lien"];
+// Jour (AAAA-MM-JJ) à Kinshasa, comme les clés de temps/{uid}.j
+const jourKinshasa = (d = new Date()) => new Date(new Date(d).getTime() + DECALAGE).toISOString().slice(0, 10);
+// Jours sans activité avant le défi : dernier jour de temps de formation avant aujourd'hui (null si aucun)
+function joursInactif(temps, maintenant = new Date()) {
+  const auj = jourKinshasa(maintenant);
+  const jours = Object.keys((temps && temps.j) || {}).filter(k => k < auj && temps.j[k] > 0).sort();
+  if (!jours.length) return null;
+  return Math.round((Date.parse(auj) - Date.parse(jours[jours.length - 1])) / 86400000);
+}
+const INACTIF = 14; // « revenu grâce au défi » : au moins 14 jours sans activité avant de jouer
+
 const fmtDuree = s => (s >= 60 ? `${Math.floor(s / 60)} min ${String(s % 60).padStart(2, "0")} s` : `${s} s`);
 
 module.exports = {
@@ -136,4 +151,5 @@ module.exports = {
   semaineDe, debutSemaine, finSemaine, semaineValide, decalerSemaine, moisDe, themeParDefaut,
   aleatoire, preparer, tirer, exemples, sansReponse, noter, chrono, cleSemaine, cleMois,
   nouvelleSerie, serieEnCours, nomPublic, badgesGagnes, fmtDuree,
+  EVENEMENTS, SOURCES, INACTIF, jourKinshasa, joursInactif,
 };
