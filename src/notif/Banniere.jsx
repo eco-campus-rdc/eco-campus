@@ -2,6 +2,7 @@ import React,{useState,useEffect,useRef}from"react";
 import{doc,onSnapshot,setDoc}from"firebase/firestore";
 import{TYPES_MKT,CIBLES,INTERVALLES,MKT_DEFAUT,BANQUE,rotation,intervalleMs,useBanniere,mktDesactive,setMktDesactive}from"./marketing";
 import{VUES}from"./AdminNotif";
+import{noterSource}from"../defi/api";
 import{PLAY_STORE,parlePrix}from"../acces/plateforme";
 
 const CSS_PUB=`@keyframes pubIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
@@ -25,7 +26,7 @@ export default function Banniere({K,mob,db,uid,user,onGo}){
   },[i,n,pas,pause,cache]);
   if(!n)return null;
   const m=L[idx],ty=TYPES_MKT[m.type]||TYPES_MKT.astuce;
-  const aller=()=>{if(m.vue&&onGo)onGo(m.vue);};
+  const aller=()=>{if(m.vue==="defi")noterSource("banniere");if(m.vue&&onGo)onGo(m.vue);};
   return <div onPointerEnter={()=>sPause(true)} onPointerLeave={()=>sPause(false)} onTouchStart={()=>sPause(true)} onTouchEnd={()=>setTimeout(()=>sPause(false),4000)}
     role="region" aria-roledescription="carrousel" aria-label="Annonces Éco-Campus"
     style={{position:"relative",overflow:"hidden",borderRadius:18,marginBottom:16,background:`linear-gradient(120deg,${ty.col},${ty.col}CC 55%,${K.emD||"#0A2A5C"})`,color:"#fff",boxShadow:`0 10px 28px ${ty.col}33`,transition:"background .8s ease"}}>

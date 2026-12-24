@@ -3,7 +3,8 @@
 // d'avoir rendu sa copie, et ne peut écrire ni son score ni sa série (règles Firestore : écriture serveur seulement).
 // GET  /api/defi                                  → défi de la semaine (thème, fin, participants, classements, 2 questions d'essai)
 // POST /api/defi { action }  (Authorization: Bearer <jeton d'identité Firebase>)
-//      etat | commencer | terminer { reponses } | partage | masquer { masque } | apercu { semaine } (administrateur)
+//      etat | commencer | terminer { reponses } | partage | masquer { masque } | ouverture { source } | apercu { semaine } (administrateur)
+// POST /api/defi { action: "evenement", type }    (sans compte) → entonnoir de la page publique : visite, essai, clic_inscription
 // Firestore : defis/{semaine} (public : thème figé, compteurs, top 10), defis/{semaine}/participants/{uid},
 // defisMois/{mois} (public : top 10 du mois) et /joueurs/{uid}, defiJoueurs/{uid} (série, badges), defisConfig/{semaine} (admin).
 const { admin, init, configure } = require("./_admin");
@@ -99,6 +100,15 @@ module.exports = async (req, res) => {
     } catch { return res.status(500).json({ ok: false, raison: "Défi indisponible, réessayez." }); }
   }
 
+  // Page publique : compteurs de l'entonnoir (un par navigateur et par semaine, filtré côté navigateur)
+  if ((req.body || {}).action === "evenement") {
+    const type = String(req.body.type || "");
+    if (!D.EVENEMENTS.includes(type)) return res.status(400).json({ ok: false });
+    try { await db.collection("defis").doc(semaine).set({ entonnoir: { [type]: admin.firestore.FieldValue.increment(1) } }, { merge: true }); }
+    catch { return res.status(500).json({ ok: false }); }
+    return res.status(200).json({ ok: true });
+  }
+
   let jeton;
   try { jeton = await admin.auth().verifyIdToken(String(req.headers.authorization || "").replace(/^Bearer\s+/i, "")); }
   catch { return res.status(401).json({ ok: false, raison: "Session expirée : reconnectez-vous." }); }
@@ -114,7 +124,7 @@ module.exports = async (req, res) => {
       return res.status(200).json({ ok: true, semaine: s, fige: x.fige, theme: { id: x.t.id, titre: x.t.titre }, themeDefaut: D.themeParDefaut(s), exclus: x.cfg.exclus || [],
         questions: x.questions.map(q => ({ id: q.id, q: q.q, r: q.r, b: q.b, mt: q.mt })),
         themes: Object.values(BANQUE.themes).map(t => ({ id: t.id, titre: t.titre, n: t.questions.length })),
-        stats: { participants: x.doc.participants || 0, commences: x.doc.commences || 0, sommeScores: x.doc.sommeScores || 0, parfaits: x.doc.parfaits || 0, partages: x.doc.partages || 0, top: x.doc.top || [] } });
+        stats: { participants: x.doc.participants || 0, commences: x.doc.commences || 0, sommeScores: x.doc.sommeScores || 0, parfaits: x.doc.parfaits || 0, partages: x.doc.partages || 0, top: x.doc.top || [], entonnoir: x.doc.entonnoir || {}, ouvertures: x.doc.ouvertures || {} } });
     }
 
     const refDefi = db.collection("defis").doc(semaine), refPart = refDefi.collection("participants").doc(uid);
@@ -126,12 +136,15 @@ module.exports = async (req, res) => {
       const u = estAdmin ? { nom: "Administration" } : (await db.collection("users").doc(uid).get()).data();
       if (!u) return res.status(404).json({ ok: false, raison: "Profil introuvable." });
       const jr = (await refJoueur.get()).data() || {};
+      // Inactivité avant ce défi (temps de formation) : mesure des apprenants « revenus grâce au défi »
+      let inactif = null;
+      try { inactif = D.joursInactif((await db.collection("temps").doc(uid).get()).data()); } catch { inactif = null; }
       await db.runTransaction(async tx => {
         const [d, p] = await Promise.all([tx.get(refDefi), tx.get(refPart)]);
         if (p.exists) return;
         const fige = d.exists && d.data().ids ? {} : { theme: x.t.id, ids: x.questions.map(q => q.id), figeLe: admin.firestore.FieldValue.serverTimestamp() };
         tx.set(refDefi, { ...fige, commences: admin.firestore.FieldValue.increment(1) }, { merge: true });
-        tx.set(refPart, { debut: Date.now(), nom: D.nomPublic(u.nom), termine: false, masque: estAdmin || !!jr.masque });
+        tx.set(refPart, { debut: Date.now(), nom: D.nomPublic(u.nom), termine: false, masque: estAdmin || !!jr.masque, inactif });
       });
       x = await defiDe(db, semaine);
     }
@@ -168,6 +181,19 @@ module.exports = async (req, res) => {
           await refJoueur.set({ badges: admin.firestore.FieldValue.arrayUnion("top10") }, { merge: true });
         await cloturerMois(db, moisPrecedent(mois));
       }
+    }
+
+    // Ouverture de la page du défi : provenance comptée une fois par apprenant et par semaine
+    if (action === "ouverture" && D.SOURCES.includes(corps.source) && !estAdmin) {
+      const refVu = refDefi.collection("vus").doc(uid);
+      await db.runTransaction(async tx => {
+        const v = await tx.get(refVu), deja = v.exists ? v.data().sources || {} : {};
+        if (deja[corps.source]) return;
+        const inc = admin.firestore.FieldValue.increment(1);
+        tx.set(refVu, { sources: { ...deja, [corps.source]: true } }, { merge: true });
+        tx.set(refDefi, { ouvertures: { [corps.source]: inc, ...(v.exists ? {} : { uniques: inc }) } }, { merge: true });
+      });
+      return res.status(200).json({ ok: true });
     }
 
     if (action === "partage") {

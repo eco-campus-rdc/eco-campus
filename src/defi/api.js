@@ -39,3 +39,29 @@ export const tempsRestant = fin => {
   return j >= 1 ? `${j} j ${h % 24} h` : h >= 1 ? `${h} h ${Math.floor(ms / 60000) % 60} min` : `${Math.max(1, Math.floor(ms / 60000))} min`;
 };
 export const mmss = ms => { const s = Math.ceil(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
+
+// ── Statistiques ──
+// Entonnoir de la page publique : chaque étape comptée une fois par navigateur et par semaine
+export function evenementDefi(semaine, type) {
+  const cle = `ec-defi-ev-${semaine}-${type}`;
+  try { if (localStorage.getItem(cle)) return; localStorage.setItem(cle, "1"); } catch { /* stockage indisponible */ }
+  fetch("/api/defi", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "evenement", type }) }).catch(() => {});
+}
+// Provenance de l'ouverture de la page du défi : notée au clic (carte d'accueil, notification, bannière),
+// sinon déduite de l'adresse d'arrivée (lien partagé, notification sur téléphone), sinon le menu
+const CLE_SOURCE = "ec-defi-source";
+export const noterSource = s => { try { sessionStorage.setItem(CLE_SOURCE, s); } catch { /* */ } };
+let adresseLue = false;
+export function sourceOuverture() {
+  let s = null;
+  try { s = sessionStorage.getItem(CLE_SOURCE); sessionStorage.removeItem(CLE_SOURCE); } catch { /* */ }
+  if (s) return s;
+  if (!adresseLue) {
+    adresseLue = true;
+    try {
+      const p = new URLSearchParams(window.location.search);
+      if (p.get("vue") === "defi") return p.get("via") === "push" ? "notification" : p.get("src") ? "lien" : "menu";
+    } catch { /* */ }
+  }
+  return "menu";
+}

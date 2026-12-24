@@ -1,6 +1,7 @@
 import React,{useState,useEffect,useRef}from"react";
 import{createPortal}from"react-dom";
 import{TYPES,useNotifications,useNotifEtat,estLue,marquerLue,toutMarquerLu,rappelsLocaux,annoncesApp,depuis}from"./notif";
+import{noterSource}from"../defi/api";
 
 // Cloche de notifications : badge des non-lues, panneau (liste, tout marquer lu), ouverture de la vue liée.
 // Les réglages (push, copie e-mail) sont dans Paramètres ; l'effacement est réservé à l'administrateur.
@@ -14,7 +15,7 @@ export default function Cloche({K,db,uid,role,user,mob,onGo,taille=30}){
   const tout=[...rappelsLocaux(user),...liste];
   const nonLues=tout.filter(n=>!n.local&&!estLue(n,etat)).length+tout.filter(n=>n.local).length;
   useEffect(()=>{if(!open)return;const f=e=>{if(!ref.current?.contains(e.target)&&!refP.current?.contains(e.target))sOpen(false);};document.addEventListener("mousedown",f);return()=>document.removeEventListener("mousedown",f);},[open]);
-  const ouvrir=n=>{if(!n.local&&!estLue(n,etat))marquerLue(db,uid,etat,n.id);sOpen(false);if(n.vue&&onGo)onGo(n.vue);};
+  const ouvrir=n=>{if(n.vue==="defi")noterSource("notification");if(!n.local&&!estLue(n,etat))marquerLue(db,uid,etat,n.id);sOpen(false);if(n.vue&&onGo)onGo(n.vue);};
   const panneau={background:K.card,border:`1px solid ${K.b0}`,boxShadow:"0 18px 48px rgba(0,12,30,.22)",borderRadius:mob?"18px 18px 0 0":16,overflow:"hidden",display:"flex",flexDirection:"column",
     ...(mob?{position:"fixed",left:0,right:0,bottom:0,maxHeight:"78vh",zIndex:1001}:{position:"absolute",right:0,top:taille+10,width:380,maxHeight:520,zIndex:1001})};
   return <div ref={ref} style={{position:"relative"}}>

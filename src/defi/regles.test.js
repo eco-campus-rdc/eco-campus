@@ -40,3 +40,11 @@ test("série, badges et nom public", () => {
   expect(R.nomPublic("Jolie")).toBe("Jolie");
   expect(R.nomPublic("  ")).toBe("Participant");
 });
+
+test("inactivité avant le défi (temps de formation, jours de Kinshasa)", () => {
+  const now = new Date("2027-01-20T10:00:00Z");
+  expect(R.joursInactif({ j: { "2027-01-02": 300, "2027-01-05": 120, "2027-01-20": 50 } }, now)).toBe(15);
+  expect(R.joursInactif({ j: { "2027-01-20": 50 } }, now)).toBe(null);
+  expect(R.joursInactif(null, now)).toBe(null);
+  expect(R.jourKinshasa(new Date("2027-01-19T23:30:00Z"))).toBe("2027-01-20");
+});

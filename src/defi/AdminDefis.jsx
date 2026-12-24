@@ -1,6 +1,9 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { doc, getDoc, setDoc } from "firebase/firestore";
 import { appelDefi } from "./api";
+import StatsDefi from "./StatsDefi";
+import { useConfigEssai } from "../essai/AdminEssai";
+import { etatEssai } from "../essai/essai";
 import * as D from "./regles";
 
 // ══════════════ ADMIN › COMMUNICATION › DÉFI DE LA SEMAINE ══════════════
@@ -12,7 +15,9 @@ const libelle = (s, actuelle) => { const a = D.debutSemaine(s), b = new Date(D.f
 
 export default function AdminDefis({ K, mob, db, users = [] }) {
   const actuelle = D.semaineDe();
-  const semaines = useMemo(() => [0, 1, 2, 3, 4].map(n => D.decalerSemaine(actuelle, n)), [actuelle]);
+  const semaines = useMemo(() => [-6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4].map(n => D.decalerSemaine(actuelle, n)), [actuelle]);
+  const cfg = useConfigEssai(db);
+  const essaiDe = useCallback(u => { try { return etatEssai({ creeLe: u.createdAt, parrainUid: u.parrainUid, cfg }).enCours; } catch { return false; } }, [cfg]);
   const [sem, sSem] = useState(actuelle), [a, sA] = useState(null), [err, sErr] = useState(null), [occupe, sOccupe] = useState(false), [hist, sHist] = useState([]);
 
   const charger = useCallback(async s => { sErr(null); try { sA(await appelDefi("apercu", { semaine: s })); } catch (e) { sErr(e.message); } }, []);
@@ -43,9 +48,13 @@ export default function AdminDefis({ K, mob, db, users = [] }) {
       {kpi(viaDefi.length, "Inscrits via le défi (total)")}
     </div>
 
-    <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 12 }}>
-      {semaines.map(s => <button key={s} onClick={() => sSem(s)} className="bt" style={{ border: `1px solid ${sem === s ? K.em : K.b1}`, background: sem === s ? K.em : K.card, color: sem === s ? "#fff" : K.t2, borderRadius: 99, padding: "7px 12px", fontWeight: 700, fontSize: 12.5, cursor: "pointer", fontFamily: "'Outfit',sans-serif" }}>{libelle(s, actuelle)}</button>)}
+    <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap", marginBottom: 12 }}>
+      <select value={sem} onChange={e => sSem(e.target.value)} style={{ padding: "9px 12px", borderRadius: 10, border: `1px solid ${K.b1}`, background: K.card, color: K.t1, fontFamily: "'Outfit',sans-serif", fontSize: 14, fontWeight: 700 }}>
+        {semaines.map(s => <option key={s} value={s}>{libelle(s, actuelle)}{s < actuelle ? " (terminée)" : s > actuelle ? " (à venir)" : ""}</option>)}
+      </select>
+      {sem !== actuelle && <button onClick={() => sSem(actuelle)} className="bt" style={{ background: "none", border: "none", color: K.em, fontWeight: 700, fontSize: 13, cursor: "pointer", fontFamily: "'Outfit',sans-serif" }}>Revenir à cette semaine</button>}
     </div>
+    {a && sem <= actuelle && <StatsDefi K={K} mob={mob} db={db} semaine={sem} doc={a.stats} users={users} essaiDe={essaiDe} />}
     {err && <div style={{ color: K.er, fontSize: 13.5, marginBottom: 10 }}>{err}</div>}
     {!a && !err && <div style={{ color: K.t3, fontSize: 13.5 }}>Chargement…</div>}
 

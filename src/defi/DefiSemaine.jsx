@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { appelDefi, oublierEtatDefi, lireReponses, ecrireReponses, mmss, lienDefi } from "./api";
+import { appelDefi, oublierEtatDefi, lireReponses, ecrireReponses, mmss, lienDefi, sourceOuverture } from "./api";
 import { partagerResultat, telechargerImage } from "./partage";
 import { BandeauDefi, Classements, Badges, Question, carte, bouton } from "./DefiCommun";
 import * as D from "./regles";
@@ -25,7 +25,7 @@ export default function DefiSemaine({ K, mob, uid, nom, onLecon }) {
       return j;
     } catch (e) { sErr(e.message); return null; }
   }, []);
-  useEffect(() => { charger(); }, [charger]);
+  useEffect(() => { charger(); appelDefi("ouverture", { source: sourceOuverture() }).catch(() => {}); }, [charger]);
 
   const rendre = useCallback(async () => {
     if (envoi.current || !d) return;
