@@ -1,6 +1,7 @@
 import React from"react";
 import{TOUTES_RESSOURCES}from"../ressources/ressources";
 import{EXAMENS,elementsParcours}from"../attest/regles";
+import{Kuba}from"../theme/kuba";
 
 // ══════════════════ LES PARCOURS EN TUILES ══════════════════
 // Grille de tuiles (2 colonnes sur téléphone) : accueil de l'administrateur (rubrique « Parcours métier »)
@@ -45,7 +46,8 @@ export function GrilleTuiles({K,mob,tuiles,onClic}){
     {tuiles.map(t=>{const ok=t.etat==="reussi",lk=t.etat==="verrou";
       return <button key={t.k} onClick={()=>onClic(t)} className="bt hv" aria-label={`${t.titre}${lk?" (accès abonné)":""}`}
         style={{position:"relative",display:"flex",flexDirection:"column",alignItems:"flex-start",gap:7,textAlign:"left",minHeight:mob?128:138,padding:mob?"12px 11px 11px":"14px 14px 12px",
-          background:K.card,border:`1px solid ${K.b0}`,boxShadow:K.sh,borderRadius:16,cursor:"pointer",fontFamily:"'Outfit',sans-serif",overflow:"hidden",opacity:lk?.8:1}}>
+          background:K.card,border:`1px solid ${K.b0}`,boxShadow:K.sh,borderRadius:16,cursor:"pointer",fontFamily:"'Outfit',sans-serif",overflow:"hidden",isolation:"isolate",opacity:lk?.8:1}}>
+        <Kuba K={K} col={t.col} op={.26}/>
         <span style={{position:"absolute",inset:"0 0 auto 0",height:4,background:t.col}}/>
         <i className={`ti ti-${t.ico}`} style={{position:"absolute",right:-8,bottom:-14,fontSize:72,color:t.col,opacity:.07}}/>
         <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",width:"100%"}}>

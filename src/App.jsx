@@ -94,6 +94,7 @@ import MesFormations,{FORMATIONS,parcoursEnCours}from"./parcours/MesFormations";
 import{useCompteurs}from"./communaute/Compteurs";
 import{compteursFrais}from"./communaute/compteurs";
 import{GrilleTuiles,tuilesAdmin,BandeauSection}from"./parcours/Tuiles";
+import{Kuba}from"./theme/kuba";
 import Objectifs,{ObjectifsModule}from"./parcours/Objectifs";
 import{useLecture,dureeMinLecture,FinLecon}from"./parcours/lecture";
 import{objectifsModule,OBJECTIFS_MODULES}from"./parcours/objectifsModules";
@@ -3451,7 +3452,8 @@ function PsychoPage({uid,u}){
 
     {/* Tuiles de niveau */}
     <div style={{display:"grid",gridTemplateColumns:mob?"1fr 1fr":"repeat(5,1fr)",gap:mob?10:12,marginBottom:26}}>
-      {PSY_LEVELS.map(l=><div key={l.id} onClick={()=>start(l.id,"mixte")} className="bt" style={{cursor:"pointer",padding:mob?"16px 12px":"20px 14px",borderRadius:14,background:K.card,border:`1px solid ${K.b1}`,textAlign:"center",position:"relative",overflow:"hidden"}}>
+      {PSY_LEVELS.map(l=><div key={l.id} onClick={()=>start(l.id,"mixte")} className="bt" style={{cursor:"pointer",padding:mob?"16px 12px":"20px 14px",borderRadius:14,background:K.card,border:`1px solid ${K.b1}`,textAlign:"center",position:"relative",overflow:"hidden",isolation:"isolate"}}>
+        <Kuba K={K} col={l.col} op={.32}/>
         <div style={{position:"absolute",top:0,left:0,width:"100%",height:3,background:l.col}}/>
         <div style={{width:40,height:40,borderRadius:11,background:`${l.col}1e`,border:`1px solid ${l.col}44`,display:"flex",alignItems:"center",justifyContent:"center",margin:"0 auto 10px"}}>
           <i className={`ti ti-${l.ico}`} style={{fontSize:19,color:l.col}}/>
@@ -3462,7 +3464,8 @@ function PsychoPage({uid,u}){
     </div>
 
     {/* Mode concours de recrutement : 3 sections chronométrées, position parmi les candidats */}
-    <div style={{background:"linear-gradient(135deg,#042F2E,#0F766E)",borderRadius:18,padding:mob?"16px 14px":"20px 22px",color:"#fff",marginBottom:22,position:"relative",overflow:"hidden"}}>
+    <div style={{background:"linear-gradient(135deg,#042F2E,#0F766E)",borderRadius:18,padding:mob?"16px 14px":"20px 22px",color:"#fff",marginBottom:22,position:"relative",overflow:"hidden",isolation:"isolate"}}>
+      <Kuba K={K} col="#FFFFFF" op={.1} mode="plein" taille={44}/>
       <i className="ti ti-briefcase" style={{position:"absolute",right:-10,bottom:-24,fontSize:140,opacity:.1}}/>
       <div style={{display:"inline-flex",alignItems:"center",gap:6,fontSize:11.5,fontWeight:800,letterSpacing:.6,textTransform:"uppercase",background:"rgba(255,255,255,.15)",borderRadius:99,padding:"4px 10px"}}><i className="ti ti-sparkles"/>Nouveau · Préparation aux recrutements</div>
       <div style={{fontSize:mob?19:22,fontWeight:900,margin:"8px 0 4px"}}>Mode concours de recrutement</div>
@@ -3476,7 +3479,8 @@ function PsychoPage({uid,u}){
     </div>
 
     {/* Entraînement « Suites et schémas » : questions dessinées uniquement */}
-    <div style={{background:K.card,border:`1px solid ${K.b1}`,boxShadow:K.sh,borderRadius:18,padding:mob?"16px 14px":"20px 22px",marginBottom:22,position:"relative",overflow:"hidden",borderTop:"4px solid #0EA5E9"}}>
+    <div style={{background:K.card,border:`1px solid ${K.b1}`,boxShadow:K.sh,borderRadius:18,padding:mob?"16px 14px":"20px 22px",marginBottom:22,position:"relative",overflow:"hidden",isolation:"isolate",borderTop:"4px solid #0EA5E9"}}>
+      <Kuba K={K} col="#0EA5E9" op={.24}/>
       <i className="ti ti-grid-dots" style={{position:"absolute",right:-8,bottom:-20,fontSize:130,opacity:.06,color:K.t1}}/>
       <div style={{display:"inline-flex",alignItems:"center",gap:6,fontSize:11.5,fontWeight:800,letterSpacing:.6,textTransform:"uppercase",background:"#0EA5E914",color:"#0284C7",border:"1px solid #0EA5E940",borderRadius:99,padding:"4px 10px"}}><i className="ti ti-sparkles"/>Nouveau · Raisonnement visuel</div>
       <div style={{fontSize:mob?19:22,fontWeight:900,color:K.t1,margin:"8px 0 4px"}}>Suites et schémas</div>
@@ -3490,7 +3494,8 @@ function PsychoPage({uid,u}){
     </div>
 
     {/* Jeux de la carte de la RDC : puzzle et « Où se trouve… ? », 4 niveaux chronométrés chacun */}
-    <div style={{background:"linear-gradient(135deg,#052E16,#0A2A5C 60%,#1E4FA3)",borderRadius:18,padding:mob?"16px 14px":"20px 22px",color:"#fff",marginBottom:26,position:"relative",overflow:"hidden"}}>
+    <div style={{background:"linear-gradient(135deg,#052E16,#0A2A5C 60%,#1E4FA3)",borderRadius:18,padding:mob?"16px 14px":"20px 22px",color:"#fff",marginBottom:26,position:"relative",overflow:"hidden",isolation:"isolate"}}>
+      <Kuba K={K} col="#FFFFFF" op={.1} mode="plein" taille={44}/>
       <i className="ti ti-map-2" style={{position:"absolute",right:-10,bottom:-24,fontSize:140,opacity:.1}}/>
       <div style={{display:"inline-flex",alignItems:"center",gap:6,fontSize:11.5,fontWeight:800,letterSpacing:.6,textTransform:"uppercase",background:"rgba(255,255,255,.15)",borderRadius:99,padding:"4px 10px"}}><i className="ti ti-map-2"/>Nouveau · Raisonnement spatial</div>
       <div style={{fontSize:mob?19:22,fontWeight:900,margin:"8px 0 4px"}}>La carte de la RDC</div>
@@ -3884,7 +3889,8 @@ function Home({u,pr,sc,gp,nd,nTot=12,ok,mods,vids,onOpen,onSub,onVid,onPres,onSt
     {ok&&jr<=30&&jr>0&&u.dureeId!=="v"&&<div style={{background:K.waBg,border:`1px solid ${K.waBd}`,borderRadius:12,padding:"9px 14px",marginBottom:13,display:"flex",alignItems:"center",justifyContent:"space-between",gap:8}}><div style={{fontSize:14,color:K.wa}}>⏰ Expire dans <b>{jr}j</b></div><Btn ch={PLAY_STORE?"Saisir un code":"Renouveler"} on={onSub} v="w" sm/></div>}
 
     {/* Bannière principale */}
-    <div className="card-enter" style={{background:"linear-gradient(135deg,#001433 0%,#0A2A5C 55%,#1E4FA3 100%)",borderRadius:24,padding:mob?"22px 18px 20px":"30px 32px",marginBottom:20,position:"relative",overflow:"hidden",color:"#fff",boxShadow:"0 16px 36px rgba(10,42,92,.28)"}}>
+    <div className="card-enter" style={{background:"linear-gradient(135deg,#001433 0%,#0A2A5C 55%,#1E4FA3 100%)",borderRadius:24,padding:mob?"22px 18px 20px":"30px 32px",marginBottom:20,position:"relative",overflow:"hidden",isolation:"isolate",color:"#fff",boxShadow:"0 16px 36px rgba(10,42,92,.28)"}}>
+      <Kuba K={K} col="#FFFFFF" op={.1} mode="plein" taille={44}/>
       <div style={{position:"absolute",top:-60,right:-40,width:220,height:220,borderRadius:"50%",background:"rgba(255,255,255,.07)"}}/>
       <div style={{position:"absolute",bottom:-80,right:mob?-30:120,width:180,height:180,borderRadius:"50%",background:"rgba(255,255,255,.05)"}}/>
       {mob&&<div style={{position:"absolute",top:18,right:18,opacity:.13,fontSize:84,lineHeight:1,pointerEvents:"none"}}><i className="ti ti-school"/></div>}
@@ -3924,7 +3930,8 @@ function Home({u,pr,sc,gp,nd,nTot=12,ok,mods,vids,onOpen,onSub,onVid,onPres,onSt
     <div style={{marginBottom:22}}>
       <div className="h-sec" style={{color:K.t1,marginBottom:12}}>Accès rapide</div>
       <div className="gq">
-        {features.map((f,i)=>{const[c1,c2]=TILE_COLORS[f.key]||TILE_COLORS.modules;return <div key={f.key} onClick={f.action} className="tile" style={{padding:mob?"16px 14px":"20px 18px",minHeight:mob?150:170,display:"flex",flexDirection:"column",animation:`slideUp .4s cubic-bezier(.22,1,.36,1) ${i*50}ms both`}}>
+        {features.map((f,i)=>{const[c1,c2]=TILE_COLORS[f.key]||TILE_COLORS.modules;return <div key={f.key} onClick={f.action} className="tile" style={{padding:mob?"16px 14px":"20px 18px",minHeight:mob?150:170,display:"flex",flexDirection:"column",isolation:"isolate",animation:`slideUp .4s cubic-bezier(.22,1,.36,1) ${i*50}ms both`}}>
+          <Kuba K={K} col={c1} op={.26}/>
           <div style={{position:"absolute",top:-34,right:-34,width:110,height:110,borderRadius:"50%",background:`radial-gradient(circle,${c1}22,transparent 70%)`}}/>
           <div style={{width:mob?46:52,height:mob?46:52,borderRadius:15,background:`linear-gradient(135deg,${c1},${c2})`,display:"flex",alignItems:"center",justifyContent:"center",marginBottom:14,boxShadow:`0 8px 18px ${c1}45`,position:"relative"}}><i className={"ti ti-"+f.ico} style={{fontSize:mob?23:26,color:"#fff"}}/></div>
           <div style={{fontWeight:800,fontSize:mob?16:17,color:K.t1,marginBottom:4,letterSpacing:"-.2px"}}>{f.label}</div>
