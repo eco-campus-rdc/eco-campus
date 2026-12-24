@@ -6,6 +6,8 @@ import barre3 from"./morceaux/barre3.png";
 import pageG from"./morceaux/page-g.png";
 import pageD from"./morceaux/page-d.png";
 import socle from"./morceaux/socle.png";
+import nom from"./morceaux/nom.png";
+import nomClair from"./morceaux/nom-clair.png";
 
 // ══════════════════ ÉCRAN DE CHARGEMENT : LE LOGO SE RASSEMBLE, PUIS SE DISPERSE ══════════════════
 // Les 7 pièces du logo (flèche, 3 barres, 2 pages, socle du livre) sont découpées dans l'icône officielle
@@ -30,8 +32,9 @@ const CSS=`
   93%,100%{opacity:0;transform:translate(calc(var(--x) * .85),calc(var(--y) * .85)) rotate(calc(var(--r) * -1)) scale(.55);filter:blur(3px)}
 }
 @keyframes ec-tuile{0%,28%{transform:scale(.93)}42%{transform:scale(1.045)}52%,76%{transform:scale(1)}100%{transform:scale(.93)}}
+@keyframes ec-nom{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @keyframes ec-reflet{0%,44%{background-position:130% 0}64%,100%{background-position:-30% 0}}
-@media (prefers-reduced-motion:reduce){.ec-l-m,.ec-l-tuile,.ec-l-reflet::after{animation:none!important;opacity:1;transform:none;filter:none}}
+@media (prefers-reduced-motion:reduce){img[alt="Éco-Campus"],.ec-l-m,.ec-l-tuile,.ec-l-reflet::after{animation:none!important;opacity:1;transform:none;filter:none}}
 `;
 
 export default function LogoAnime(){
@@ -43,4 +46,11 @@ export default function LogoAnime(){
     </div>
     <div className="ec-l-reflet"/>
   </div>;
+}
+
+// Nom « Éco-Campus » du logo officiel (public/logo.png, partie texte avec le tiret rouge), sous le logo animé :
+// emblème + nom = le logo intégral, comme en haut à gauche de l'application.
+export function NomMarque({sombre}){
+  return <img src={sombre?nomClair:nom} alt="Éco-Campus" width={148} height={34}
+    style={{display:"block",width:148,height:"auto",animation:"ec-nom .6s ease both .15s"}}/>;
 }
