@@ -46,7 +46,7 @@ export const GROUPES_ADMIN = [
   { k: "app", ico: "users", label: "Apprenants", vues: [
     ["t", "users", "Tous les inscrits"], ["a", "circle-check", "Actifs"], ["e", "clock-off", "Expirés"],
     ["dbl", "users-group", "Comptes en double"], ["pl", "calendar-check", "Présentiel"],
-    ["bloc", "alert-triangle", "Apprenants qui bloquent"], ["cx", "plug-connected", "Connexions"],
+    ["bloc", "alert-triangle", "Apprenants qui bloquent"], ["cx", "plug-connected", "Connexions"], ["tps", "clock-hour-4", "Temps de formation"],
   ] },
   { k: "vente", ico: "ticket", label: "Ventes et accès", court: "Ventes", vues: [
     ["ac", "ticket", "Tarifs et codes offerts"], ["essai", "gift", "Essai, offre limitée et parrainage"], ["rec", "cash", "Recettes"],
