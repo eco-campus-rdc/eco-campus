@@ -1,10 +1,12 @@
-import React,{useMemo,useState}from"react";
+import React,{useEffect,useMemo,useState}from"react";
+import{doc,onSnapshot}from"firebase/firestore";
 import{GrilleTuiles,AVEC_DIAPORAMA}from"./Tuiles";
 import{PARCOURS,EXAMENS,SEUIL_ELEMENT,SEUIL_MOYENNE,etatParcours,evaluer}from"../attest/regles";
 import{LIB_ACCES}from"../acces/plateforme";
 import Objectifs from"./Objectifs";
 import{demanderOuverture,parcoursCommence}from"./reprise";
 import{PastillesPlateforme,LigneParcours}from"../communaute/Compteurs";
+import{duree,tempsJours,tempsParcours}from"../temps/suivi";
 
 // ══════════════════ MES FORMATIONS : LES PARCOURS CERTIFIANTS ══════════════════
 // Une carte par parcours (même présentation pour tous) : niveau, durée, progression et bouton « prochaine étape »
@@ -99,7 +101,10 @@ export function parcoursEnCours(mods, user) {
   return L.find(l => !l.ev.reussite) || L[0];
 }
 
-export default function MesFormations({ K, mob, db, user, mods, ok, onGo, onExam, onSub, onRaz }) {
+export default function MesFormations({ K, mob, db, uid, user, mods, ok, onGo, onExam, onSub, onRaz }) {
+  // Temps actif passé sur chaque parcours (temps/{uid}, src/temps/suivi.js)
+  const [temps, sTemps] = useState(null);
+  useEffect(() => { if (!db || !uid) return; return onSnapshot(doc(db, "temps", uid), s => sTemps(s.exists() ? s.data() : {}), () => sTemps(null)); }, [db, uid]);
   // Recommencer un parcours à zéro : confirmation dans la carte, puis effacement (src/parcours/reprise.js)
   const [raz, sRaz] = useState(null), [razEnCours, sRazEnCours] = useState(false), [razMsg, sRazMsg] = useState(null);
   const confirmerRaz = async id => {
@@ -123,7 +128,8 @@ export default function MesFormations({ K, mob, db, user, mods, ok, onGo, onExam
   const choisir = t => { sEnTuiles(t); try { localStorage.setItem("ec_formations_vue", t ? "tuiles" : "details"); } catch (e) { /* stockage indisponible */ } };
   const tuiles = lignes.map(({ f, p, et, ev }) => {
     const n = et.elements.length, fait = et.nReussis + (et.final != null && et.final >= SEUIL_ELEMENT ? 1 : 0);
-    return { k: f.id, ico: f.ico, col: f.col, titre: p.court, sous: `${n} ${f.id === "SYS-N2" ? "exercices" : "modules"} · ${ev.heures} h`, pct: Math.round(fait / (n + 1) * 100),
+    const s = tempsParcours(temps, f.id);
+    return { k: f.id, ico: f.ico, col: f.col, titre: p.court, sous: `${n} ${f.id === "SYS-N2" ? "exercices" : "modules"} · ${ev.heures} h${s >= 60 ? ` · ${duree(s)} passées` : ""}`, pct: Math.round(fait / (n + 1) * 100),
       etat: ev.reussite ? "reussi" : !ok && !f.libre ? "verrou" : !ok && f.libre ? "libre" : null, libre: f.nLibres > 1 ? `${f.nLibres} modules gratuits` : "1er module gratuit", diaporama: AVEC_DIAPORAMA.includes(f.id) };
   });
   const ouvrirTuile = t => { if (t.etat === "verrou") { onSub && onSub(); return; } const l = lignes.find(x => x.f.id === t.k); if (l && l.etape.go === EXAMENS[t.k].vue) demanderOuverture(l.etape.cle); onGo(EXAMENS[t.k].vue); };
@@ -151,6 +157,13 @@ export default function MesFormations({ K, mob, db, user, mods, ok, onGo, onExam
       {onSub && <button onClick={onSub} className="bt" style={{ background: `linear-gradient(135deg,${K.emD},${K.em})`, color: "#fff", border: "none", borderRadius: 11, padding: "9px 14px", fontWeight: 800, fontSize: 13, cursor: "pointer", fontFamily: "'Outfit',sans-serif" }}>{LIB_ACCES}</button>}
     </div>}
 
+    {temps && <div style={{ display: "flex", alignItems: "center", gap: 10, background: K.card, border: `1px solid ${K.b0}`, borderRadius: 14, padding: "11px 14px", marginBottom: 12, flexWrap: "wrap" }}>
+      <div style={{ width: 36, height: 36, borderRadius: 10, background: K.emBg, border: `1px solid ${K.emBd}`, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}><i className="ti ti-clock-hour-4" style={{ fontSize: 19, color: K.em }} /></div>
+      <div style={{ flex: 1, minWidth: 200 }}>
+        <div style={{ fontWeight: 800, fontSize: 14.5, color: K.t1 }}>{temps.total ? <>Mon temps de formation : {duree(temps.total)}</> : "Mon temps de formation"}</div>
+        <div style={{ fontSize: 12.5, color: K.t3, marginTop: 1, lineHeight: 1.45 }}>{temps.total ? `${duree(tempsJours(temps, 7))} ces 7 derniers jours · temps actif sur les cours, compté automatiquement` : "Le temps passé sur vos cours est compté automatiquement et s'affichera ici."}</div>
+      </div>
+    </div>}
     {bascule}
     {enTuiles && <GrilleTuiles K={K} mob={mob} tuiles={tuiles} onClic={ouvrirTuile} />}
     {/* minmax(0,1fr) : une colonne ne s'élargit jamais au-delà de l'écran (texte long sur une ligne dans le bouton) */}
@@ -184,6 +197,7 @@ export default function MesFormations({ K, mob, db, user, mods, ok, onGo, onExam
               </div>
               <div style={{ height: 7, background: K.c2, borderRadius: 99, overflow: "hidden" }}><div style={{ width: `${pct}%`, height: "100%", background: ev.reussite ? K.em : f.col, borderRadius: 99 }} /></div>
             </div>}
+          {tempsParcours(temps, f.id) >= 60 && <div style={{ fontSize: 12.5, color: K.t2, display: "flex", alignItems: "center", gap: 5 }}><i className="ti ti-clock-hour-4" style={{ fontSize: 15, color: f.col }} />Temps passé : <b style={{ color: K.t1 }}>{duree(tempsParcours(temps, f.id))}</b></div>}
           <button onClick={() => verrou ? onSub && onSub() : agir(f.id, etape)} className="bt" style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 7, minHeight: 42, borderRadius: 11, fontWeight: 800, fontSize: 13.5, cursor: "pointer", fontFamily: "'Outfit',sans-serif", textAlign: "center", lineHeight: 1.3, padding: "8px 12px",
             ...(verrou ? { background: K.c2, color: K.t1, border: `1px solid ${K.b1}` } : { background: `linear-gradient(135deg,${f.col},${f.col}CC)`, color: "#fff", border: "none" }) }}>
             <i className={`ti ti-${verrou ? "lock" : etape.ico}`} style={{ fontSize: 16, flexShrink: 0 }} />

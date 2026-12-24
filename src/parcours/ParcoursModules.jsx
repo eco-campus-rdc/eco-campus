@@ -11,6 +11,7 @@ import Jeux from"../anglais/Jeux";
 import Ressources from"../ressources/Ressources";
 import{essaisDe,resumeEssais}from"./essais";
 import{lireOuverture}from"./reprise";
+import{definirModule}from"../temps/suivi";
 import{PastillesParcours}from"../communaute/Compteurs";
 
 // ══════════════════ PAGE D'UN PARCOURS À MODULES (SYCEBNL, comptabilité bancaire…) ══════════════════
@@ -76,6 +77,8 @@ export default function ParcoursModules({cfg,K,mob,db,uid,scores={},progress={},
   const garderMeilleur=(cle,r)=>{if(r)sLoc(l=>{const a=l[cle]||scores[cle];return a&&a.pct>r.pct?l:{...l,[cle]:{...r,date:new Date().toISOString()}};});};
   const ouvrir=m=>{if(!abonne(m)){onSub&&onSub();return;}if(!ouvertParcours(m))return;sOpen(m.id);sMode("lecon");};
   // Venu de « Mes formations » (Continuer / Reprendre) : ouverture directe du module à faire, s'il est accessible
+  // Temps de formation : module ouvert (src/temps/suivi.js)
+  useEffect(()=>{definirModule(open?cfg.cle(open):null);return()=>definirModule(null);},[open,cfg]);
   useEffect(()=>{const c=lireOuverture();const m=c&&MODS.find(x=>cfg.cle(x.id)===c);if(m&&abonne(m)&&ouvertParcours(m)){sOpen(m.id);sMode("lecon");}},[]); // une seule fois, à l'arrivée sur la page
   const retour=<button onClick={()=>{sOpen(null);sMode("lecon");}} className="bt" style={{background:"none",border:"none",color:K.t2,fontSize:14,fontWeight:700,cursor:"pointer",display:"flex",alignItems:"center",gap:5,marginBottom:10,fontFamily:"'Outfit',sans-serif",padding:0}}>
     <i className="ti ti-arrow-left" style={{fontSize:16}}/>{cfg.nom}</button>;

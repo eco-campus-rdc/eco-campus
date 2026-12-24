@@ -321,6 +321,20 @@ service cloud.firestore {
     // ── Attestations (délivrées uniquement par le serveur : api/attestation.js) ─
     // Lecture d'un numéro pour tous (page publique de vérification) ; liste réservée au titulaire et à l'admin ;
     // l'admin ne peut que révoquer ou rétablir.
+    // ── Temps de formation (src/temps/suivi.js) : l'apprenant n'écrit que son propre compteur, par incréments bornés ──
+    match /temps/{uid} {
+      allow read: if estAdmin() || (connecte() && request.auth.uid == uid);
+      allow create: if connecte() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(["total", "r", "m", "j", "maj"])
+        && request.resource.data.total is number && request.resource.data.total >= 0 && request.resource.data.total <= 180;
+      allow update: if connecte() && request.auth.uid == uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["total", "r", "m", "j", "maj"])
+        && request.resource.data.total is number
+        && request.resource.data.total >= resource.data.get("total", 0)
+        && request.resource.data.total - resource.data.get("total", 0) <= 180;
+      allow delete: if estAdmin();
+    }
+
     match /attestations/{numero} {
       allow get: if true;
       allow list: if estAdmin() || (connecte() && resource.data.uid == request.auth.uid);

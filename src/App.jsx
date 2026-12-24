@@ -105,6 +105,8 @@ import Recouvrement from"./recouvrement/Recouvrement";
 import{MODULES_EDUF}from"./eduf/modules";
 import VerifAttestation from"./attest/VerifAttestation";
 import AdminAttestations from"./attest/AdminAttestations";
+import AdminTemps from"./temps/AdminTemps";
+import{demarrerSuivi,definirRubrique,definirModule}from"./temps/suivi";
 import LOGO from"./assets/logo.png";
 import LOGO_CLAIR from"./assets/logo-clair.png";
 import LOGO_ICONE from"./assets/logo-icone.png";
@@ -1100,6 +1102,7 @@ function PrivacyModal({onClose}){
     {ico:"ti-user",title:"Données collectées",body:"Nous collectons votre nom, adresse email, progression dans les modules, scores aux QCM et date d'inscription. Ces données sont nécessaires au fonctionnement de la plateforme."},
     {ico:"ti-shield-lock",title:"Utilisation des données",body:"Vos données sont utilisées exclusivement pour : gérer votre accès à la formation, suivre votre progression, vous envoyer votre code d'activation, et améliorer le contenu pédagogique."},
     {ico:"ti-history",title:"Journal de connexion",body:"Pour la sécurité de la plateforme et le suivi pédagogique, nous enregistrons la date et l'heure de vos connexions, le type d'appareil (téléphone ou ordinateur, système, navigateur ou application) et la rubrique consultée. Ces informations sont visibles uniquement par l'administrateur."},
+    {ico:"ti-clock-hour-4",title:"Temps de formation",body:"Nous comptons le temps actif passé sur chaque parcours et chaque module (application ouverte et utilisée, ou cours audio en lecture), pour votre suivi et celui de l'administrateur. Vous voyez votre propre temps dans « Mes formations » ; celui des autres apprenants ne vous est jamais montré."},
     {ico:"ti-share",title:"Partage des données",body:"Vos données ne sont jamais vendues ni partagées avec des tiers à des fins commerciales. Elles sont stockées de manière sécurisée sur Firebase (Google Cloud), conforme au RGPD."},
     {ico:"ti-clock",title:"Durée de conservation",body:"Vos données sont conservées pendant la durée de votre abonnement et 12 mois après expiration. Vous pouvez demander la suppression de votre compte à tout moment."},
     {ico:"ti-adjustments",title:"Vos droits",body:"Vous disposez d'un droit d'accès, de rectification et de suppression de vos données. Pour toute demande : "+CONTACT_EMAIL},
@@ -3056,6 +3059,10 @@ function UA({uid,onOut}){
   useEffect(()=>{if(uData)inscrireAnnuaire(db,{uid,nom:uData.nom,mail:auth.currentUser?.email||uData.mail});},[uid,uData?.nom,uData?.mail]);
   const myOpenAnswers=useMyOpenAnswers(uid);
   usePresence({uid,nom:uData?.nom,mail:auth.currentUser?.email||uData?.mail,role:"apprenant",vue:mod?`Module : ${mod.titre}`:VUE_LBL[vue]||vue});
+  // Temps de formation : temps actif par rubrique et par module (src/temps/suivi.js, temps/{uid})
+  useEffect(()=>demarrerSuivi(db,uid),[uid]);
+  useEffect(()=>{definirRubrique(exam?(EXAMENS[exam]?.vue||"exam"):mod?"mods":vue);},[vue,mod,exam]);
+  useEffect(()=>{if(exam)definirModule(`EXAM-${exam}`);else if(mod)definirModule(mod.id);else definirModule(null);},[mod,exam]);
   // Exercice « Quel compte ? » à ouvrir directement (lien « Y aller » de la carte d'examen final)
   const[exoCpt,sExoCpt]=useState(null);
   useEffect(()=>{if(vue!=="cpt")sExoCpt(null);},[vue]);
@@ -3104,7 +3111,7 @@ function UA({uid,onOut}){
     {vue==="pres"&&<PresPage ok={ok} onSub={()=>sSub(true)} pres={allPres.filter(estPublie)}/>
     }{vue==="stages"&&<StagePage stages={allStages} plats={allPlats} ok={ok}/>
     }{vue==="services"&&<ServicesPage user={uData}/>}
-    {vue==="form"&&<MesFormations K={K} mob={mob} db={db} user={uData} mods={aMods} ok={ok} onGo={sV} onExam={sExam} onSub={()=>sSub(true)} onRaz={async id=>{const ch=champsRemiseAZero(id,uData);if(ch.length)await updateDoc(doc(db,"users",uid),Object.fromEntries(ch.map(c=>[c,deleteField()])));nettoyerAppareil(id,uid);}}/>}
+    {vue==="form"&&<MesFormations K={K} mob={mob} db={db} uid={uid} user={uData} mods={aMods} ok={ok} onGo={sV} onExam={sExam} onSub={()=>sSub(true)} onRaz={async id=>{const ch=champsRemiseAZero(id,uData);if(ch.length)await updateDoc(doc(db,"users",uid),Object.fromEntries(ch.map(c=>[c,deleteField()])));nettoyerAppareil(id,uid);}}/>}
     {vue==="mods"&&<SyscohadaN1 K={K} mob={mob} db={db} uid={uid} scores={sc} progress={pr} ok={ok} onSub={()=>sSub(true)} onGo={sV} onExo={k=>{sExoCpt(k);sV("cpt");window.scrollTo({top:0});}}
       apres={aMods.length>0&&<div style={{marginTop:18}}><ModulesCours mods={aMods} pr={pr} sc={sc} ok={ok} vids={vids} onOpen={ouvrirModule} uid={uid} onSub={()=>sSub(true)} complement/></div>}/>}
     {vue==="res"&&<MesResultats pr={pr} sc={sc} gp={gp} nd={nd} nTot={nTotN1} ok={ok} abonne={abonne} mods={aMods} u={uData} uid={uid} onSub={()=>sSub(true)} onGo={sV} verif={verifMail}/>}
@@ -5114,6 +5121,7 @@ function AA({onOut}){
           {k:"an",ico:"speakerphone",   label:"Annonces",       badge:allAnnonces.filter(a=>a.actif).length, col:"#EA580C"},
           {k:"au",ico:"shield-check",   label:"Audit",          col:"#011B33"},
           {k:"cx",ico:"plug-connected", label:"Connexions",     col:"#0D7A6B"},
+          {k:"tps",ico:"clock-hour-4",  label:"Temps de formation",col:"#0E7490"},
           {k:"bloc",ico:"alert-triangle",label:"Apprenants qui bloquent",col:"#DC2626"},
           {k:"mails",ico:"mail",        label:"E-mails",        col:"#2563EB"},
           {k:"pl",ico:"calendar-check", label:"Présentiel",     col:"#0A2A5C"},
@@ -5679,6 +5687,7 @@ function AA({onOut}){
         </div>
       </div>
       {tab==="bloc"&&<Difficultes K={K} mob={mob} users={users} exclure={[ADM_EMAIL]}/>}
+      {tab==="tps"&&<AdminTemps K={K} mob={mob} db={db} users={users} libelles={VUE_LBL} modules={mods}/>}
       {tab==="mails"&&<><RelancesEmail K={K} mob={mob}/>
       <SuiviCourriels K={K} mob={mob}/></>}
       {tab==="cx"&&(()=>{
