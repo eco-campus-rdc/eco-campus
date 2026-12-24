@@ -50,3 +50,51 @@ describe("Séries psychotechniques : hasard et permutation des réponses", () =>
     expect(melanger([1, 2, 3])).toHaveLength(3);
   });
 });
+
+describe("Séries équilibrées par matière", () => {
+  const { tirerSerieEquilibree, quotas, MATIERES, matiereDe, bilanMatieres, fusionnerHistorique, versObjet } = require("./serie");
+  const { genererQuestion } = require("./generateurs");
+  const cats = ["suites", "fig", "dominos", "calc", "intel", "fr", "ang", "att", "meca", "num", "mat", "logv"];
+  const pool = cats.flatMap(c => Array.from({ length: 4 }, (_, i) => ({ id: `${c}${i}`, cat: c, opts: ["a", "b", "c", "d"], a: 0 })));
+  const gen = alea => c => genererQuestion(c, "moyen", { alea });
+  const GEN = ["suites", "calc", "dominos", "num", "meca"];
+
+  test("chaque matière est représentée dès 9 questions ; pas de doublon", () => {
+    for (let s = 1; s < 40; s++) {
+      const alea = graine(s), serie = tirerSerieEquilibree(pool, 10, [], { generer: gen(alea), catsGenerees: GEN, alea });
+      expect(serie).toHaveLength(10);
+      expect(new Set(serie.map(x => x.id)).size).toBe(10);
+      expect(new Set(serie.map(x => matiereDe(x.cat))).size).toBe(MATIERES.length);
+      serie.forEach(x => expect(x.opts[x.a]).toBeDefined());
+    }
+  });
+  test("quotas : total respecté, au moins un par matière", () => {
+    const m = MATIERES.map((x, i) => ({ id: x.id, poids: i + 1 }));
+    [9, 10, 12, 15, 20].forEach(n => { const q = quotas(m, n, graine(n)); expect(Object.values(q).reduce((a, b) => a + b, 0)).toBe(n); Object.values(q).forEach(v => expect(v).toBeGreaterThanOrEqual(1)); });
+    const q5 = quotas(m, 5, graine(2)); expect(Object.values(q5).reduce((a, b) => a + b, 0)).toBe(5);
+  });
+  test("questions déjà vues évitées ; banque épuisée → questions générées", () => {
+    const alea = graine(4), vues = pool.map(x => x.id);
+    const serie = tirerSerieEquilibree(pool, 20, vues, { generer: gen(alea), catsGenerees: GEN, alea });
+    expect(serie).toHaveLength(20);
+    const generees = serie.filter(x => x.gen);
+    expect(generees.length).toBeGreaterThan(5);
+    generees.forEach(x => expect(GEN).toContain(x.cat));
+  });
+  test("sans générateur et banque déjà vue : les plus anciennes d'abord", () => {
+    const petit = [{ id: "fr0", cat: "fr", libre: true, a: "x" }, { id: "fr1", cat: "fr", libre: true, a: "x" }, { id: "fr2", cat: "fr", libre: true, a: "x" }];
+    const serie = tirerSerieEquilibree(petit, 1, ["fr2", "fr0", "fr1"], { alea: graine(3) });
+    expect(serie.map(x => x.id)).toEqual(["fr1"]);
+  });
+  test("historique : 60 dernières questions de la banque, générées exclues", () => {
+    const h = fusionnerHistorique(["gen-calc-moyen-1", "a", "b"], ["c", "a"]);
+    expect(h).toEqual(["a", "b", "c"]);
+    expect(fusionnerHistorique(Array.from({ length: 80 }, (_, i) => `q${i}`))).toHaveLength(60);
+  });
+  test("bilan par matière", () => {
+    const qs = [{ cat: "calc", a: 0 }, { cat: "calc", a: 1 }, { cat: "fr", a: 0 }, { cat: "num", a: 2 }];
+    const b = bilanMatieres(qs, [0, 0, 0, 2], (q, r) => q.a === r);
+    expect(b).toEqual([{ id: "suites", label: "Suites et schémas de nombres", bonnes: 1, total: 1 }, { id: "calcul", label: "Calcul et problèmes", bonnes: 1, total: 2 }, { id: "francais", label: "Français", bonnes: 1, total: 1 }]);
+    expect(versObjet(b)).toEqual({ suites: [1, 1], calcul: [1, 2], francais: [1, 1] });
+  });
+});

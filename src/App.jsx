@@ -61,7 +61,8 @@ import PuzzleCarte from"./psycho/PuzzleCarte";
 import OuSeTrouve from"./psycho/OuSeTrouve";
 import{PSY_VISUELS,CATS_VISUELLES,decrire}from"./psycho/visuels";
 import Schema,{OptionDessin,estDessin}from"./psycho/Schema";
-import{tirerSerie,lirePrecedents,ecrirePrecedents}from"./psycho/serie";
+import{tirerSerieEquilibree,lirePrecedents,ecrirePrecedents,bilanMatieres,versObjet}from"./psycho/serie";
+import{genererQuestion}from"./psycho/generateurs";
 import{NIVEAUX_CARTE,NIVEAUX_OU,libelleDuree}from"./psycho/puzzle";
 import{initNotif,notifier}from"./notif/notif";
 import Cloche from"./notif/Cloche";
@@ -3351,6 +3352,7 @@ function PsychoPage({uid,u}){
   const[histLoading,setHistLoading]=useState(true);
   const savedRef=useRef(false);
   const[mode,sMode]=useState("mixte"),[durTot,sDurTot]=useState(0),[voir,sVoir]=useState(false); // mixte : test par niveau ; schemas : questions dessinées seulement
+  const[avant,sAvant]=useState(null); // dernier essai du même test (comparaison sur l'écran de résultat)
   const[carte,sCarte]=useState(null); // jeux de la carte de la RDC : { jeu: "puzzle" | "ou", niveau }
   // Résultat du puzzle : même collection que les QCM (psychoScores), niveau « carte-… »
   const enregistrerCarte=useCallback(async r=>{
@@ -3384,7 +3386,7 @@ function PsychoPage({uid,u}){
     if(!uid)return;
     try{
       const ref=doc(collection(db,"psychoScores"));
-      await setDoc(ref,{uid,nom:u?.nom||"",mail:u?.mail||"",niveau:sch?`schemas-${niv}`:niv,niveauLabel:sch?`Suites et schémas · ${lvl?.label||niv}`:lvl?.label||niv,score:sc,total:qs.length,pct,dureeUtilisee:durTot-finalTLeft,ts:serverTimestamp()});
+      await setDoc(ref,{uid,nom:u?.nom||"",mail:u?.mail||"",niveau:sch?`schemas-${niv}`:niv,niveauLabel:sch?`Suites et schémas · ${lvl?.label||niv}`:lvl?.label||niv,score:sc,total:qs.length,pct,parMatiere:versObjet(bilanMatieres(qs,finalAns,psyBonne)),dureeUtilisee:durTot-finalTLeft,ts:serverTimestamp()});
     }catch(e){console.log("psycho save error",e);}
   },[qs,niv,uid,u,mode,durTot]);
 
@@ -3397,10 +3399,11 @@ function PsychoPage({uid,u}){
 
   const start=(nivId,m=mode)=>{
     const lvl=PSY_LEVELS.find(l=>l.id===nivId),sch=m==="schemas";
-    // Questions au hasard (celles de la série précédente en dernier recours), réponses permutées : voir psycho/serie.js
+    // Série équilibrée par matière : questions de la banque pas encore vues, exercices générés, réponses permutées (psycho/serie.js, psycho/generateurs.js)
     const pool=PSY_BANK.filter(q=>q.niv===nivId&&(!sch||q.schema)),test=`${m}-${nivId}`;
-    const picked=tirerSerie(pool,sch?PSY_SCHEMAS.n:lvl.n,lirePrecedents(test));
+    const picked=tirerSerieEquilibree(pool,sch?PSY_SCHEMAS.n:lvl.n,lirePrecedents(test),{generer:c=>genererQuestion(c,nivId,{dessine:sch}),catsGenerees:sch?["dominos","num","meca"]:["suites","calc","dominos","num","meca"]});
     ecrirePrecedents(test,picked.map(q=>q.id));
+    const cleTest=sch?`schemas-${nivId}`:nivId;sAvant(hist.find(h=>h.niveau===cleTest)||null);
     const dur=sch?PSY_SCHEMAS.dur[nivId]:lvl.dur;
     savedRef.current=false;
     sMode(m);sDurTot(dur);sVoir(false);
@@ -3564,9 +3567,11 @@ function PsychoPage({uid,u}){
           <i className={`ti ti-${voir?"eye-off":"eye"}`} style={{fontSize:17}}/>{voir?"Masquer les réponses":`Voir les réponses${qs.length-score?` (${qs.length-score} erreur${qs.length-score>1?"s":""})`:""}`}</button>
         <Btn ch="↻ Recommencer" on={()=>start(niv)} full sx={{padding:"12px",fontSize:14,minHeight:46}}/>
       </div>
-      <div style={{fontSize:12,color:K.t3,marginTop:8,lineHeight:1.5}}><i className="ti ti-arrows-shuffle" style={{marginRight:4}}/>Nouvelle série : questions tirées au hasard, en évitant celles de cette série, et réponses dans un ordre différent.</div>
+      <div style={{fontSize:12,color:K.t3,marginTop:8,lineHeight:1.5}}><i className="ti ti-arrows-shuffle" style={{marginRight:4}}/>Nouvelle série : questions que vous n'avez pas vues récemment, exercices générés à chaque fois, toutes les matières représentées, réponses dans un ordre différent.</div>
       {!voir&&<button onClick={backToLevels} className="bt" style={{background:"none",border:"none",color:K.t2,fontSize:13.5,fontWeight:700,cursor:"pointer",fontFamily:"'Outfit',sans-serif",marginTop:10,padding:"6px"}}>← Autres tests</button>}
     </div>
+
+    <BilanPsycho K={K} bilan={bilanMatieres(qs,ans,psyBonne)} avant={avant} pct={pct}/>
 
     {voir&&<>
     <div style={{fontSize:13,fontWeight:700,color:K.t3,letterSpacing:.5,textTransform:"uppercase",marginBottom:12,paddingLeft:2}}>Correction détaillée</div>
@@ -3600,6 +3605,34 @@ function PsychoPage({uid,u}){
       <div style={{flex:1}}><Btn ch="↻ Recommencer" on={()=>start(niv)} full sx={{padding:"13px",fontSize:14,minHeight:46}}/></div>
     </div>
     </>}
+  </div>;
+}
+
+// Résultat d'un test psychotechnique par matière, comparé au dernier essai du même test
+function BilanPsycho({K,bilan,avant,pct}){
+  if(!bilan.length)return null;
+  const p=b=>Math.round(b.bonnes/b.total*100),col=x=>x>=70?K.em:x>=40?K.wa:K.rd;
+  const av=avant&&avant.parMatiere||{},diff=avant&&avant.pct!=null?pct-avant.pct:null;
+  const faible=[...bilan].sort((a,b)=>p(a)-p(b)||b.total-a.total)[0],fort=[...bilan].sort((a,b)=>p(b)-p(a)||b.total-a.total)[0];
+  return <div style={{background:K.card,border:`1px solid ${K.b1}`,boxShadow:K.sh,borderRadius:18,padding:"18px 18px 14px",marginBottom:16}}>
+    <div style={{display:"flex",alignItems:"baseline",justifyContent:"space-between",gap:8,flexWrap:"wrap",marginBottom:4}}>
+      <div style={{fontSize:16,fontWeight:900,color:K.t1}}>Bilan par matière</div>
+      {diff!=null&&<div style={{fontSize:13,fontWeight:700,color:diff>0?K.em:diff<0?K.rd:K.t3}}>{diff>0?"▲":diff<0?"▼":"="} {diff>0?"+":""}{diff} points depuis votre dernier essai ({avant.pct} %)</div>}
+    </div>
+    {bilan.length>1&&<div style={{fontSize:13,color:K.t2,lineHeight:1.5,marginBottom:12}}>
+      {p(fort)>p(faible)?<>Point fort : <b style={{color:K.em}}>{fort.label}</b>. </>:null}
+      {p(faible)<70?<>À travailler : <b style={{color:K.rd}}>{faible.label}</b> ({faible.bonnes}/{faible.total}). Chaque nouvelle série en contient au moins une question.</>:"Toutes les matières sont réussies à 70 % ou plus : essayez le niveau suivant."}
+    </div>}
+    <div style={{display:"flex",flexDirection:"column",gap:9}}>
+      {bilan.map(b=>{const x=p(b),prec=av[b.id],px=prec&&prec[1]?Math.round(prec[0]/prec[1]*100):null;return <div key={b.id}>
+        <div style={{display:"flex",alignItems:"baseline",gap:8,fontSize:13.5,marginBottom:4}}>
+          <span style={{flex:1,minWidth:0,color:K.t1,fontWeight:600}}>{b.label}</span>
+          {px!=null&&x!==px&&<span title={`Dernier essai : ${px} %`} style={{fontSize:12,fontWeight:700,color:x>px?K.em:K.rd}}>{x>px?"▲":"▼"}</span>}
+          <b style={{color:col(x)}}>{b.bonnes}/{b.total}</b>
+        </div>
+        <div style={{height:7,background:K.c2,borderRadius:99,overflow:"hidden"}}><div style={{width:`${Math.max(x,3)}%`,height:"100%",background:col(x),borderRadius:99}}/></div>
+      </div>;})}
+    </div>
   </div>;
 }
 
