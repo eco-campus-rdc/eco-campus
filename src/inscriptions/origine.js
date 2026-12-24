@@ -5,7 +5,7 @@
 // pendant 30 jours, puis enregistrée dans users.origine à la création du compte.
 export const ORIGINES = {
   facebook: "Facebook", instagram: "Instagram", whatsapp: "WhatsApp", linkedin: "LinkedIn", tiktok: "TikTok",
-  youtube: "YouTube", google: "Google", email: "E-mail", parrainage: "Parrainage", direct: "Directe", autre: "Autre",
+  youtube: "YouTube", google: "Google", email: "E-mail", parrainage: "Parrainage", defi: "Défi de la semaine", direct: "Directe", autre: "Autre",
 };
 export const ORIGINE_VALIDE = /^[a-z0-9-]{2,30}$/;
 const CLE = "ec-origine";

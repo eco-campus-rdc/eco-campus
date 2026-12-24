@@ -335,6 +335,32 @@ service cloud.firestore {
       allow delete: if estAdmin();
     }
 
+    // Défi de la semaine (api/defi.js) : scores, séries et classements écrits par le serveur seulement
+    match /defis/{semaine} {
+      allow read: if true;
+      allow write: if false;
+      match /participants/{uid} {
+        allow read: if estAdmin() || (connecte() && request.auth.uid == uid);
+        allow write: if false;
+      }
+    }
+    match /defisMois/{mois} {
+      allow read: if true;
+      allow write: if false;
+      match /joueurs/{uid} {
+        allow read: if estAdmin() || (connecte() && request.auth.uid == uid);
+        allow write: if false;
+      }
+    }
+    match /defiJoueurs/{uid} {
+      allow read: if estAdmin() || (connecte() && request.auth.uid == uid);
+      allow write: if false;
+    }
+    // Thème et questions écartées, semaine par semaine (Admin › Défis)
+    match /defisConfig/{semaine} {
+      allow read, write: if estAdmin();
+    }
+
     match /attestations/{numero} {
       allow get: if true;
       allow list: if estAdmin() || (connecte() && resource.data.uid == request.auth.uid);

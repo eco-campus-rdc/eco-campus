@@ -4,7 +4,7 @@
 // Une vue = [clé, icône Tabler, libellé]. navigation.test.js vérifie qu'aucun écran n'apparaît deux fois.
 
 export const GROUPES_APPRENANT = [
-  { k: "home", ico: "home-2", label: "Accueil", vues: [["home", "home-2", "Accueil"]] },
+  { k: "home", ico: "home-2", label: "Accueil", vues: [["home", "home-2", "Accueil"], ["defi", "flame", "Défi de la semaine"]] },
   // Les formations certifiantes (mêmes noms courts que sur les certificats, voir src/attest/regles.js) précédées de leur
   // page d'accueil ; les outils pratiques et les supports sont dans « Ressources ».
   { k: "parcours", ico: "certificate", label: "Mes formations", court: "Formations", vues: [
@@ -53,7 +53,7 @@ export const GROUPES_ADMIN = [
     ["att", "certificate", "Attestations"], ["obs", "eye", "Accès lecture au tableau de bord"],
   ] },
   { k: "com", ico: "speakerphone", label: "Communication", vues: [
-    ["an", "speakerphone", "Annonces"], ["nt", "bell", "Notifications et bannière"], ["mails", "mail", "E-mails"],
+    ["an", "speakerphone", "Annonces"], ["nt", "bell", "Notifications et bannière"], ["mails", "mail", "E-mails"], ["defis", "flame", "Défi de la semaine"],
   ] },
   { k: "cont", ico: "books", label: "Contenus", vues: [
     ["m", "book-2", "Modules de cours"], ["pr", "presentation", "Présentations"], ["v", "video", "Vidéos"],
