@@ -47,16 +47,19 @@ export const nomAffiche = nom => {
   return n.toLowerCase().replace(/(^|[\s'’-])(\p{L})/gu, (m, sep, l) => sep + l.toUpperCase());
 };
 
-// ── Décor commun aux deux pages : fond ivoire, filigrane kuba et emblème (sans bordure) ──
+// ── Décor commun aux deux pages : fond ivoire, filigrane kuba, emblème et cadre sobre (deux filets) ──
 const MARINE = [10, 42, 92], OR = [218, 168, 84], OR_FONCE = [183, 121, 31];
 function losange(d, x, y, r, style) { d.lines([[r, r], [-r, r], [-r, -r], [r, -r]], x, y - r, [1, 1], style, true); }
 function decor(d, { filigrane, logo, logoY = 16, logoL = 50 }) {
   const W = 297, H = 210;
-  // Fond ivoire pleine page, sans bordure
+  // Fond ivoire pleine page
   d.setFillColor(251, 248, 240); d.rect(0, 0, W, H, "F");
-  // Filigrane kuba (losanges très clairs) sur toute la page
+  // Filigrane kuba (losanges très clairs) à l'intérieur du cadre
   d.setDrawColor(236, 226, 203); d.setLineWidth(0.25); d.setFillColor(232, 219, 190);
-  for (let y = 11; y < H; y += 11) for (let x = 11 + (Math.round((y - 11) / 11) % 2) * 5.5; x < W; x += 11) { losange(d, x, y, 3.6, "S"); d.circle(x, y, 0.5, "F"); }
+  for (let y = 18; y < H - 14; y += 11) for (let x = 18 + (Math.round((y - 18) / 11) % 2) * 5.5; x < W - 14; x += 11) { losange(d, x, y, 3.6, "S"); d.circle(x, y, 0.5, "F"); }
+  // Cadre sobre : filet bleu marine et filet or fin, sans ornement
+  d.setDrawColor(...MARINE); d.setLineWidth(0.8); d.rect(9, 9, W - 18, H - 18);
+  d.setDrawColor(...OR); d.setLineWidth(0.35); d.rect(11.5, 11.5, W - 23, H - 23);
   // Emblème en filigrane au centre
   if (filigrane) { try { d.addImage(filigrane, "PNG", W / 2 - 50, 62, 100, 80, "filigrane", "FAST"); } catch (e) { /* facultatif */ } }
   if (logo) { try { d.addImage(logo, "PNG", W / 2 - logoL / 2, logoY, logoL, logoL * 160 / 689, "logo", "FAST"); } catch (e) { /* facultatif */ } }
