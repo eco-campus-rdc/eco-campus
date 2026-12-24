@@ -1,7 +1,7 @@
 // ══════════════════ TESTS PSYCHOTECHNIQUES : SUIVI DE L'ADMINISTRATEUR ══════════════════
 // Résultats enregistrés dans psychoScores (un document par test passé) :
 // { uid, nom, mail, niveau, niveauLabel, score, total, pct, erreurs?, dureeUtilisee, ts }
-// niveau : « <niveau> » (test mixte), « schemas-<niveau> », « carte-<niveau> » (puzzle), « ou-<niveau> » (Où se trouve ?)
+// niveau : « concours-standard | concours-avance » (mode concours, avec parSection), « <niveau> » (test mixte), « schemas-<niveau> », « carte-<niveau> » (puzzle), « ou-<niveau> » (Où se trouve ?)
 import { MATIERES } from "../psycho/serie";
 
 export const SEUIL_PSY = 70; // un test est « réussi » à partir de 70 %
@@ -9,6 +9,7 @@ const JOUR = 86400000;
 
 export function familleTest(niveau) {
   const n = String(niveau || "");
+  if (n.startsWith("concours-")) return "Mode concours";
   if (n.startsWith("carte-")) return "Puzzle de la carte";
   if (n.startsWith("ou-")) return "Où se trouve ?";
   if (n.startsWith("schemas-")) return "Suites et schémas";
@@ -54,7 +55,7 @@ export function resumePsycho(scores, { exclus = [], maintenant = Date.now() } = 
     g.pcts.push(s.pct); g.uids.add(s.uid);
     parCle.set(cle, g);
   });
-  const ORDRE = ["Test mixte", "Suites et schémas", "Puzzle de la carte", "Où se trouve ?"];
+  const ORDRE = ["Mode concours", "Test mixte", "Suites et schémas", "Puzzle de la carte", "Où se trouve ?"];
   const parTest = [...parCle.values()].map(g => ({
     famille: g.famille, label: g.label, n: g.pcts.length, personnes: g.uids.size, moyenne: moy(g.pcts),
     reussite: Math.round(g.pcts.filter(p => p >= SEUIL_PSY).length / g.pcts.length * 100),

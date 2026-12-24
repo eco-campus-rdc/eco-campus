@@ -262,6 +262,97 @@ function rapport(niv, R) {
     ...options(rep, [Number.isInteger(inv) ? inv : null, t, rep + 1, rep * 2].filter(v => v != null)), exp: `Les dents qui passent sont les mêmes pour les deux roues : ${t} × ${dA} = ${t * dA} dents, soit ${t * dA} ÷ ${dB} = ${rep} tour${rep > 1 ? "s" : ""} pour B.` });
 }
 
+// ───── Raisonnement numérique (tableaux et graphiques, comme dans les tests de recrutement des banques et cabinets) ─────
+export const CATS_GENEREES = [{ id: "rnum", label: "Raisonnement numérique", ico: "table", col: "#0F766E" }];
+const AGENCES = ["Kinshasa", "Lubumbashi", "Goma", "Kisangani", "Matadi", "Mbuji-Mayi", "Bukavu", "Kolwezi"];
+const INDICATEURS = [["Chiffre d'affaires", "millions de FC"], ["Dépôts de la clientèle", "millions de FC"], ["Crédits accordés", "millions de FC"], ["Ventes", "milliers d'USD"]];
+const melangerR = (R, t) => { const x = t.slice(); for (let i = x.length - 1; i > 0; i--) { const j = R.ent(0, i); [x[i], x[j]] = [x[j], x[i]]; } return x; };
+const pctS = x => `${x > 0 ? "+" : x < 0 ? "−" : ""}${Math.abs(x)} %`;
+const de = nom => (/^[AEIOUYÉ]/i.test(nom) ? `d'${nom}` : `de ${nom}`);
+
+// Histogramme par agence : écart, total de deux agences, moyenne
+function rnumBarres(niv, R) {
+  const r = rangNiv(niv), n = R.ent(4, 5), noms = melangerR(R, AGENCES).slice(0, n), [ind, unite] = R.pick(INDICATEURS);
+  const v = noms.map(() => R.ent(4, 24) * 5);
+  const schema = () => ({ t: "barres", titre: `${ind} par agence (${unite})`, items: noms.map((a, i) => [a, v[i]]) });
+  const variante = r === 0 ? R.ent(0, 1) : R.ent(0, 2);
+  if (variante === 0) {
+    const max = Math.max(...v), min = Math.min(...v), A = noms[v.indexOf(max)], B = noms[v.indexOf(min)], rep = max - min;
+    if (rep === 0) return rnumBarres(niv, R);
+    const second = [...v].sort((x, y) => y - x)[1];
+    return question("rnum", niv, { q: `D'après le graphique, quel est l'écart entre l'agence la plus forte et la plus faible (en ${unite}) ?`, schema: schema(),
+      ...options(rep, [max, max - second, rep + 5, min], fmt, 5), exp: `${A} (${max}) − ${B} (${min}) = ${rep} ${unite}.` });
+  }
+  if (variante === 1) {
+    const [i, j, k] = melangerR(R, noms.map((_, x) => x)), rep = v[i] + v[j];
+    return question("rnum", niv, { q: `D'après le graphique, quel est le total des agences ${de(noms[i])} et ${de(noms[j])} (en ${unite}) ?`, schema: schema(),
+      ...options(rep, [v[i] + v[k], rep + 5, rep - 5], fmt, 5), exp: `${v[i]} + ${v[j]} = ${rep} ${unite}.` });
+  }
+  while (v.reduce((x, y) => x + y, 0) % n) v[n - 1] += 5;
+  const tot = v.reduce((x, y) => x + y, 0), rep = tot / n;
+  return question("rnum", niv, { q: `D'après le graphique, quelle est la moyenne par agence (en ${unite}) ?`, schema: schema(),
+    ...options(rep, [tot / (n - 1), rep + 5, Math.max(...v) - Math.min(...v), tot], fmt, 5), exp: `Total : ${v.join(" + ")} = ${tot} ; moyenne : ${tot} ÷ ${n} = ${rep}.` });
+}
+
+// Tableau : part d'une agence dans le total
+function rnumPart(niv, R) {
+  let parts;
+  do { parts = [0, 1, 2].map(() => R.ent(2, 8) * 5); parts.push(100 - parts.reduce((x, y) => x + y, 0)); } while (parts[3] < 10 || parts[3] > 45 || new Set(parts).size < 3);
+  const T = R.pick([200, 400, 600, 800, 1000]), noms = melangerR(R, AGENCES).slice(0, 4), [ind, unite] = R.pick(INDICATEURS), v = parts.map(p => T * p / 100);
+  const i = R.ent(0, 3), rep = parts[i], autres = T - v[i];
+  return question("rnum", niv, { q: `Quelle part du total représente l'agence ${de(noms[i])} ?`,
+    schema: { t: "tableau", titre: `${ind} (${unite})`, cols: ["Agence", "Montant"], lignes: [...noms.map((a, k) => [a, v[k]]), ["Total", T]] },
+    ...options(`${rep} %`, [`${rep + 5} %`, `${rep - 5} %`, `${Math.round(v[i] / autres * 100)} %`, `${rep + 10} %`]),
+    exp: `${v[i]} ÷ ${T} × 100 = ${rep} %.` });
+}
+
+// Tableau sur deux années : variation en % d'une agence
+function rnumVariation(niv, R) {
+  const P = [-25, -20, -15, -10, -5, 5, 10, 15, 20, 25, 30, 40, 50], noms = melangerR(R, AGENCES).slice(0, 4), [ind, unite] = R.pick(INDICATEURS);
+  const lignes = noms.map(a => { const v = R.ent(2, 12) * 20, p = R.pick(P); return [a, v, v * (100 + p) / 100, p]; });
+  const i = R.ent(0, 3), [nom, v1, v2, p] = lignes[i];
+  return question("rnum", niv, { q: `De 2025 à 2026, quelle est la variation (en %) ${ind === "Ventes" ? "des ventes" : `du montant « ${ind} »`} de l'agence ${de(nom)} ?`,
+    schema: { t: "tableau", titre: `${ind} (${unite})`, cols: ["Agence", "2025", "2026"], lignes: lignes.map(l => l.slice(0, 3)) },
+    ...options(pctS(p), [pctS(v2 - v1), pctS(Math.round((v2 - v1) / v2 * 100)), pctS(-p), pctS(p + 5), pctS(p * 2), pctS(p - 5)]),
+    exp: `(${v2} − ${v1}) ÷ ${v1} × 100 = ${pctS(p)}. La variation se calcule par rapport à l'année de départ (2025).` });
+}
+
+// Tableau : agence à la plus forte progression en % (piège : une autre gagne plus en valeur)
+function rnumProgression(niv, R) {
+  for (;;) {
+    const noms = melangerR(R, AGENCES).slice(0, 4), [ind, unite] = R.pick(INDICATEURS), ps = melangerR(R, [5, 10, 15, 20, 25, 30, 40, 50]).slice(0, 4);
+    const imax = ps.indexOf(Math.max(...ps));
+    const v1 = ps.map((p, k) => (k === imax ? R.ent(2, 5) * 20 : R.ent(5, 15) * 20)), v2 = v1.map((v, k) => v * (100 + ps[k]) / 100), gain = v2.map((v, k) => v - v1[k]);
+    const igain = gain.indexOf(Math.max(...gain));
+    if (igain === imax || gain.filter(g => g === gain[igain]).length > 1) continue;
+    return question("rnum", niv, { q: "Quelle agence a connu la plus forte progression en pourcentage entre 2025 et 2026 ?",
+      schema: { t: "tableau", titre: `${ind} (${unite})`, cols: ["Agence", "2025", "2026"], lignes: noms.map((a, k) => [a, v1[k], v2[k]]) },
+      opts: [noms[imax], ...noms.filter((_, k) => k !== imax)], a: 0,
+      exp: `Progressions : ${noms.map((a, k) => `${a} ${pctS(ps[k])}`).join(", ")}. ${noms[igain]} gagne le plus en valeur (+${gain[igain]}), mais ${noms[imax]} progresse le plus en pourcentage.` });
+  }
+}
+
+// Expert : projection sur deux ans à taux constant, ou meilleur taux de marge
+function rnumAvance(niv, R) {
+  if (R.p(0.5)) {
+    const noms = melangerR(R, AGENCES).slice(0, 4), p = R.pick([10, 20, 25, 50]), i = R.ent(0, 3);
+    const v = noms.map((_, k) => (k === i ? R.ent(1, 5) * 400 : R.ent(10, 90) * 20)), rep = v[i] * (100 + p) * (100 + p) / 10000;
+    return question("rnum", niv, { q: `Si le chiffre d'affaires de l'agence ${de(noms[i])} progresse de ${p} % par an, quel sera-t-il en 2028 (en millions de FC) ?`,
+      schema: { t: "barres", titre: "Chiffre d'affaires 2026 par agence (millions de FC)", items: noms.map((a, k) => [a, v[k]]) },
+      ...options(rep, [v[i] * (100 + 2 * p) / 100, v[i] * (100 + p) / 100, rep + v[i] * p / 100], fmt, 10),
+      exp: `Deux hausses successives de ${p} % : ${fmt(v[i])} × ${dec(1 + p / 100)} × ${dec(1 + p / 100)} = ${fmt(rep)}. Ce n'est pas ${fmt(v[i])} × ${dec(1 + 2 * p / 100)} : la 2e hausse s'applique au montant déjà augmenté.` });
+  }
+  for (;;) {
+    const noms = melangerR(R, AGENCES).slice(0, 4), ms = melangerR(R, [5, 8, 10, 12, 15, 20, 25]).slice(0, 4), ca = ms.map(() => R.ent(2, 9) * 100), res = ca.map((c, k) => c * ms[k] / 100);
+    const im = ms.indexOf(Math.max(...ms)), ir = res.indexOf(Math.max(...res));
+    if (im === ir || res.filter(x => x === res[ir]).length > 1) continue;
+    return question("rnum", niv, { q: "Quelle agence a le meilleur taux de marge (résultat ÷ chiffre d'affaires) ?",
+      schema: { t: "tableau", titre: "Comptes 2026 (millions de FC)", cols: ["Agence", "Chiffre d'affaires", "Résultat"], lignes: noms.map((a, k) => [a, ca[k], res[k]]) },
+      opts: [noms[im], ...noms.filter((_, k) => k !== im)], a: 0,
+      exp: `Taux de marge : ${noms.map((a, k) => `${a} ${ms[k]} %`).join(", ")}. ${noms[ir]} a le plus gros résultat (${res[ir]}), mais pas la meilleure marge.` });
+  }
+}
+
 // Générateurs par catégorie ; « niv » minimal pour chacun ; dessine : produit un schéma (entraînement « Suites et schémas »)
 export const GENERATEURS = {
   suites: [{ f: suiteNombres, min: 0, dessine: false }],
@@ -269,6 +360,8 @@ export const GENERATEURS = {
   dominos: [{ f: dominos, min: 0, dessine: true }],
   num: [{ f: roue, min: 0, dessine: true }, { f: triangles, min: 1, dessine: true }, { f: pyramide, min: 2, dessine: true }],
   meca: [{ f: chaine, min: 0, dessine: true }, { f: rapport, min: 2, dessine: true }, { f: boucle, min: 3, dessine: true }],
+  // Tableaux et graphiques : hors entraînement « Suites et schémas » (dessine: false)
+  rnum: [{ f: rnumBarres, min: 0, dessine: false }, { f: rnumPart, min: 1, dessine: false }, { f: rnumVariation, min: 2, dessine: false }, { f: rnumProgression, min: 3, dessine: false }, { f: rnumAvance, min: 4, dessine: false }],
 };
 
 export function generateursPour(cat, niv, dessine = false) {

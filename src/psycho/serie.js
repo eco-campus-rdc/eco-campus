@@ -51,6 +51,7 @@ export const MATIERES = [
   { id: "anglais", label: "Anglais", cats: ["ang"] },
   { id: "attention", label: "Attention et observation", cats: ["att"] },
   { id: "meca", label: "Engrenages et mécanique", cats: ["meca"] },
+  { id: "numerique", label: "Raisonnement numérique", cats: ["rnum"] },
 ];
 export const matiereDe = cat => (MATIERES.find(m => m.cats.includes(cat)) || { id: "autre" }).id;
 

@@ -20,8 +20,8 @@ describe("Questions générées", () => {
         expect(q.exp.length).toBeGreaterThan(10);
         expect(q.q).not.toMatch(/undefined|NaN/);
         if (g.dessine) expect(q.schema).toBeTruthy();
-        if (q.schema && q.schema.t !== "engrenages") expect(cle(q.schema)).toContain("null"); // une case à trouver
-        if (typeof q.opts[q.a] === "string" && /^\d/.test(q.opts[q.a]) && cat !== "meca") expect(q.exp).toContain(q.opts[q.a].replace(/ (FC|USD|%)$/, ""));
+        if (q.schema && !["engrenages", "tableau", "barres"].includes(q.schema.t)) expect(cle(q.schema)).toContain("null"); // une case à trouver
+        if (typeof q.opts[q.a] === "string" && /^\d/.test(q.opts[q.a]) && cat !== "meca" && !q.opts[q.a].endsWith(" %")) expect(q.exp).toContain(q.opts[q.a].replace(/ (FC|USD|%)$/, ""));
       }
     })));
   });
@@ -38,11 +38,34 @@ describe("Questions générées", () => {
     }
   });
 
+  test("raisonnement numérique : réponses recalculées depuis le tableau", () => {
+    for (let s = 1; s < 300; s++) {
+      const q = genererQuestion("rnum", "expert", { alea: graine(s) }), sc = q.schema;
+      const bonne = q.opts[q.a];
+      if (/variation/.test(q.q)) {
+        const nom = sc.lignes.find(l => q.q.includes(l[0])); const p = (nom[2] - nom[1]) / nom[1] * 100;
+        expect(bonne).toBe(`${p > 0 ? "+" : "−"}${Math.abs(p)} %`);
+      } else if (/part du total/.test(q.q)) {
+        const l = sc.lignes.find(x => q.q.includes(x[0])), T = sc.lignes[sc.lignes.length - 1][1];
+        expect(bonne).toBe(`${l[1] / T * 100} %`);
+      } else if (/plus forte progression/.test(q.q)) {
+        const tx = sc.lignes.map(l => (l[2] - l[1]) / l[1]); expect(bonne).toBe(sc.lignes[tx.indexOf(Math.max(...tx))][0]);
+      } else if (/taux de marge/.test(q.q)) {
+        const tx = sc.lignes.map(l => l[2] / l[1]); expect(bonne).toBe(sc.lignes[tx.indexOf(Math.max(...tx))][0]);
+      } else if (/2028/.test(q.q)) {
+        const it = sc.items.find(x => q.q.includes(x[0])), p = Number(q.q.match(/de (\d+) %/)[1]);
+        expect(bonne).toBe(fmt(Math.round(it[1] * (1 + p / 100) ** 2)));
+      }
+    }
+  });
+
   test("entraînement « schémas » : générateurs dessinés seulement ; niveaux minimaux respectés", () => {
     expect(generateursPour("calc", "expert", true)).toHaveLength(0);
     expect(generateursPour("num", "facile").length).toBe(1);
     expect(generateursPour("meca", "expert").length).toBe(3);
     expect(genererQuestion("fr", "facile")).toBe(null);
     expect(fmt(1250000)).toBe("1 250 000");
+    expect(generateursPour("rnum", "expert").length).toBe(5);
+    expect(generateursPour("rnum", "moyen", true)).toHaveLength(0);
   });
 });

@@ -62,7 +62,9 @@ import OuSeTrouve from"./psycho/OuSeTrouve";
 import{PSY_VISUELS,CATS_VISUELLES,decrire}from"./psycho/visuels";
 import Schema,{OptionDessin,estDessin}from"./psycho/Schema";
 import{tirerSerieEquilibree,lirePrecedents,ecrirePrecedents,bilanMatieres,versObjet}from"./psycho/serie";
-import{genererQuestion}from"./psycho/generateurs";
+import{genererQuestion,CATS_GENEREES}from"./psycho/generateurs";
+import Concours from"./psycho/Concours";
+import{FORMATS as FORMATS_CONCOURS,nbQuestions as NB_CONCOURS,dureeTotale as dureeConcours,SECTIONS as SECTIONS_CONCOURS}from"./psycho/concours";
 import{NIVEAUX_CARTE,NIVEAUX_OU,libelleDuree}from"./psycho/puzzle";
 import{initNotif,notifier}from"./notif/notif";
 import Cloche from"./notif/Cloche";
@@ -3173,6 +3175,7 @@ const PSY_CATS=[
   {id:"logv",  label:"Logique verbale",               ico:"abc",            col:"#F472B6"},
   {id:"att",   label:"Attention & observation",       ico:"eye",            col:"#94A3B8"},
   ...CATS_VISUELLES,
+  ...CATS_GENEREES,
 ];
 const psyNorm=v=>String(v??"").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\s+/g,"").replace(/,/g,".");
 const psyBonne=(q,r)=>q.libre?psyNorm(r)===psyNorm(q.a):r===q.a;
@@ -3353,12 +3356,19 @@ function PsychoPage({uid,u}){
   const savedRef=useRef(false);
   const[mode,sMode]=useState("mixte"),[durTot,sDurTot]=useState(0),[voir,sVoir]=useState(false); // mixte : test par niveau ; schemas : questions dessinées seulement
   const[avant,sAvant]=useState(null); // dernier essai du même test (comparaison sur l'écran de résultat)
+  const[concours,sConcours]=useState(null); // mode concours de recrutement : "standard" | "avance"
   const[carte,sCarte]=useState(null); // jeux de la carte de la RDC : { jeu: "puzzle" | "ou", niveau }
   // Résultat du puzzle : même collection que les QCM (psychoScores), niveau « carte-… »
   const enregistrerCarte=useCallback(async r=>{
     if(!uid)return;
     try{await setDoc(doc(collection(db,"psychoScores")),{uid,nom:u?.nom||"",mail:u?.mail||"",niveau:r.cle,niveauLabel:r.niveauLabel,score:r.score,total:r.total,pct:r.pct,erreurs:r.erreurs,dureeUtilisee:r.duree,ts:serverTimestamp()});}
     catch(e){console.log("psycho carte save error",e);}
+  },[uid,u]);
+
+  const enregistrerConcours=useCallback(async r=>{
+    if(!uid)return;
+    try{await setDoc(doc(collection(db,"psychoScores")),{uid,nom:u?.nom||"",mail:u?.mail||"",...r,ts:serverTimestamp()});}
+    catch(e){console.log("psycho concours save error",e);}
   },[uid,u]);
 
   useEffect(()=>{
@@ -3375,7 +3385,7 @@ function PsychoPage({uid,u}){
       if(active)setHistLoading(false);
     })();
     return()=>{active=false;};
-  },[uid,phase,carte]);
+  },[uid,phase,carte,concours]);
 
   const finish=useCallback(async(finalAns,finalTLeft)=>{
     if(savedRef.current)return;
@@ -3401,7 +3411,7 @@ function PsychoPage({uid,u}){
     const lvl=PSY_LEVELS.find(l=>l.id===nivId),sch=m==="schemas";
     // Série équilibrée par matière : questions de la banque pas encore vues, exercices générés, réponses permutées (psycho/serie.js, psycho/generateurs.js)
     const pool=PSY_BANK.filter(q=>q.niv===nivId&&(!sch||q.schema)),test=`${m}-${nivId}`;
-    const picked=tirerSerieEquilibree(pool,sch?PSY_SCHEMAS.n:lvl.n,lirePrecedents(test),{generer:c=>genererQuestion(c,nivId,{dessine:sch}),catsGenerees:sch?["dominos","num","meca"]:["suites","calc","dominos","num","meca"]});
+    const picked=tirerSerieEquilibree(pool,sch?PSY_SCHEMAS.n:lvl.n,lirePrecedents(test),{generer:c=>genererQuestion(c,nivId,{dessine:sch}),catsGenerees:sch?["dominos","num","meca"]:["suites","calc","dominos","num","meca","rnum"]});
     ecrirePrecedents(test,picked.map(q=>q.id));
     const cleTest=sch?`schemas-${nivId}`:nivId;sAvant(hist.find(h=>h.niveau===cleTest)||null);
     const dur=sch?PSY_SCHEMAS.dur[nivId]:lvl.dur;
@@ -3422,6 +3432,8 @@ function PsychoPage({uid,u}){
   const curLvl=PSY_LEVELS.find(l=>l.id===niv);
   const catInfo=cid=>PSY_CATS.find(c=>c.id===cid)||{label:"—",col:K.em};
 
+  if(concours)return <Concours K={K} mob={mob} format={concours} banque={PSY_BANK} bonne={psyBonne} onEnregistrer={enregistrerConcours} onQuitter={()=>{sConcours(null);window.scrollTo({top:0});}}/>;
+
   if(carte)return <div style={{padding:mob?"12px":"22px 0"}}>{carte.jeu==="ou"
     ?<OuSeTrouve K={K} mob={mob} niveauId={carte.niveau} onFin={enregistrerCarte} onQuitter={()=>sCarte(null)}/>
     :carte.jeu==="parcs"?<OuParcs K={K} mob={mob} niveauId={carte.niveau} onFin={enregistrerCarte} onQuitter={()=>sCarte(null)}/>
@@ -3434,7 +3446,7 @@ function PsychoPage({uid,u}){
         <i className="ti ti-brain" style={{fontSize:14}}/>AUTO-ÉVALUATION CHRONOMÉTRÉE
       </div>
       <div style={{fontSize:mob?22:27,fontWeight:900,color:K.t1,marginBottom:6}}>Tests psychotechniques</div>
-      <div style={{fontSize:14,color:K.t2,lineHeight:1.6,maxWidth:460,margin:"0 auto"}}>Choisissez votre niveau · {PSY_CATS.length} catégories : suites, matrices, figures, dominos et cartes, schémas de nombres, engrenages, calcul, français, anglais, attention… · QCM, schémas et réponses libres · 5 à 15 minutes</div>
+      <div style={{fontSize:14,color:K.t2,lineHeight:1.6,maxWidth:460,margin:"0 auto"}}>Choisissez votre niveau · {PSY_CATS.length} catégories : suites, matrices, figures, dominos et cartes, schémas de nombres, engrenages, calcul, raisonnement numérique, français, anglais, attention… · QCM, schémas et réponses libres · 5 à 15 minutes</div>
     </div>
 
     {/* Tuiles de niveau */}
@@ -3447,6 +3459,20 @@ function PsychoPage({uid,u}){
         <div style={{fontSize:14,fontWeight:800,color:K.t1,marginBottom:6}}>{l.label}</div>
         <div style={{fontSize:11,color:K.t3,fontWeight:600}}>{Math.round(l.dur/60)} min · {l.n} questions</div>
       </div>)}
+    </div>
+
+    {/* Mode concours de recrutement : 3 sections chronométrées, position parmi les candidats */}
+    <div style={{background:"linear-gradient(135deg,#042F2E,#0F766E)",borderRadius:18,padding:mob?"16px 14px":"20px 22px",color:"#fff",marginBottom:22,position:"relative",overflow:"hidden"}}>
+      <i className="ti ti-briefcase" style={{position:"absolute",right:-10,bottom:-24,fontSize:140,opacity:.1}}/>
+      <div style={{display:"inline-flex",alignItems:"center",gap:6,fontSize:11.5,fontWeight:800,letterSpacing:.6,textTransform:"uppercase",background:"rgba(255,255,255,.15)",borderRadius:99,padding:"4px 10px"}}><i className="ti ti-sparkles"/>Nouveau · Préparation aux recrutements</div>
+      <div style={{fontSize:mob?19:22,fontWeight:900,margin:"8px 0 4px"}}>Mode concours de recrutement</div>
+      <div style={{fontSize:13.5,opacity:.92,lineHeight:1.55,maxWidth:600,marginBottom:10}}>Mettez-vous dans les conditions des tests en ligne des banques, cabinets et grandes entreprises : {NB_CONCOURS} questions en {SECTIONS_CONCOURS.length} sections chronométrées ({SECTIONS_CONCOURS.map(x=>x.label.replace("Raisonnement ","")).join(", ")}), tableaux et graphiques financiers, puis votre position parmi les candidats.</div>
+      <div style={{display:"grid",gridTemplateColumns:mob?"1fr":"1fr 1fr",gap:8}}>
+        {Object.values(FORMATS_CONCOURS).map(f=><button key={f.id} onClick={()=>{sConcours(f.id);window.scrollTo({top:0});}} className="bt" style={{textAlign:"left",background:"rgba(255,255,255,.12)",border:"1px solid rgba(255,255,255,.28)",borderRadius:12,padding:"10px 12px",color:"#fff",cursor:"pointer",fontFamily:"'Outfit',sans-serif"}}>
+          <div style={{display:"flex",alignItems:"center",gap:6,fontWeight:800,fontSize:15}}><i className={`ti ti-${f.id==="avance"?"crown":"briefcase"}`}/>{f.label}<span style={{marginLeft:"auto",fontSize:12,fontWeight:700,opacity:.9,display:"inline-flex",alignItems:"center",gap:4}}><i className="ti ti-clock"/>{Math.round(dureeConcours(f.id)/60)} min</span></div>
+          <div style={{fontSize:12,opacity:.85,marginTop:3,lineHeight:1.4}}>{f.d}</div>
+        </button>)}
+      </div>
     </div>
 
     {/* Entraînement « Suites et schémas » : questions dessinées uniquement */}
