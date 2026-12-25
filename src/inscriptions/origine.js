@@ -60,3 +60,13 @@ export function origineRetenue({ parrain = null, maintenant = Date.now() } = {})
   return parrain ? "parrainage" : "direct";
 }
 export function oublierOrigine() { try { localStorage.removeItem(CLE); } catch { /* stockage indisponible */ } }
+
+// ── Lien direct vers l'inscription (publicités, WhatsApp) ──
+// ecocampus-rdc.com/?src=facebook&inscription=1 ouvre directement le formulaire d'inscription au lieu de la page d'accueil.
+const OUI = ["", "1", "oui", "true"];
+/** Vrai si l'adresse demande l'ouverture directe du formulaire d'inscription (?inscription, ?inscription=1, =oui). */
+export function inscriptionDemandee(search) {
+  let p;
+  try { p = new URLSearchParams(search || ""); } catch { return false; }
+  return p.has("inscription") && OUI.includes(String(p.get("inscription")).trim().toLowerCase());
+}

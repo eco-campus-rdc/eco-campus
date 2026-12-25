@@ -52,7 +52,7 @@ import MesFilleuls from"./essai/MesFilleuls";
 import{etapeAcces,suiviCode,normaliserCode}from"./acces/suiviCode";
 import CodePret from"./acces/CodePret";
 import{etatEssai,parrainDepuisUrl,offreOuverte}from"./essai/essai";
-import{retenirOrigine,origineRetenue,oublierOrigine,libelleOrigine}from"./inscriptions/origine";
+import{retenirOrigine,origineRetenue,oublierOrigine,libelleOrigine,inscriptionDemandee}from"./inscriptions/origine";
 import NouveauxInscrits from"./admin/NouveauxInscrits";
 import LogoAnime,{NomMarque}from"./chargement/LogoAnime";
 import Recettes from"./recettes/Recettes";
@@ -6060,7 +6060,10 @@ function InstallPrompt(){
 }
 
 export default function App(){
-  const[who,sW]=useState(null);const[loading,sL]=useState(true);const[showAuth,sShowAuth]=useState(false);
+  const[who,sW]=useState(null);const[loading,sL]=useState(true);const[showAuth,sShowAuth]=useState(()=>{
+    // Lien direct ?inscription=1 (publicités, WhatsApp) : formulaire d'inscription ouvert d'emblée ; le paramètre est retiré de l'adresse
+    try{if(!inscriptionDemandee(window.location.search))return false;const u=new URL(window.location.href);u.searchParams.delete("inscription");window.history.replaceState(null,"",u.pathname+u.search+u.hash);return"r";}catch(e){return false;}
+  });
   const[tid,sTid]=useState(()=>{try{return localStorage.getItem("ap_theme")||"eco";}catch{return"eco";}});
   const[showTP,sShowTP]=useState(false);
   const K=bK(tid);
