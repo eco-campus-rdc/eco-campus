@@ -4,6 +4,7 @@ import { dureeMinutes } from "./lecture";
 import { lireBilingue, voixAnglaise } from "../anglais/langues";
 import { lireTermes } from "../anglaisfin/termes";
 import { jouerHD, prechargerHD, voixHDEnCours } from "../voix/lecteurHD";
+import AttenteVoixHD from "../voix/AttenteVoixHD";
 
 // ══════════════ LECTEUR AUDIO (synthèse vocale du navigateur) ══════════════
 // Lit une liste de segments (voir lecture.js) phrase par phrase, avec pause / reprise, retour, avance et vitesse.
@@ -157,6 +158,7 @@ export default function LecteurAudio({ K, segments, titre = "Écouter", sx, comp
     </div>
     <button onClick={changerVitesse} title="Vitesse de lecture" className="bt" style={{ padding: "6px 9px", borderRadius: 8, border: `1px solid ${K.b1}`, background: "transparent", color: K.t2, fontWeight: 800, fontSize: 12, cursor: "pointer", fontFamily: "'JetBrains Mono',monospace" }}>{String(vitesse).replace(".", ",")}×</button>
     <button onClick={() => sPanneau(x => !x)} title="Choisir la voix" aria-expanded={panneau} className="bt" style={{ display: "inline-flex", alignItems: "center", gap: 4, padding: "6px 9px", borderRadius: 8, border: `1px solid ${panneau ? K.emBd : K.b1}`, background: panneau ? K.emBg : "transparent", color: panneau ? K.em : K.t2, fontWeight: 800, fontSize: 12, cursor: "pointer", fontFamily: "'Outfit',sans-serif" }}><i className="ti ti-user" style={{ fontSize: 14 }} />Voix</button>
+    {etat === "lecture" && <AttenteVoixHD K={K} sx={{ flexBasis: "100%" }} />}
     {panneau && <div style={{ flexBasis: "100%", display: "flex", flexDirection: "column", gap: 8, paddingTop: 8, borderTop: `1px solid ${K.b0}` }}>
       <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
         <button onClick={() => regler({ mode: "homme", voix: "" })} className="bt" style={puce(reglages.mode === "homme" && !reglages.voix)}>Voix d’homme</button>

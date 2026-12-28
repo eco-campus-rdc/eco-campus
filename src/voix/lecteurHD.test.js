@@ -1,17 +1,17 @@
-import { jouerHD, urlVoix, voixHDEnCours, ecrireVoixHD } from "./lecteurHD";
+import { jouerHD, urlVoix, voixHDEnCours, ecrireVoixHD, surAttenteHD, passerVoixTelephone, reseauLent, oublierLenteur, prechargerHD } from "./lecteurHD";
 import { cleVoix } from "./cle";
 
 // Faux élément <audio> : play() réussit ou échoue, ended / error déclenchés à la main
-let joue = [], reussite = true;
+let joue = [], reussite = true, charge = true;
 function FauxAudio() { this.paused = true; this.ended = false; this.readyState = 0; this.playbackRate = 1; }
-FauxAudio.prototype.play = function () { joue.push(this.src); if (!reussite) return Promise.reject(new Error("bloqué")); this.paused = false; this.readyState = 4; return Promise.resolve(); };
+FauxAudio.prototype.play = function () { joue.push(this.src); if (!reussite) return Promise.reject(new Error("bloqué")); this.paused = false; this.readyState = charge ? 4 : 0; return Promise.resolve(); };
 FauxAudio.prototype.pause = function () { this.paused = true; };
 FauxAudio.prototype.load = function () {};
 FauxAudio.prototype.removeAttribute = function (n) { if (n === "src") this.src = ""; };
 let audio = null;
 window.Audio = function FauxConstructeur() { audio = new FauxAudio(); return audio; };
 const attendre = () => new Promise(r => setTimeout(r, 0));
-beforeEach(() => { joue = []; reussite = true; ecrireVoixHD(true); });
+beforeEach(() => { joue = []; reussite = true; charge = true; ecrireVoixHD(true); oublierLenteur(); });
 
 test("joue le MP3 HD du texte, puis appelle fin une seule fois", async () => {
   const fin = jest.fn(), secours = jest.fn();
@@ -74,4 +74,74 @@ test("fichier téléchargé d'avance : lu depuis la mémoire (pas d'attente du r
   audio.onended();
   expect(fin).toHaveBeenCalledTimes(1);
   expect(fin).toHaveBeenCalledWith(true);
+});
+
+// ── Réseau lent ──
+test("coupure du réseau : voix du téléphone pour ce passage, mais la voix HD est retentée ensuite", async () => {
+  const secours = jest.fn(f => { f(); return () => {}; });
+  jouerHD("Passage coupé.", "fr", () => {}, { secours });
+  await attendre();
+  audio.error = { code: 2 }; audio.onerror(); audio.error = null;
+  expect(secours).toHaveBeenCalledTimes(1);
+  joue = [];
+  jouerHD("Passage coupé.", "fr", () => {}, { secours });
+  await attendre();
+  expect(joue).toHaveLength(1);
+});
+
+test("chargement lent : « Chargement de la voix HD… » après 2,5 s, et « Voix du téléphone » bascule tout de suite", async () => {
+  jest.useFakeTimers();
+  try {
+    charge = false;
+    const vu = [];
+    const desabonner = surAttenteHD(v => vu.push(v));
+    const fin = jest.fn(), secours = jest.fn(f => { f(); return () => {}; });
+    jouerHD("Passage qui tarde.", "fr", fin, { secours });
+    jest.advanceTimersByTime(2000);
+    expect(vu[vu.length - 1]).toBe(null);
+    jest.advanceTimersByTime(600);
+    expect(vu[vu.length - 1]).toEqual({ lent: false });
+    passerVoixTelephone();
+    expect(secours).toHaveBeenCalledTimes(1);
+    expect(fin).toHaveBeenCalledTimes(1);
+    expect(vu[vu.length - 1]).toBe(null);
+    desabonner();
+  } finally { jest.useRealTimers(); }
+});
+
+test("réseau lent : on attend la voix HD jusqu'à 35 s (12 s sinon), puis la séance reste en mode lent", async () => {
+  jest.useFakeTimers();
+  const avant = navigator.connection;
+  try {
+    charge = false;
+    Object.defineProperty(navigator, "connection", { value: { effectiveType: "3g" }, configurable: true });
+    expect(reseauLent()).toBe(true);
+    const secours = jest.fn(f => { f(); return () => {}; });
+    jouerHD("Long passage.", "fr", () => {}, { secours });
+    jest.advanceTimersByTime(13000);
+    expect(secours).not.toHaveBeenCalled();
+    jest.advanceTimersByTime(23000);
+    expect(secours).toHaveBeenCalledTimes(1);
+    Object.defineProperty(navigator, "connection", { value: { effectiveType: "4g", downlink: 10 }, configurable: true });
+    expect(reseauLent()).toBe(true); // lenteur constatée : gardée pour la séance
+    oublierLenteur();
+    expect(reseauLent()).toBe(false);
+  } finally {
+    Object.defineProperty(navigator, "connection", { value: avant, configurable: true });
+    jest.useRealTimers();
+  }
+});
+
+test("réseau lent : un seul fichier téléchargé d'avance à la fois", () => {
+  const avant = navigator.connection, f0 = global.fetch;
+  const appels = [];
+  global.fetch = jest.fn(u => { appels.push(u); return new Promise(() => {}); });
+  try {
+    Object.defineProperty(navigator, "connection", { value: { effectiveType: "2g" }, configurable: true });
+    prechargerHD("Diapositive deux.", "fr"); prechargerHD("Diapositive trois.", "fr"); prechargerHD("Diapositive quatre.", "fr");
+    expect(appels).toHaveLength(1);
+  } finally {
+    Object.defineProperty(navigator, "connection", { value: avant, configurable: true });
+    global.fetch = f0;
+  }
 });

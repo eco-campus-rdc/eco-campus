@@ -15,6 +15,7 @@ import{Fiche}from"../anglais/Lecon";
 import{parlerAnglais,parlerBilingue,parlerTermes,parlerAnglaisTermes}from"../mines/voix";
 import{sansChevrons}from"../anglaisfin/termes";
 import{lirePosition,ecrirePosition}from"./reprise";
+import AttenteVoixHD from"../voix/AttenteVoixHD";
 
 // ══════════════════ DIAPORAMA COMMENTÉ D'UN MODULE ══════════════════
 // Plein écran : les diapositives défilent seules, commentées à voix haute (même voix que les caricatures animées),
@@ -282,6 +283,9 @@ export default function Diaporama({K,mob,mod,cle,parcours,col,onFermer,onFin,onE
 
     {/* Sous-titres */}
     {cc&&lance&&e&&<div aria-live="polite" style={{margin:mob?"0 8px 6px":"0 auto 8px",maxWidth:980,width:mob?"auto":"calc(100% - 36px)",background:"rgba(0,0,0,.72)",color:"#fff",borderRadius:10,padding:mob?"7px 10px":"9px 16px",fontSize:mob?13.5:16,lineHeight:1.45,textAlign:"center",maxHeight:mob?88:96,overflowY:"auto"}}>{sansChevrons(e.dit)}{e.en&&<><br/><i style={{color:"#FDBA74"}}>{e.en}</i></>}</div>}
+
+    {/* Réseau lent : voix HD en cours de chargement, avec le choix de la voix du téléphone */}
+    {joue&&son&&<AttenteVoixHD sombre sx={{margin:mob?"0 8px 4px":"0 auto 6px"}}/>}
 
     {/* Barre de commandes */}
     <div style={{display:"flex",alignItems:"center",justifyContent:"center",gap:mob?6:10,padding:mob?"6px 8px 10px":"8px 18px 14px",flexWrap:"wrap"}}>
