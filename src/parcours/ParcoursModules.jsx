@@ -50,6 +50,24 @@ function HistoriqueEssais({K,essais,col}){
   </div>;
 }
 
+// Leçon demandée (« Revoir la leçon » du Défi de la semaine…) mais pas encore accessible : réservée aux abonnés,
+// ou le module précédent n'est pas encore réussi. Version Play Store : libellé d'accès sans tarif (LIB_ACCES).
+export function LeconVerrouillee({K,mod,abonnement,avant,onSub,onFermer}){
+  return <div role="status" style={{display:"flex",gap:11,alignItems:"flex-start",background:K.waBg,border:`1px solid ${K.waBd}`,borderRadius:14,padding:"12px 14px",marginBottom:14}}>
+    <i className="ti ti-lock" style={{fontSize:20,color:K.wa,marginTop:1,flexShrink:0}}/>
+    <div style={{flex:1,minWidth:0}}>
+      <div style={{fontWeight:800,fontSize:14.5,color:K.t1,marginBottom:3}}>La leçon {mod.id} · {mod.court||mod.titre} est verrouillée</div>
+      <div style={{fontSize:13.5,color:K.t2,lineHeight:1.5}}>{abonnement
+        ?"Cette leçon fait partie de l'abonnement Éco-Campus : activez votre accès pour la lire, faire son évaluation et avancer vers le certificat."
+        :<>Les modules s'ouvrent dans l'ordre : réussissez d'abord {avant?<b>{avant.id} · {avant.court||avant.titre}</b>:"le module précédent"} à {SEUIL_ELEMENT} %, puis cette leçon s'ouvrira.</>}</div>
+      <div style={{display:"flex",gap:8,flexWrap:"wrap",marginTop:9}}>
+        {abonnement&&onSub&&<Bouton K={K} ch={LIB_ACCES} on={onSub} sx={{minHeight:36,padding:"7px 14px",fontSize:13}}/>}
+        <button onClick={onFermer} className="bt" style={{background:"none",border:`1px solid ${K.b1}`,color:K.t2,borderRadius:10,padding:"7px 12px",fontSize:13,fontWeight:700,cursor:"pointer",fontFamily:"'Outfit',sans-serif"}}>Fermer</button>
+      </div>
+    </div>
+  </div>;
+}
+
 // apres (facultatif) : contenu affiché sous le parcours, sur la page d'accueil du parcours seulement.
 export default function ParcoursModules({cfg,K,mob,db,uid,scores={},progress={},ok,onSub,onGo,onExo,apres,apercu=false}){
   const MODS=cfg.modules,X=EXAMENS[cfg.id],CLE_F=X.cle;
@@ -75,11 +93,15 @@ export default function ParcoursModules({cfg,K,mob,db,uid,scores={},progress={},
   // Aperçu (administrateur, formateur) : rien n'est écrit dans Firestore ; le meilleur score de la visite est gardé en mémoire
   // pour afficher la pastille, « Meilleur score » et le bouton « Module suivant » comme chez l'apprenant.
   const garderMeilleur=(cle,r)=>{if(r)sLoc(l=>{const a=l[cle]||scores[cle];return a&&a.pct>r.pct?l:{...l,[cle]:{...r,date:new Date().toISOString()}};});};
-  const ouvrir=m=>{if(!abonne(m)){onSub&&onSub();return;}if(!ouvertParcours(m))return;sOpen(m.id);sMode("lecon");};
+  const ouvrir=m=>{sDemande(null);if(!abonne(m)){onSub&&onSub();return;}if(!ouvertParcours(m))return;sOpen(m.id);sMode("lecon");};
   // Venu de « Mes formations » (Continuer / Reprendre) : ouverture directe du module à faire, s'il est accessible
   // Temps de formation : module ouvert (src/temps/suivi.js)
   useEffect(()=>{definirModule(open?cfg.cle(open):null);return()=>definirModule(null);},[open,cfg]);
-  useEffect(()=>{const c=lireOuverture();const m=c&&MODS.find(x=>cfg.cle(x.id)===c);if(m&&abonne(m)&&ouvertParcours(m)){sOpen(m.id);sMode("lecon");}},[]); // une seule fois, à l'arrivée sur la page
+  // Demande lue une seule fois à l'arrivée ; si le module n'est pas (encore) accessible, un message explique pourquoi
+  // (« Revoir la leçon » du Défi de la semaine, par exemple) ; il s'ouvre si l'accès arrive ensuite (progression chargée).
+  const[demande,sDemande]=useState(()=>{const c=lireOuverture();return(c&&MODS.find(x=>cfg.cle(x.id)===c))||null;});
+  const accesDemande=!!demande&&abonne(demande)&&ouvertParcours(demande);
+  useEffect(()=>{if(demande&&accesDemande&&!open){sOpen(demande.id);sMode("lecon");sDemande(null);}},[demande,accesDemande,open]);
   const retour=<button onClick={()=>{sOpen(null);sMode("lecon");}} className="bt" style={{background:"none",border:"none",color:K.t2,fontSize:14,fontWeight:700,cursor:"pointer",display:"flex",alignItems:"center",gap:5,marginBottom:10,fontFamily:"'Outfit',sans-serif",padding:0}}>
     <i className="ti ti-arrow-left" style={{fontSize:16}}/>{cfg.nom}</button>;
 
@@ -140,6 +162,8 @@ export default function ParcoursModules({cfg,K,mob,db,uid,scores={},progress={},
   const nbModsReussis=MODS.filter(m=>{const e=em(m.id);return e&&e.reussi;}).length;
   const pctParcours=Math.round((nbReussis+(finalReussi?1:0))/(etat.elements.length+1)*100);
   return <div style={{maxWidth:860,margin:"0 auto",animation:"fadeIn .3s ease"}}>
+    {demande&&!accesDemande&&<LeconVerrouillee K={K} mod={demande} abonnement={!abonne(demande)} avant={MODS[MODS.indexOf(demande)-1]}
+      onSub={onSub} onFermer={()=>sDemande(null)}/>}
     <div style={{background:cfg.hero.fond,borderRadius:20,padding:mob?"20px 18px":"26px 28px",color:"#fff",marginBottom:16,position:"relative",overflow:"hidden"}}>
       <i className={`ti ti-${cfg.hero.ico}`} style={{position:"absolute",right:-10,bottom:-22,fontSize:150,opacity:.1}}/>
       <div style={{fontSize:12,fontWeight:800,letterSpacing:1.2,textTransform:"uppercase",opacity:.85}}>Parcours certifiant · {cfg.hero.kicker}</div>
