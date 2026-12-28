@@ -20,6 +20,7 @@ export default function DefiSemaine({ K, mob, uid, nom, onLecon }) {
     try {
       if (action !== "etat") oublierEtatDefi();
       const j = await appelDefi(action, extra);
+      if (!j.theme) throw new Error("Défi indisponible pour le moment, réessayez.");
       sD(j);
       if (j.enCours) { const r = lireReponses(j.semaine); sRep(r); sIdx(Math.min(r.filter(x => x != null).length, j.nb - 1)); }
       return j;

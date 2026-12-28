@@ -21,7 +21,9 @@ export async function appelDefi(action = "etat", extra = {}) {
   const r = await fetch("/api/defi", { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${await u.getIdToken()}` }, body: JSON.stringify({ action, ...extra }) });
   const j = await r.json().catch(() => ({}));
   if (!r.ok || !j.ok) throw new Error(j.raison || "Défi indisponible pour le moment.");
-  etatMemo = { t: Date.now(), v: j };
+  // Seul un état complet (thème, classement, joueur) est gardé : « ouverture » ne renvoie que { ok }, et l'aperçu
+  // de l'administrateur n'est pas l'état du joueur ; les garder ici faisait planter l'accueil (d.theme absent).
+  if (j.theme && j.semaine && action !== "apercu") etatMemo = { t: Date.now(), v: j };
   return j;
 }
 export const oublierEtatDefi = () => { etatMemo = null; };

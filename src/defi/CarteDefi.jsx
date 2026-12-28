@@ -6,7 +6,7 @@ import { Kuba } from "../theme/kuba";
 export default function CarteDefi({ K, mob, onOuvrir }) {
   const [d, sD] = useState(null);
   useEffect(() => { let vivant = true; appelDefi("etat").then(j => vivant && sD(j)).catch(() => {}); return () => { vivant = false; }; }, []);
-  if (!d) return null;
+  if (!d || !d.theme) return null;
   const res = d.resultat, encours = !!d.enCours, serie = d.joueur ? d.joueur.serie : 0;
   return <button onClick={() => { noterSource("accueil"); onOuvrir(); }} className="bt" style={{ width: "100%", display: "flex", alignItems: "center", gap: 12, textAlign: "left", position: "relative", overflow: "hidden", isolation: "isolate", background: "linear-gradient(135deg,#0A2A5C,#C2410C)", color: "#fff", border: "none", borderRadius: 16, padding: mob ? "13px 14px" : "15px 18px", marginBottom: 14, cursor: "pointer", fontFamily: "'Outfit',sans-serif", boxShadow: "0 6px 18px rgba(194,65,12,.22)" }}>
     <Kuba K={K} col="#FFFFFF" op={.12} mode="plein" />
