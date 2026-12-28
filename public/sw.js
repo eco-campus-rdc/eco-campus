@@ -3,7 +3,7 @@
    - fichiers statiques de l'application (/static, /icons) : copie locale, rafraîchie en arrière-plan ;
    - Firebase, Google et tout autre domaine : jamais mis en cache (données toujours à jour) ;
    - notifications push (Firebase Cloud Messaging, envoyées par /api/push) : affichage et ouverture. */
-const VERSION = "ecocampus-v6";
+const VERSION = "ecocampus-v7";
 const SHELL = ["/", "/index.html", "/manifest.json", "/icons/ec-192-v2.png", "/icons/ec-512-v2.png", "/favicon.png"];
 
 self.addEventListener("install", event => {
@@ -21,11 +21,16 @@ self.addEventListener("fetch", event => {
   if (req.method !== "GET") return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
+  // Connexion Google/Facebook (/__/auth/handler, /__/auth/iframe) et configuration Firebase : jamais interceptées
+  if (url.pathname.startsWith("/__/")) return;
 
   if (req.mode === "navigate") {
+    // Seule la page de l'application (« / », avec ?vue=…) est gardée comme copie hors ligne : ni les pages fixes
+    // (confidentialité, suppression de compte, inscriptions), ni les pages de connexion
+    const appli = url.pathname === "/" || url.pathname === "/index.html";
     event.respondWith(
       fetch(req)
-        .then(res => { const copy = res.clone(); caches.open(VERSION).then(c => c.put("/index.html", copy)); return res; })
+        .then(res => { if (appli && res.ok) { const copy = res.clone(); caches.open(VERSION).then(c => c.put("/index.html", copy)); } return res; })
         .catch(() => caches.match("/index.html"))
     );
     return;

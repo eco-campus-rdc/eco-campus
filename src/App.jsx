@@ -2895,7 +2895,7 @@ function Auth({onL,init="l"}){
         "auth/operation-not-allowed":"Ce mode de connexion n'est pas activé dans Firebase (Authentication > Méthode de connexion).",
         "auth/popup-blocked":"La fenêtre de connexion a été bloquée. Autorisez les fenêtres pop-up pour ce site, puis réessayez.",
         "auth/account-exists-with-different-credential":"Cet e-mail est déjà inscrit avec une autre méthode. Connectez-vous avec votre e-mail et votre mot de passe.",
-        "auth/network-request-failed":"Connexion Internet indisponible. Réessayez.",
+        "auth/network-request-failed":"La connexion Google ou Facebook n'a pas pu démarrer : le réseau est trop lent en ce moment. Réessayez dans un instant, ou connectez-vous avec votre e-mail et votre mot de passe.",
       }[e.code];
       if(e.code!=="auth/popup-closed-by-user"&&e.code!=="auth/cancelled-popup-request")sE(msg||"Connexion échouée : "+e.message);
       sB(false);
@@ -2905,7 +2905,17 @@ function Auth({onL,init="l"}){
     if(tab==="r"&&!consent){sNeedConsent(true);return sE("Cochez d'abord la politique de confidentialité, puis cliquez à nouveau.");}
     sB(true);
     try{
-      const cred=await signInWithPopup(auth,provider);
+      let cred;
+      try{cred=await signInWithPopup(auth,provider);}
+      catch(e){
+        // Réseau lent : Firebase abandonne si son module de connexion (/__/auth/iframe) n'a pas répondu en 15 s sur téléphone.
+        // Le chargement continue en arrière-plan : un second essai réussit souvent ; sinon, la redirection prend le relais
+        // (fenêtre bloquée faute de clic récent → auth/popup-blocked ci-dessous).
+        if(e.code!=="auth/network-request-failed"||navigator.onLine===false)throw e;
+        sO("Réseau lent : nouvel essai de connexion…");
+        pretP=null;await preparerSocial();
+        try{cred=await signInWithPopup(auth,provider);}finally{sO("");}
+      }
       await finaliserSocial(cred.user,consent);
     }catch(e){
       // Fenêtre bloquée (navigateur du téléphone, application de messagerie) : connexion par redirection dans le même onglet
